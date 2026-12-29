@@ -10,12 +10,14 @@ import {
   UserHandbook,
   UserHandbookSchema,
 } from './entities/user-handbook.entity';
+import { User, UserSchema } from 'src/users/entities/user.entity';
 
 @Module({
   imports: [
     MongooseModule.forFeature([
       { name: HandbookItem.name, schema: HandbookItemSchema },
       { name: UserHandbook.name, schema: UserHandbookSchema },
+      { name: User.name, schema: UserSchema },
     ]),
   ],
   controllers: [HandbookController],

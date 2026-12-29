@@ -5,11 +5,10 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
+import { Model } from 'mongoose';
 import { Course } from './entities/course.entity';
 import { Unit } from './entities/unit.entity';
 import { Lesson } from './entities/lesson.entity';
-import { GamificationService } from 'src/gamification/gamification.service';
 import {
   UserProcess,
   UserProcessDocument,
@@ -27,7 +26,6 @@ export class CoursesService {
     @InjectModel(Lesson.name) private lessonModel: Model<Lesson>,
     @InjectModel(UserProcess.name)
     private userProcessModel: Model<UserProcessDocument>,
-    private gamificationService: GamificationService,
     @Inject(forwardRef(() => UsersService))
     private usersService: UsersService,
     @InjectModel(PracticeQuestion.name)
@@ -373,7 +371,6 @@ export class CoursesService {
       isCompleted: true,
     } as any);
 
-    console.log(`Course Check: ${userCompletedCount}/${totalLessons}`);
 
     if (userCompletedCount < totalLessons) return null;
 

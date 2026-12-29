@@ -4,24 +4,23 @@ import {
   Post,
   Body,
   Put,
-  Patch,
   Param,
   Delete,
-  Query,
   UseGuards,
   Req,
 } from '@nestjs/common';
 import { GamificationService } from './gamification.service';
-import { CreateGamificationDto } from './dto/create-gamification.dto';
-import { UpdateGamificationDto } from './dto/update-gamification.dto';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
+import { RolesGuard } from 'src/auth/guards/roles.guard';
+import { Roles } from 'src/auth/decorators/roles.decorator';
 
 @Controller('gamification')
 export class GamificationController {
   constructor(private readonly gamificationService: GamificationService) {}
 
-  // --- QUESTS ENDPOINTS ---
   @Post('quests')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF')
   createQuest(@Body() body: any) {
     return this.gamificationService.createQuest(body);
   }
@@ -32,17 +31,22 @@ export class GamificationController {
   }
 
   @Put('quests/:id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF')
   updateQuest(@Param('id') id: string, @Body() body: any) {
     return this.gamificationService.updateQuest(id, body);
   }
 
   @Delete('quests/:id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF')
   deleteQuest(@Param('id') id: string) {
     return this.gamificationService.deleteQuest(id);
   }
 
-  // --- LEVELS ENDPOINTS ---
   @Post('levels')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF')
   createLevel(@Body() body: any) {
     return this.gamificationService.createLevel(body);
   }
@@ -53,17 +57,22 @@ export class GamificationController {
   }
 
   @Put('levels/:id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF')
   updateLevel(@Param('id') id: string, @Body() body: any) {
     return this.gamificationService.updateLevel(id, body);
   }
 
   @Delete('levels/:id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF')
   deleteLevel(@Param('id') id: string) {
     return this.gamificationService.deleteLevel(id);
   }
 
-  // --- ACHIEVEMENTS ENDPOINTS ---
   @Post('achievements')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF')
   createAchievement(@Body() body: any) {
     return this.gamificationService.createAchievement(body);
   }
@@ -74,36 +83,34 @@ export class GamificationController {
   }
 
   @Put('achievements/:id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF')
   updateAchievement(@Param('id') id: string, @Body() body: any) {
     return this.gamificationService.updateAchievement(id, body);
   }
 
   @Delete('achievements/:id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF')
   deleteAchievement(@Param('id') id: string) {
     return this.gamificationService.deleteAchievement(id);
   }
 
-  // --- USER ENDPOINTS (CLIENT) ---
-
-  // 1. Lấy nhiệm vụ của tôi
-  @UseGuards(JwtAuthGuard) // Bắt buộc phải đăng nhập mới gọi được
+  @UseGuards(JwtAuthGuard)
   @Get('quests/me')
   getMyQuests(@Req() req: any) {
-    // req.user được passport tự động gán vào sau khi giải mã Token
-    const userId = req.user._id; // Hoặc req.user.id tùy vào JWT Strategy của bạn
-    return this.gamificationService.getMyQuests(userId);
+    return this.gamificationService.getMyQuests(req.user._id);
   }
 
-  // 2. Nhận thưởng
   @UseGuards(JwtAuthGuard)
   @Post('quests/:id/claim')
   claimReward(@Param('id') questId: string, @Req() req: any) {
-    const userId = req.user._id;
-    return this.gamificationService.claimReward(userId, questId);
+    return this.gamificationService.claimReward(req.user._id, questId);
   }
 
-  // 3. API Test (Giữ nguyên Body để test cho dễ, hoặc đổi sang Req nếu muốn)
   @Post('track-test')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN')
   trackProgressTest(
     @Body() body: { userId: string; type: string; amount: number },
   ) {

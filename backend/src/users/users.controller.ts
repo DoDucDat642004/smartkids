@@ -13,9 +13,10 @@ import {
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
 import { AuditLog } from 'src/audit/decorators/audit.decorator';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
+import { RolesGuard } from 'src/auth/guards/roles.guard';
+import { Roles } from 'src/auth/decorators/roles.decorator';
 
 @Controller('users')
 @UseGuards(JwtAuthGuard)
@@ -23,42 +24,34 @@ export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF')
   findAll(@Query() query: any) {
     return this.usersService.findAll(query);
   }
 
-  // @Get()
-  // findAll(@Query('role') role?: string) {
-  //   // 🔥 Nhận query param role
-  //   if (role) {
-  //     return this.usersService.findAllByRole(role); // Cần viết hàm này trong Service
-  //   }
-  //   return this.usersService.findAll();
-  // }
-
-  // @Get('/inventory')
-  // getInventory() {
-  //   return this.usersService.getInventory(query);
-  // }
-
   @Get('search')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF', 'TUTOR')
   async searchUser(@Query('email') email: string) {
     return this.usersService.searchForAddStudent(email);
   }
 
-  @Post('equip') // Dùng POST thay vì GET, thêm đường dẫn 'equip'
-  @UseGuards(JwtAuthGuard)
-  async equipItem(@Req() req, @Body('itemId') itemId: string) {
-    // req.user._id lấy từ Token (người đang đăng nhập)
+  @Post('equip')
+  async equipItem(@Req() req: any, @Body('itemId') itemId: string) {
     return this.usersService.equipItem(req.user._id, itemId);
   }
 
   @Patch(':id/status')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF')
   updateStatus(@Param('id') id: string, @Body('isActive') isActive: boolean) {
     return this.usersService.updateStatus(id, isActive);
   }
 
   @Patch(':id/gift')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF')
   addGift(
     @Param('id') id: string,
     @Body() rewards: { gold?: number; diamond?: number },
@@ -66,58 +59,60 @@ export class UsersController {
     return this.usersService.addGift(id, rewards);
   }
 
-  // --- STAFF MANAGEMENT ---
-
-  // API Tạo User mới (Admin dùng để tạo Tutor/Student thủ công)
   @Post()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF')
   @AuditLog({ action: 'CREATE', module: 'USER' })
-  create(@Body() createUserDto: any) {
-    // Hoặc CreateUserDto nếu có
+  create(@Body() createUserDto: CreateUserDto) {
     return this.usersService.create(createUserDto);
   }
 
   @Post('tutors')
-  @AuditLog({ action: 'CREATE', module: 'USER' }) // Ghi log nếu có
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF')
+  @AuditLog({ action: 'CREATE', module: 'USER' })
   createTutor(@Body() createUserDto: CreateUserDto) {
     return this.usersService.createTutor(createUserDto);
   }
 
   @Get('staffs')
-  // @RequirePermissions('ADMIN_MANAGE') // Nếu muốn chặt chẽ
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF')
   getStaffs() {
     return this.usersService.getStaffs();
   }
 
   @Post('staffs')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN')
   @AuditLog({ action: 'CREATE', module: 'USER' })
   createStaff(@Body() body: any) {
     return this.usersService.createStaff(body);
   }
 
   @Put(':id/role')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN')
   @AuditLog({ action: 'UPDATE', module: 'USER' })
   updateRole(@Param('id') id: string, @Body('roleId') roleId: string) {
     return this.usersService.updateRole(id, roleId);
   }
 
   @Delete(':id/delete')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN')
   @AuditLog({ action: 'DELETE', module: 'USER' })
   deleteUser(@Param('id') id: string) {
     return this.usersService.deleteUser(id);
   }
 
-  @UseGuards(JwtAuthGuard)
   @Get('profile')
-  getProfile(@Req() req) {
-    // req.user._id đến từ JWT Token
+  getProfile(@Req() req: any) {
     return this.usersService.getProfile(req.user._id);
   }
 
-  // src/users/users.controller.ts
-
   @Get('friends/top')
-  @UseGuards(JwtAuthGuard)
-  getTopFriends(@Req() req) {
+  getTopFriends(@Req() req: any) {
     return this.usersService.getTopFriends(req.user._id);
   }
 

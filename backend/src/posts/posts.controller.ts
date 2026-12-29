@@ -12,13 +12,16 @@ import {
 } from '@nestjs/common';
 import { PostsService } from './posts.service';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
+import { RolesGuard } from 'src/auth/guards/roles.guard';
+import { Roles } from 'src/auth/decorators/roles.decorator';
 
 @Controller('posts')
 export class PostsController {
   constructor(private readonly postsService: PostsService) {}
 
   @Post()
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF')
   create(@Body() body: any, @Req() req: any) {
     return this.postsService.create(body, req.user._id);
   }
@@ -28,25 +31,28 @@ export class PostsController {
     return this.postsService.findAll(category);
   }
 
+  @Get('admin/all')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF')
+  findAllAdmin() {
+    return this.postsService.findAllAdmin();
+  }
+
   @Get(':slug')
   findOne(@Param('slug') slug: string) {
     return this.postsService.findBySlug(slug);
   }
 
-  // Lấy danh sách quản lý
-  @Get('admin/all')
-  findAllAdmin() {
-    return this.postsService.findAllAdmin();
-  }
-
-  // Update
   @Put(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF')
   update(@Param('id') id: string, @Body() body: any) {
     return this.postsService.update(id, body);
   }
 
-  // Delete
   @Delete(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF')
   remove(@Param('id') id: string) {
     return this.postsService.remove(id);
   }

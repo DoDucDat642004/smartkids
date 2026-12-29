@@ -54,9 +54,7 @@ class ExamConfig {
   questions: Question[];
 }
 
-// ==========================================
 // 3. MAIN SCHEMA: LESSON
-// ==========================================
 @Schema({
   timestamps: true,
   toJSON: { virtuals: true },
@@ -98,6 +96,7 @@ export class Lesson extends Document {
 
   // Loại bài học: GAME (tự học) hay LIVE (học với thầy) hay QUIZ (kiểm tra)
   @Prop({
+    type: String,
     enum: LessonType,
     default: LessonType.GAME,
   })

@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { LiveClassController } from './live-class.controller';
-import { LiveClassService } from './live-class.service';
+import { createSmartKidsMocker } from '../test-utils/mock-providers';
 
 describe('LiveClassController', () => {
   let controller: LiveClassController;
@@ -8,8 +8,9 @@ describe('LiveClassController', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [LiveClassController],
-      providers: [LiveClassService],
-    }).compile();
+    })
+      .useMocker(createSmartKidsMocker())
+      .compile();
 
     controller = module.get<LiveClassController>(LiveClassController);
   });

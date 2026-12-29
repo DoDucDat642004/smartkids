@@ -10,14 +10,16 @@ import {
 } from '@nestjs/common';
 import { HandbookService } from './handbook.service';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
+import { RolesGuard } from 'src/auth/guards/roles.guard';
+import { Roles } from 'src/auth/decorators/roles.decorator';
 
 @Controller('handbook')
 export class HandbookController {
   constructor(private readonly handbookService: HandbookService) {}
 
-  // --- ADMIN ENDPOINTS ---
-
   @Post('items')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF')
   create(@Body() body: any) {
     return this.handbookService.createItem(body);
   }
@@ -28,24 +30,21 @@ export class HandbookController {
   }
 
   @Delete('items/:id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF')
   remove(@Param('id') id: string) {
     return this.handbookService.deleteItem(id);
   }
 
-  // --- USER ENDPOINTS ---
-
-  // 1. Lấy danh sách vật phẩm CỦA TÔI
   @UseGuards(JwtAuthGuard)
   @Get('my-collection')
-  getMyCollection(@Req() req) {
+  getMyCollection(@Req() req: any) {
     return this.handbookService.getMyCollection(req.user._id);
   }
 
-  // 2. Mở hộp quà (Gacha)
   @UseGuards(JwtAuthGuard)
   @Post('open-box')
-  openBox(@Req() req) {
-    // Có thể thêm logic trừ Xu (Gold) ở đây nếu muốn
+  openBox(@Req() req: any) {
     return this.handbookService.openMysteryBox(req.user._id);
   }
 }

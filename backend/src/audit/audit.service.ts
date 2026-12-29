@@ -1,3 +1,4 @@
+import { escapeRegex } from 'src/common/utils/regex.util';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
@@ -32,8 +33,8 @@ export class AuditService {
     if (module && module !== 'ALL') filter.module = module;
     if (search) {
       filter.$or = [
-        { actorName: { $regex: search, $options: 'i' } },
-        { target: { $regex: search, $options: 'i' } },
+        { actorName: { $regex: escapeRegex(String(search)), $options: 'i' } },
+        { target: { $regex: escapeRegex(String(search)), $options: 'i' } },
       ];
     }
 

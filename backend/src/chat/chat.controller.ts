@@ -1,12 +1,14 @@
-import { Controller, Post, Body } from '@nestjs/common';
+import { Controller, Post, Body, UseGuards } from '@nestjs/common';
 import { ChatService } from './chat.service';
+import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
 
 @Controller('chat')
+@UseGuards(JwtAuthGuard)
 export class ChatController {
   constructor(private readonly chatService: ChatService) {}
 
   @Post('talk')
   async talk(@Body() body: { message: string; history: any[] }) {
-    return this.chatService.talkToLion(body.message, body.history || []);
+    return this.chatService.talkToLion(body?.message || '', body?.history || []);
   }
 }

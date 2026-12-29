@@ -1,6 +1,4 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { CreateCommunityDto } from './dto/create-community.dto';
-import { UpdateCommunityDto } from './dto/update-community.dto';
 import { InjectModel } from '@nestjs/mongoose';
 import { Post } from './entities/post.entity';
 import { Report } from './entities/report.entity';
@@ -12,9 +10,9 @@ export class CommunityService {
     @InjectModel(Post.name) private postModel: Model<Post>,
     @InjectModel(Report.name) private reportModel: Model<Report>,
   ) {}
-  // --- POSTS ---
   async getPosts(status: string) {
-    const filter = status === 'ALL' ? {} : { status };
+    if (status !== 'ALL' && status !== 'PENDING' && status !== 'APPROVED' && status !== 'REJECTED') return [];
+    const filter: { status?: Post['status'] } = status === 'ALL' ? {} : { status };
     return this.postModel.find(filter).sort({ createdAt: -1 }).exec();
   }
 
@@ -41,9 +39,9 @@ export class CommunityService {
     return post.save();
   }
 
-  // --- REPORTS ---
   async getReports(status: string) {
-    const filter = status === 'ALL' ? {} : { status };
+    if (status !== 'ALL' && status !== 'OPEN' && status !== 'RESOLVED' && status !== 'DISMISSED') return [];
+    const filter: { status?: Report['status'] } = status === 'ALL' ? {} : { status };
     return this.reportModel.find(filter).sort({ createdAt: -1 }).exec();
   }
 

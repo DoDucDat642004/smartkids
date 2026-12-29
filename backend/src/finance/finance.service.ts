@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import {
@@ -20,42 +24,80 @@ export class FinanceService {
     private subscriptionModel: Model<SubscriptionDocument>,
   ) {}
 
-  // --- PACKAGES ---
   async createPackage(data: any) {
     return new this.packageModel(data).save();
   }
+
   async getPackages(activeOnly = false) {
     const filter = activeOnly ? { isActive: true } : {};
     return this.packageModel.find(filter).exec();
   }
+
   async updatePackage(id: string, data: any) {
     return this.packageModel.findByIdAndUpdate(id, data, { new: true });
   }
+
   async deletePackage(id: string) {
     return this.packageModel.findByIdAndDelete(id);
   }
 
-  // --- TRANSACTIONS ---
-  async createTransaction(data: any) {
-    // 1. Tạo giao dịch
-    const trx = await new this.transactionModel(data).save();
-
-    // 2. Nếu thành công -> Kích hoạt Subscription
-    if (trx.status === 'SUCCESS') {
-      await this.activateSubscription(trx.userId, trx.packageId);
+  async createTransaction(data: {
+    userId: string;
+    packageId: string;
+    method?: string;
+  }) {
+    if (!data?.packageId) {
+      throw new BadRequestException('packageId là bắt buộc');
     }
+
+    const pack = await this.packageModel.findById(data.packageId);
+    if (!pack || pack.isActive === false) {
+      throw new NotFoundException('Gói học không tồn tại hoặc đã ngừng bán');
+    }
+
+    const allowedMethods = new Set(['BANK', 'MOMO', 'VNPAY', 'CASH']);
+    const method =
+      data.method && allowedMethods.has(String(data.method).toUpperCase())
+        ? String(data.method).toUpperCase()
+        : 'BANK';
+
+    const trx = await new this.transactionModel({
+      userId: data.userId,
+      packageId: data.packageId,
+      amount: pack.price,
+      method,
+      status: 'PENDING',
+    }).save();
+
     return trx;
   }
 
-  async getTransactions() {
+  async confirmTransaction(transactionId: string) {
+    const trx = await this.transactionModel.findOneAndUpdate(
+      { _id: transactionId, status: 'PENDING' },
+      { $set: { status: 'SUCCESS' } },
+      { new: true },
+    );
+
+    if (!trx) {
+      throw new BadRequestException(
+        'Giao dịch không tồn tại hoặc đã được xác nhận trước đó',
+      );
+    }
+
+    await this.activateSubscription(String(trx.userId), String(trx.packageId));
+    return trx;
+  }
+
+  async getTransactions(userId?: string, includeAll = false) {
+    const filter = includeAll || !userId ? {} : { userId };
     return this.transactionModel
-      .find()
+      .find(filter)
       .sort({ createdAt: -1 })
       .populate('packageId', 'name')
       .exec();
   }
 
-  // --- SUBSCRIPTIONS ---
   async getSubscriptions() {
     return this.subscriptionModel
       .find()
@@ -64,22 +106,19 @@ export class FinanceService {
       .exec();
   }
 
-  // Kích hoạt gói (Private function)
   private async activateSubscription(userId: string, packageId: string) {
     const pack = await this.packageModel.findById(packageId);
     if (!pack) return;
 
     const startDate = new Date();
     const endDate = new Date();
-    endDate.setDate(startDate.getDate() + pack.duration); // Cộng ngày
+    endDate.setDate(startDate.getDate() + pack.duration);
 
-    // Tắt các gói cũ nếu có
     await this.subscriptionModel.updateMany(
       { userId, status: 'ACTIVE' },
       { status: 'CANCELED' },
     );
 
-    // Tạo gói mới
     await new this.subscriptionModel({
       userId,
       packageId,

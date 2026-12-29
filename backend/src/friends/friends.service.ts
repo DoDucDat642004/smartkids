@@ -10,14 +10,12 @@ import {
   FriendshipDocument,
   FriendStatus,
 } from './entities/friendship.entity';
-import { User, UserDocument } from 'src/users/entities/user.entity';
 
 @Injectable()
 export class FriendsService {
   constructor(
     @InjectModel(Friendship.name)
     private friendModel: Model<FriendshipDocument>,
-    @InjectModel(User.name) private userModel: Model<UserDocument>,
   ) {}
 
   // 1. Lấy danh sách bạn bè

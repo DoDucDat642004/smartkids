@@ -1,6 +1,5 @@
+import { escapeRegex } from 'src/common/utils/regex.util';
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { CreateQuestionDto } from './dto/create-question.dto';
-import { UpdateQuestionDto } from './dto/update-question.dto';
 import { Question } from './entities/question.entity';
 import { Model } from 'mongoose';
 import { InjectModel } from '@nestjs/mongoose';
@@ -24,7 +23,7 @@ export class QuestionsService {
     if (query.type) filter.type = query.type;
     if (query.difficulty) filter.difficulty = query.difficulty;
     if (query.search) {
-      filter.content = { $regex: query.search, $options: 'i' }; // Tìm gần đúng
+      filter.content = { $regex: escapeRegex(String(query.search)), $options: 'i' }; // Tìm gần đúng
     }
 
     return this.questionModel.find(filter).sort({ createdAt: -1 }).exec();

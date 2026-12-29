@@ -12,60 +12,65 @@ import {
 } from '@nestjs/common';
 import { PracticeService } from './practice.service';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
+import { RolesGuard } from 'src/auth/guards/roles.guard';
+import { Roles } from 'src/auth/decorators/roles.decorator';
 
 @Controller('practice')
 export class PracticeController {
   constructor(private readonly practiceService: PracticeService) {}
 
-  // Admin quản lý
   @Post('questions')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF')
   create(@Body() body: any) {
     return this.practiceService.create(body);
   }
 
   @Get('questions')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF')
   findAll(@Query() query: any) {
     return this.practiceService.findAll(query);
   }
 
   @Put('questions/:id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF')
   update(@Param('id') id: string, @Body() body: any) {
     return this.practiceService.update(id, body);
   }
 
   @Delete('questions/:id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF')
   remove(@Param('id') id: string) {
     return this.practiceService.remove(id);
   }
 
-  // API lấy danh sách chủ đề
   @Get('topics/:type')
+  @UseGuards(JwtAuthGuard)
   getTopics(@Param('type') type: string) {
     return this.practiceService.getTopics(type);
   }
 
-  // API vào chơi
   @Get('play/:type')
+  @UseGuards(JwtAuthGuard)
   getGame(@Param('type') type: string, @Query('topic') topic: string) {
     return this.practiceService.getGameQuestions(type, topic);
   }
 
   @Get('stats')
   @UseGuards(JwtAuthGuard)
-  getUserStats(@Req() req) {
+  getUserStats(@Req() req: any) {
     return this.practiceService.getUserStats(req.user._id);
   }
 
   @Post('complete')
   @UseGuards(JwtAuthGuard)
-  async completeGame(@Req() req, @Body() body: any) {
-    console.log(req.user);
-    const userId = req.user._id;
-
-    return this.practiceService.completePractice(userId, body);
+  async completeGame(@Req() req: any, @Body() body: any) {
+    return this.practiceService.completePractice(req.user._id, body);
   }
 
-  // API lấy bảng xếp hạng
   @UseGuards(JwtAuthGuard)
   @Get('leaderboard/:gameType')
   async getLeaderboard(@Param('gameType') gameType: string) {

@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { BookingController } from './booking.controller';
-import { BookingService } from './booking.service';
+import { createSmartKidsMocker } from '../test-utils/mock-providers';
 
 describe('BookingController', () => {
   let controller: BookingController;
@@ -8,8 +8,9 @@ describe('BookingController', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [BookingController],
-      providers: [BookingService],
-    }).compile();
+    })
+      .useMocker(createSmartKidsMocker())
+      .compile();
 
     controller = module.get<BookingController>(BookingController);
   });

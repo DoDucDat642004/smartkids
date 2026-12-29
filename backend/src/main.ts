@@ -1,3 +1,4 @@
+import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import cookieParser from 'cookie-parser';
@@ -6,19 +7,33 @@ import { json, urlencoded } from 'express';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  // 2. Tăng giới hạn Payload lên (Ví dụ 50MB cho video)
   app.use(json({ limit: '50mb' }));
   app.use(urlencoded({ extended: true, limit: '50mb' }));
-
   app.use(cookieParser());
 
-  // 1. Bật CORS (Cho phép Frontend gọi vào)
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      transform: true,
+      transformOptions: { enableImplicitConversion: true },
+    }),
+  );
+
+  const rawOrigins = process.env.CORS_ORIGINS || 'http://localhost:3000';
+  const origins = rawOrigins
+    .split(',')
+    .map((o) => o.trim())
+    .filter((o) => o && o !== '*');
+
   app.enableCors({
-    origin: 'http://localhost:3000',
+    origin: origins.length > 0 ? origins : ['http://localhost:3000'],
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
     credentials: true,
   });
 
-  await app.listen(Number(process.env.PORT));
+  const parsedPort = Number(process.env.PORT);
+  const port =
+    Number.isInteger(parsedPort) && parsedPort > 0 ? parsedPort : 4000;
+  await app.listen(port);
 }
 bootstrap();

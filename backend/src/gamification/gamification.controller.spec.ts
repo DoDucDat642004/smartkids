@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { GamificationController } from './gamification.controller';
-import { GamificationService } from './gamification.service';
+import { createSmartKidsMocker } from '../test-utils/mock-providers';
 
 describe('GamificationController', () => {
   let controller: GamificationController;
@@ -8,8 +8,9 @@ describe('GamificationController', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [GamificationController],
-      providers: [GamificationService],
-    }).compile();
+    })
+      .useMocker(createSmartKidsMocker())
+      .compile();
 
     controller = module.get<GamificationController>(GamificationController);
   });

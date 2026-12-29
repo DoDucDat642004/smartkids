@@ -14,7 +14,7 @@ export class UserMilestone extends Document {
   @Prop({ required: true })
   targetId: string; // ID của Unit hoặc Course đã hoàn thành
 
-  @Prop({ required: true, enum: MilestoneType })
+  @Prop({ type: String, required: true, enum: MilestoneType })
   type: MilestoneType; // Loại cột mốc
 
   @Prop({ default: true })

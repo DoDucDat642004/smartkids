@@ -1,5 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { CommunityService } from './community.service';
+import { createSmartKidsMocker } from '../test-utils/mock-providers';
 
 describe('CommunityService', () => {
   let service: CommunityService;
@@ -7,7 +8,9 @@ describe('CommunityService', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [CommunityService],
-    }).compile();
+    })
+      .useMocker(createSmartKidsMocker())
+      .compile();
 
     service = module.get<CommunityService>(CommunityService);
   });

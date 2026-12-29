@@ -5,37 +5,49 @@ import {
   Body,
   Param,
   Put,
-  Delete,
   Query,
+  Req,
   UseGuards,
 } from '@nestjs/common';
 import { BookingService } from './booking.service';
+import { CreateBookingDto, UpdateRecordingDto } from './dto/create-booking.dto';
+import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
+import { RolesGuard, isAdminOrStaff } from 'src/auth/guards/roles.guard';
+import { Roles } from 'src/auth/decorators/roles.decorator';
 
 @Controller('booking')
+@UseGuards(JwtAuthGuard)
 export class BookingController {
   constructor(private readonly bookingService: BookingService) {}
 
-  // Tạo lớp
   @Post('create-class')
-  create(@Body() body: any) {
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF', 'TUTOR')
+  create(@Body() body: CreateBookingDto) {
     return this.bookingService.createClass(body);
   }
 
-  // Lấy danh sách (Quản lý)
   @Get('list')
-  findAll(@Query() query: any) {
-    return this.bookingService.findAll(query);
+  findAll(@Query() query: any, @Req() req: any) {
+    const admin = isAdminOrStaff(req?.user);
+    return this.bookingService.findAll(query, admin);
   }
 
-  // Thêm học sinh vào lớp
   @Put(':id/add-student')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF', 'TUTOR')
   addStudent(@Param('id') id: string, @Body('studentId') studentId: string) {
     return this.bookingService.addStudent(id, studentId);
   }
 
-  // Lưu link record
   @Put(':id/recording')
-  updateRecording(@Param('id') id: string, @Body('url') url: string) {
-    return this.bookingService.updateRecording(id, url);
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF', 'TUTOR')
+  updateRecording(
+    @Param('id') id: string,
+    @Body() dto: UpdateRecordingDto,
+    @Req() req: any,
+  ) {
+    return this.bookingService.updateRecording(id, dto.url, req?.user);
   }
 }

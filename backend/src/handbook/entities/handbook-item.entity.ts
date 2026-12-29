@@ -1,5 +1,4 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document } from 'mongoose';
 
 export enum HandbookType {
   VOCAB = 'VOCAB', // Thẻ Từ vựng (Ảnh + Tiếng Anh + Tiếng Việt)
@@ -15,13 +14,12 @@ export enum Rarity {
 
 @Schema({ timestamps: true })
 export class HandbookItem {
-  @Prop({ required: true, enum: HandbookType, default: HandbookType.VOCAB })
+  @Prop({ type: String, required: true, enum: HandbookType, default: HandbookType.VOCAB })
   type: HandbookType; // Loại thẻ
 
-  @Prop({ required: true, enum: Rarity, default: Rarity.COMMON })
+  @Prop({ type: String, required: true, enum: Rarity, default: Rarity.COMMON })
   rarity: Rarity;
 
-  // --- Dành cho VOCAB (Từ vựng) ---
   @Prop()
   word: string; // VD: "Apple"
 
@@ -31,7 +29,6 @@ export class HandbookItem {
   @Prop()
   imageUrl: string; // Ảnh minh họa
 
-  // --- Dành cho GRAMMAR (Ngữ pháp) ---
   @Prop()
   ruleName: string; // VD: "Thì hiện tại đơn"
 

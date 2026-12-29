@@ -28,8 +28,6 @@ export class LiveController {
 
     const userIdStr = user._id.toString();
 
-    console.log('--- JOIN CLASS ---');
-    console.log('User ID:', userIdStr);
 
     const booking = await this.bookingService.findById(bookingId);
     if (!booking) throw new UnauthorizedException('Lớp học không tồn tại');

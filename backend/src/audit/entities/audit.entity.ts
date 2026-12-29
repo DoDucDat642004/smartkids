@@ -15,18 +15,15 @@ export class AuditLog {
   // Lý do: Nếu sau này nhân viên đó nghỉ việc và bị xóa tài khoản,
   // lịch sử vẫn phải hiển thị được tên họ chứ không phải lỗi "User not found".
 
-  // ---------------------------------------------------------
   @Prop({ required: true })
   action: 'CREATE' | 'UPDATE' | 'DELETE' | 'LOGIN' | 'EXPORT';
   // Loại hành động giúp filter nhanh. VD: Chỉ muốn xem ai đã DELETE dữ liệu.
 
-  // ---------------------------------------------------------
   @Prop({ required: true })
   module: 'USER' | 'COURSE' | 'FINANCE' | 'SYSTEM';
   // Phân hệ xảy ra sự việc.
   // VD: module='FINANCE' để kiểm tra các biến động số dư/tiền bạc.
 
-  // ---------------------------------------------------------
   @Prop({ required: true })
   target: string;
   // Định danh ngắn gọn đối tượng bị tác động để dễ đọc bằng mắt thường.
@@ -38,7 +35,6 @@ export class AuditLog {
   // VD: "Cộng bù 500 vàng do lỗi hệ thống", "Ban nick vì spam".
 
   // 5. Dữ liệu kỹ thuật & Bằng chứng (Evidence)
-  // ---------------------------------------------------------
   @Prop()
   ip: string; // Địa chỉ IP
 

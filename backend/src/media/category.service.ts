@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import {
@@ -20,7 +20,11 @@ export class CategoryService {
 
   // 2. Lấy danh sách (Có thể filter theo type: cartoon/music)
   async findAll(type?: string) {
-    const filter = type && type !== 'ALL' ? { type } : {};
+    let filter: { type?: VideoCategory['type'] } = {};
+    if (type && type !== 'ALL') {
+      if (type !== 'cartoon' && type !== 'music' && type !== 'story') return [];
+      filter = { type };
+    }
     return this.catModel.find(filter).sort({ createdAt: -1 }).exec();
   }
 

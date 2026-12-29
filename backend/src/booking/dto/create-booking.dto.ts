@@ -1,16 +1,36 @@
-import { IsDateString, IsMongoId, IsOptional, IsString } from 'class-validator';
+import {
+  IsDateString,
+  IsMongoId,
+  IsOptional,
+  IsString,
+  IsUrl,
+} from 'class-validator';
 
 export class CreateBookingDto {
-  @IsMongoId()
-  tutorId: string; // ID của gia sư
-
-  @IsDateString()
-  startTime: string; // Thời gian bắt đầu
-
-  @IsDateString()
-  endTime: string; // Thời gian kết thúc
-
-  @IsString()
   @IsOptional()
-  topic?: string; // Chủ đề (Optional)
+  @IsMongoId()
+  tutorId?: string;
+
+  @IsOptional()
+  @IsMongoId()
+  tutor?: string;
+
+  @IsDateString()
+  startTime: string;
+
+  @IsDateString()
+  endTime: string;
+
+  @IsOptional()
+  @IsString()
+  topic?: string;
+
+  @IsOptional()
+  @IsString()
+  title?: string;
+}
+
+export class UpdateRecordingDto {
+  @IsUrl({ require_tld: false })
+  url: string;
 }

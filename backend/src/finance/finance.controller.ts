@@ -3,7 +3,6 @@ import {
   Get,
   Post,
   Body,
-  Patch,
   Param,
   Delete,
   Query,
@@ -12,16 +11,17 @@ import {
   Req,
 } from '@nestjs/common';
 import { FinanceService } from './finance.service';
-import { CreateFinanceDto } from './dto/create-finance.dto';
-import { UpdateFinanceDto } from './dto/update-finance.dto';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
+import { RolesGuard, isAdminOrStaff } from 'src/auth/guards/roles.guard';
+import { Roles } from 'src/auth/decorators/roles.decorator';
 
 @Controller('finance')
 export class FinanceController {
   constructor(private readonly financeService: FinanceService) {}
 
-  // Packages
   @Post('packages')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF')
   createPackage(@Body() body: any) {
     return this.financeService.createPackage(body);
   }
@@ -32,37 +32,50 @@ export class FinanceController {
   }
 
   @Put('packages/:id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF')
   updatePackage(@Param('id') id: string, @Body() body: any) {
-    console.log('update');
     return this.financeService.updatePackage(id, body);
   }
 
   @Delete('packages/:id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN')
   deletePackage(@Param('id') id: string) {
     return this.financeService.deletePackage(id);
   }
 
-  // Transactions (User mua gói)
   @UseGuards(JwtAuthGuard)
   @Post('transactions')
   createTransaction(@Body() body: any, @Req() req: any) {
-    const userId = req.user._id; // Lấy ID từ Token
-
-    // Gộp userId vào dữ liệu body trước khi gửi sang Service
+    const userId = String(req.user._id);
     return this.financeService.createTransaction({
-      ...body,
-      userId: userId,
+      packageId: body?.packageId,
+      method: body?.method,
+      userId,
     });
+  }
+
+  @Put('transactions/:id/confirm')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF')
+  confirmTransaction(@Param('id') id: string) {
+    return this.financeService.confirmTransaction(id);
   }
 
   @UseGuards(JwtAuthGuard)
   @Get('transactions')
-  getTransactions() {
-    return this.financeService.getTransactions();
+  getTransactions(@Req() req: any) {
+    const admin = isAdminOrStaff(req?.user);
+    return this.financeService.getTransactions(
+      req?.user?._id ? String(req.user._id) : undefined,
+      admin,
+    );
   }
 
-  // Subscriptions (Admin xem)
   @Get('subscriptions')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF')
   getSubscriptions() {
     return this.financeService.getSubscriptions();
   }

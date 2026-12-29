@@ -9,8 +9,6 @@ export class PostsService {
   constructor(@InjectModel(BlogPost.name) private postModel: Model<BlogPost>) {}
 
   async create(createPostDto: any, userId: string) {
-    console.log('--- DEBUG SCHEMA ---');
-    console.log(this.postModel.schema.paths);
 
     const slug =
       slugify(createPostDto.title, { lower: true, strict: true }) +

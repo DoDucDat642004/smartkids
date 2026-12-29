@@ -8,6 +8,7 @@ export class Quest {
   @Prop() description: string;
   @Prop({
     required: true,
+    type: String,
     enum: ['LEARNING_TIME', 'LESSONS_COMPLETED', 'GAME_WON', 'LOGIN'],
   })
   type: string;

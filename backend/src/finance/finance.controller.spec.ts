@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { FinanceController } from './finance.controller';
-import { FinanceService } from './finance.service';
+import { createSmartKidsMocker } from '../test-utils/mock-providers';
 
 describe('FinanceController', () => {
   let controller: FinanceController;
@@ -8,8 +8,9 @@ describe('FinanceController', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [FinanceController],
-      providers: [FinanceService],
-    }).compile();
+    })
+      .useMocker(createSmartKidsMocker())
+      .compile();
 
     controller = module.get<FinanceController>(FinanceController);
   });

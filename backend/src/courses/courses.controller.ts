@@ -12,13 +12,16 @@ import {
 } from '@nestjs/common';
 import { CoursesService } from './courses.service';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
+import { RolesGuard } from 'src/auth/guards/roles.guard';
+import { Roles } from 'src/auth/decorators/roles.decorator';
 
 @Controller('courses')
 export class CoursesController {
   constructor(private readonly coursesService: CoursesService) {}
 
-  // --- COURSE ---
   @Post()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF')
   createCourse(@Body() body: any) {
     return this.coursesService.createCourse(body);
   }
@@ -29,18 +32,22 @@ export class CoursesController {
   }
 
   @Patch(':courseId')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF')
   updateCourse(@Param('courseId') courseId: string, @Body() body: any) {
     return this.coursesService.updateCourse(courseId, body);
   }
 
-  // --- UNIT ---
   @Delete(':courseId')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF')
   deleteCourse(@Param('courseId') courseId: string) {
     return this.coursesService.deleteCourse(courseId);
   }
 
-  // --- UNIT ---
   @Post(':id/units')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF')
   addUnit(
     @Param('id') courseId: string,
     @Body() body: { title: string; videoUrl?: string },
@@ -48,8 +55,9 @@ export class CoursesController {
     return this.coursesService.createUnit(courseId, body);
   }
 
-  // --- LESSON ---
   @Post('units/:unitId/lessons')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF')
   addLesson(
     @Param('unitId') unitId: string,
     @Body()
@@ -64,26 +72,30 @@ export class CoursesController {
     return this.coursesService.createLesson(unitId, body);
   }
 
-  // UPDATE LESSON
   @Patch('lessons/:lessonId')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF')
   updateLesson(@Param('lessonId') lessonId: string, @Body() body: any) {
     return this.coursesService.updateLessonInfo(lessonId, body);
   }
 
   @Patch('units/:unitId')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF')
   updateUnit(@Param('unitId') unitId: string, @Body() body: any) {
-    console.log('ok', body);
     return this.coursesService.updateUnit(unitId, body);
   }
 
-  // --- UNIT ---
   @Delete('units/:unitId')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF')
   deleteUnit(@Param('unitId') unitId: string) {
     return this.coursesService.deleteUnit(unitId);
   }
 
-  // --- LESSON ---
   @Put('lessons/:lessonId/content')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF')
   updateContent(
     @Param('lessonId') lessonId: string,
     @Body('activities') activities: any[],
@@ -94,16 +106,13 @@ export class CoursesController {
   @UseGuards(JwtAuthGuard)
   @Get(':id/tree')
   getCourseTree(@Param('id') id: string, @Req() req: any) {
-    const userId = req.user._id;
-    return this.coursesService.getCourseTree(id, userId);
+    return this.coursesService.getCourseTree(id, req.user._id);
   }
 
-  // Hoàn thành bài học
   @UseGuards(JwtAuthGuard)
   @Post('lessons/:id/complete')
   completeLesson(@Param('id') lessonId: string, @Req() req: any) {
-    const userId = req.user._id;
-    return this.coursesService.completeLesson(userId, lessonId);
+    return this.coursesService.completeLesson(req.user._id, lessonId);
   }
 
   @UseGuards(JwtAuthGuard)
@@ -113,13 +122,12 @@ export class CoursesController {
   }
 
   @Delete('lessons/:lessonId')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'STAFF')
   deleteLesson(@Param('lessonId') lessonId: string) {
     return this.coursesService.deleteLesson(lessonId);
   }
 
-  /**
-   * Học sinh nộp bài thi
-   */
   @UseGuards(JwtAuthGuard)
   @Post('lessons/:id/exam/submit')
   async submitExam(
@@ -127,7 +135,10 @@ export class CoursesController {
     @Body() body: { score: number },
     @Req() req: any,
   ) {
-    const userId = req.user._id;
-    return this.coursesService.submitExamResult(userId, lessonId, body.score);
+    return this.coursesService.submitExamResult(
+      req.user._id,
+      lessonId,
+      body.score,
+    );
   }
 }

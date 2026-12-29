@@ -6,17 +6,16 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { JwtStrategy } from './strategy/jwt.strategy';
 import { GamificationModule } from 'src/gamification/gamification.module';
+import { resolveJwtSecret } from './jwt-secret.util';
 
 @Module({
   imports: [
     UsersModule,
     GamificationModule,
-
-    // Cấu hình JWT
     JwtModule.registerAsync({
       imports: [ConfigModule],
       useFactory: async (configService: ConfigService) => ({
-        secret: configService.get<string>('JWT_SECRET') || '12345',
+        secret: resolveJwtSecret(configService),
         signOptions: { expiresIn: '1d' },
       }),
       inject: [ConfigService],

@@ -1,11 +1,11 @@
+import { escapeRegex } from 'src/common/utils/regex.util';
 import {
   BadRequestException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { UpdateUserDto } from './dto/update-user.dto';
 import * as bcrypt from 'bcrypt';
-import { customAlphabet } from 'nanoid';
+import { randomInt } from 'crypto';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { CreateUserDto } from './dto/create-user.dto';
@@ -18,7 +18,6 @@ import {
 import {
   StudyLog,
   StudyLogDocument,
-  StudyLogSchema,
 } from './entities/study-log.entity';
 import { UserBadge, UserBadgeDocument } from './entities/user-badge.entity';
 import { Item, ItemDocument } from 'src/shop/entities/item.entity';
@@ -33,8 +32,14 @@ export class UsersService {
     @InjectModel(StudyLog.name) private studyLogModel: Model<StudyLogDocument>,
     @InjectModel(Item.name) private itemModel: Model<ItemDocument>, // Inject Item Model để query chi tiết
   ) {}
-  // Tạo bộ ký tự tùy chỉnh: Bỏ 0, O, I, l, 1 để tránh nhầm lẫn
-  private generateId = customAlphabet('23456789ABCDEFGHJKLMNPQRSTUVWXYZ', 6);
+  private generateId(length = 6): string {
+    const alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+    let code = '';
+    for (let i = 0; i < length; i += 1) {
+      code += alphabet[randomInt(0, alphabet.length)];
+    }
+    return code;
+  }
   async create(createUserDto: CreateUserDto) {
     // Mã hóa mật khẩu
     const salt = await bcrypt.genSalt();
@@ -44,13 +49,13 @@ export class UsersService {
 
     const createdUser = new this.userModel({
       ...createUserDto,
+      role: 'STUDENT',
       password: hashedPassword,
       studentId: studentId,
       stats: {
-        // Khởi tạo chỉ số ban đầu
         level: 1,
-        xp: 0,
-        gold: 100, // Thưởng 100 vàng khi đăng ký
+        currentXP: 0,
+        gold: 100,
       },
     });
 
@@ -114,9 +119,9 @@ export class UsersService {
     // Tìm kiếm theo tên hoặc email
     if (search) {
       filter.$or = [
-        { fullName: { $regex: search, $options: 'i' } },
-        { email: { $regex: search, $options: 'i' } },
-        { studentId: { $regex: search, $options: 'i' } }, // Mã học viên
+        { fullName: { $regex: escapeRegex(String(search)), $options: 'i' } },
+        { email: { $regex: escapeRegex(String(search)), $options: 'i' } },
+        { studentId: { $regex: escapeRegex(String(search)), $options: 'i' } }, // Mã học viên
       ];
     }
 
@@ -437,7 +442,7 @@ export class UsersService {
     // Tìm user có email khớp (không phân biệt hoa thường)
     const user = await this.userModel
       .findOne({
-        email: { $regex: `^${email}$`, $options: 'i' }, // Dùng Regex để tìm chính xác nhưng không phân biệt hoa thường
+        email: { $regex: `^${escapeRegex(String(email || '').trim())}$`, $options: 'i' }, // Dùng Regex để tìm chính xác nhưng không phân biệt hoa thường
       })
       .select('_id fullName email avatar studentId role') // Chỉ lấy các trường cần thiết
       .exec();

@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
+import { Model } from 'mongoose';
 import { LiveClass, SessionSchedule } from './entities/live-class.entity';
 import { Course } from 'src/courses/entities/course.entity';
 import { Unit } from 'src/courses/entities/unit.entity';
@@ -13,7 +13,6 @@ export class LiveClassService {
     @InjectModel(Unit.name) private unitModel: Model<Unit>,
   ) {}
 
-  // --- 1. TẠO LỚP MỚI ---
   async create(createLiveClassDto: any) {
     const { name, baseCourseId, tutorId } = createLiveClassDto;
 
@@ -57,7 +56,6 @@ export class LiveClassService {
     return newClass.save();
   }
 
-  // --- 2. CHI TIẾT LỚP HỌC ---
   async findOne(id: string) {
     return this.liveClassModel
       .findById(id)
@@ -74,7 +72,6 @@ export class LiveClassService {
       .exec();
   }
 
-  // --- 3. LỚP CỦA TÔI ---
   async getMyClasses(userId: string) {
     return this.liveClassModel
       .find({ students: userId } as any)
@@ -84,7 +81,6 @@ export class LiveClassService {
       .exec();
   }
 
-  // --- 4. ADMIN: Lấy danh sách ---
   async findAllAdmin() {
     return this.liveClassModel
       .find()
@@ -94,7 +90,6 @@ export class LiveClassService {
       .exec();
   }
 
-  // --- 5. ADMIN: Quản lý học sinh ---
   async addStudent(classId: string, studentId: string) {
     return this.liveClassModel.findByIdAndUpdate(
       classId,
@@ -111,7 +106,6 @@ export class LiveClassService {
     );
   }
 
-  // --- 6. ADMIN: Cập nhật lịch & Record (QUAN TRỌNG) ---
   async updateSession(classId: string, lessonId: string, data: any) {
     // Tạo object update động để không bị ghi đè null lên dữ liệu cũ
     const updateFields: any = {};

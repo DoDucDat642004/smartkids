@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { PracticeController } from './practice.controller';
-import { PracticeService } from './practice.service';
+import { createSmartKidsMocker } from '../test-utils/mock-providers';
 
 describe('PracticeController', () => {
   let controller: PracticeController;
@@ -8,8 +8,9 @@ describe('PracticeController', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [PracticeController],
-      providers: [PracticeService],
-    }).compile();
+    })
+      .useMocker(createSmartKidsMocker())
+      .compile();
 
     controller = module.get<PracticeController>(PracticeController);
   });

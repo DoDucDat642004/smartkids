@@ -24,6 +24,7 @@ export class Achievement {
 
   @Prop({
     required: true,
+    type: String,
     enum: ['Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond'],
     default: 'Bronze',
   })

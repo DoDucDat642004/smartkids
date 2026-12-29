@@ -1,5 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { LiveClassService } from './live-class.service';
+import { createSmartKidsMocker } from '../test-utils/mock-providers';
 
 describe('LiveClassService', () => {
   let service: LiveClassService;
@@ -7,7 +8,9 @@ describe('LiveClassService', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [LiveClassService],
-    }).compile();
+    })
+      .useMocker(createSmartKidsMocker())
+      .compile();
 
     service = module.get<LiveClassService>(LiveClassService);
   });

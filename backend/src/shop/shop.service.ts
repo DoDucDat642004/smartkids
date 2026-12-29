@@ -21,7 +21,11 @@ export class ShopService {
   }
 
   async findAll(type?: string): Promise<Item[]> {
-    const filter = type && type !== 'ALL' ? { type } : {};
+    let filter: { type?: Item['type'] } = {};
+    if (type && type !== 'ALL') {
+      if (type !== 'PET' && type !== 'SKIN' && type !== 'CONSUMABLE') return [];
+      filter = { type };
+    }
     return this.itemModel.find(filter).sort({ createdAt: -1 }).exec();
   }
 
@@ -37,74 +41,76 @@ export class ShopService {
     return this.itemModel.findByIdAndDelete(id).exec();
   }
 
-  // 🔥 1. MUA VẬT PHẨM
   async buyItem(userId: string, itemId: string) {
-    // Tìm User và Item
-    const user = await this.userModel.findById(userId);
-    const item = await this.itemModel.findById(itemId);
-
-    if (!user || !item) throw new NotFoundException('User or Item not found');
-
-    const isOwned = user.inventory.some((id) => id.toString() === itemId);
-    if (isOwned) {
-      throw new BadRequestException('Bạn đã sở hữu vật phẩm này rồi!');
+    if (!Types.ObjectId.isValid(itemId)) {
+      throw new BadRequestException('ID vật phẩm không hợp lệ');
     }
 
-    // Kiểm tra tiền
+    const item = await this.itemModel.findById(itemId);
+    if (!item) throw new NotFoundException('Item not found');
+
     const currency = item.currency === 'DIAMOND' ? 'diamond' : 'gold';
-    if (user.stats[currency] < item.price) {
+    const balanceField = `stats.${currency}`;
+    const itemObjectId = new Types.ObjectId(itemId);
+
+    const updatedUser = await this.userModel.findOneAndUpdate(
+      {
+        _id: userId,
+        inventory: { $ne: itemObjectId },
+        [balanceField]: { $gte: item.price },
+      },
+      {
+        $inc: { [balanceField]: -item.price },
+        $addToSet: { inventory: itemObjectId },
+      },
+      { new: true },
+    );
+
+    if (!updatedUser) {
+      const existingUser = await this.userModel.findById(userId);
+      if (!existingUser) throw new NotFoundException('User not found');
+
+      const isOwned = (existingUser.inventory || []).some(
+        (id) => id.toString() === itemId,
+      );
+      if (isOwned) {
+        throw new BadRequestException('Bạn đã sở hữu vật phẩm này rồi!');
+      }
       throw new BadRequestException(`Bạn không đủ ${currency}!`);
     }
 
-    // Trừ tiền & Thêm vào kho (Transaction logic)
-    user.stats[currency] -= item.price;
-
-    user.inventory.push(new Types.ObjectId(itemId));
-
-    await user.save();
-
     return {
       message: 'Mua thành công!',
-      newBalance: user.stats,
-      inventory: user.inventory,
+      newBalance: updatedUser.stats,
+      inventory: updatedUser.inventory,
     };
   }
 
-  // 2. TRANG BỊ VẬT PHẨM
   async equipItem(userId: string, itemId: string) {
     const user = await this.userModel.findById(userId);
     const item = await this.itemModel.findById(itemId);
 
     if (!user || !item) throw new NotFoundException('Not found');
 
-    // Phải sở hữu mới được mặc
     const isOwned = user.inventory.some((id) => id.toString() === itemId);
     if (!isOwned) {
       throw new BadRequestException('Bạn chưa sở hữu vật phẩm này!');
     }
 
     const slot = item.type.toLowerCase();
-
-    if (!user) return;
-
-    // Cập nhật User (Sub-schema equipped)
     if (user.equipped[slot] === itemId) {
       user.equipped[slot] = null;
     } else {
       user.equipped[slot] = itemId;
     }
 
-    // CẬP NHẬT PET Ở ROOT
     if (item.type === 'PET') {
       const currentPetId = user.equippedPet
         ? user.equippedPet.toString()
         : null;
-
-      if (currentPetId === itemId) {
-        user.equippedPet = null as any;
-      } else {
-        user.equippedPet = new Types.ObjectId(itemId) as any;
-      }
+      user.equippedPet = (
+        currentPetId === itemId ? null : new Types.ObjectId(itemId)
+      ) as any;
     }
 
     await user.save();

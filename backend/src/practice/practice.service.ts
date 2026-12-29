@@ -2,7 +2,6 @@ import {
   forwardRef,
   Inject,
   Injectable,
-  NotFoundException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
@@ -31,9 +30,7 @@ export class PracticeService {
     private gamificationService: GamificationService,
   ) {}
 
-  // ==================================================
   // 1. ADMIN: QUẢN LÝ CÂU HỎI (CRUD)
-  // ==================================================
   async create(dto: any) {
     return new this.questionModel(dto).save();
   }
@@ -50,9 +47,7 @@ export class PracticeService {
     return this.questionModel.findByIdAndDelete(id);
   }
 
-  // ==================================================
   // 2. CLIENT: CHUẨN BỊ GAME
-  // ==================================================
 
   // Lấy danh sách chủ đề (để hiện ở trang chọn bài)
   async getTopics(type: string) {
@@ -84,9 +79,7 @@ export class PracticeService {
     ]);
   }
 
-  // ==================================================
   // 3. CLIENT: KẾT THÚC GAME & THƯỞNG
-  // ==================================================
 
   async completePractice(
     userId: string,
@@ -155,9 +148,7 @@ export class PracticeService {
     };
   }
 
-  // ==================================================
   // 4. CLIENT: THỐNG KÊ & BẢNG XẾP HẠNG
-  // ==================================================
 
   // Lấy điểm cao nhất của User ở từng game
   async getUserStats(userId: string) {

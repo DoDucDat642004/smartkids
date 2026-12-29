@@ -1,6 +1,6 @@
+import { escapeRegex } from 'src/common/utils/regex.util';
 import { Injectable } from '@nestjs/common';
 import { CreateMediaDto } from './dto/create-media.dto';
-import { UpdateMediaDto } from './dto/update-media.dto';
 import { InjectModel } from '@nestjs/mongoose';
 import { Media } from './entities/media.entity';
 import { Model } from 'mongoose';
@@ -22,7 +22,7 @@ export class MediaService {
     }
 
     if (query.search) {
-      filter.title = { $regex: query.search, $options: 'i' };
+      filter.title = { $regex: escapeRegex(String(query.search)), $options: 'i' };
     }
 
     return this.mediaModel.find(filter).sort({ createdAt: -1 }).exec();

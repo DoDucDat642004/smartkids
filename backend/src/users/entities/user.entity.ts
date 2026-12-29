@@ -13,7 +13,6 @@ class EquippedItems {
   @Prop({ default: null }) skin: string;
 }
 
-// --- 1. SUB-SCHEMA: THỐNG KÊ GAME (GAMIFICATION) ---
 @Schema({ _id: false })
 export class UserStats {
   @Prop({ default: 1 })
@@ -38,7 +37,6 @@ export class UserStats {
   lastLogin: Date; // Để tính streak
 }
 
-// --- 2. SUB-SCHEMA: TIẾN ĐỘ HỌC TẬP ---
 @Schema({ _id: false })
 export class LearningProgress {
   @Prop({ type: Types.ObjectId, ref: 'Course' }) // Link tới bảng Course (nếu có)
@@ -51,10 +49,8 @@ export class LearningProgress {
   totalScore: number; // Tổng điểm làm bài tập
 }
 
-// --- 3. MAIN SCHEMA: USER ---
 @Schema({ timestamps: true }) // Tự động tạo createdAt, updatedAt
 export class User {
-  // --- THÔNG TIN ĐĂNG NHẬP ---
   @Prop({ required: true, unique: true })
   email: string;
 
@@ -67,7 +63,6 @@ export class User {
   @Prop({ default: 'STUDENT' })
   role: string;
 
-  // --- HỒ SƠ CÁ NHÂN (PROFILE) ---
   @Prop({ default: 'https://i.pravatar.cc/150?img=1' }) // Avatar mặc định
   avatar: string;
 
@@ -77,22 +72,18 @@ export class User {
   @Prop()
   phoneNumber?: string; // Tùy chọn cho phụ huynh
 
-  // --- GAMIFICATION & THỐNG KÊ ---
   @Prop({ type: UserStats, default: () => ({}) })
   stats: UserStats;
 
-  // --- HỌC TẬP ---
   @Prop({ type: [LearningProgress], default: [] })
   progress: LearningProgress[];
 
-  // --- XÃ HỘI (KẾT BẠN) ---
   @Prop({ type: [{ type: Types.ObjectId, ref: 'User' }], default: [] })
   friends: Types.ObjectId[]; // Danh sách ID bạn bè
 
   @Prop({ type: [{ type: Types.ObjectId, ref: 'User' }], default: [] })
   friendRequests: Types.ObjectId[]; // Lời mời kết bạn đang chờ
 
-  // --- KHO ĐỒ ---
   @Prop({ type: [{ type: Types.ObjectId, ref: 'Item' }], default: [] })
   inventory: Types.ObjectId[];
 
@@ -128,6 +119,5 @@ export class Learner {
 
 export const UserSchema = SchemaFactory.createForClass(User);
 
-// --- INDEXING (Tối ưu tìm kiếm) ---
 UserSchema.index({ email: 1 });
 UserSchema.index({ studentId: 1 });

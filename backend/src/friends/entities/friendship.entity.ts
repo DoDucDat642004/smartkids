@@ -16,7 +16,7 @@ export class Friendship {
   @Prop({ required: true, ref: 'User' })
   recipient: string; // Người nhận
 
-  @Prop({ enum: FriendStatus, default: FriendStatus.PENDING })
+  @Prop({ type: String, enum: FriendStatus, default: FriendStatus.PENDING })
   status: FriendStatus;
 }
 

@@ -31,7 +31,7 @@ export class Question extends Document {
 
   @Prop({
     required: true,
-    // 3. Cập nhật enum trong @Prop
+    type: String,
     enum: [
       'MULTIPLE_CHOICE',
       'FILL_IN_BLANK',
@@ -42,7 +42,7 @@ export class Question extends Document {
   })
   type: QuestionType;
 
-  @Prop({ default: 'EASY', enum: ['EASY', 'MEDIUM', 'HARD'] })
+  @Prop({ type: String, default: 'EASY', enum: ['EASY', 'MEDIUM', 'HARD'] })
   difficulty: Difficulty;
 
   @Prop([String])

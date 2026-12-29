@@ -15,7 +15,7 @@ export enum GameType {
 @Schema({ timestamps: true })
 export class PracticeQuestion {
   // Validate dữ liệu đầu vào phải nằm trong danh sách GameType
-  @Prop({ required: true, enum: GameType })
+  @Prop({ type: String, required: true, enum: GameType })
   type: string;
 
   @Prop({ default: 'General' })

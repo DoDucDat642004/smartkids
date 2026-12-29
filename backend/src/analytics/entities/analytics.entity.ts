@@ -4,7 +4,6 @@ import { Document } from 'mongoose';
 @Schema({ timestamps: true })
 export class QuestionAttempt extends Document {
   // 1. Định danh (Who, Where, What)
-  // ---------------------------------------------------------
   @Prop({ required: true })
   userId: string; // ID của người học
 
@@ -15,7 +14,6 @@ export class QuestionAttempt extends Document {
   questionId: string; // ID câu hỏi (để biết nội dung câu hỏi là gì)
 
   // 2. Kết quả & Phân tích hành vi (Analytics)
-  // ---------------------------------------------------------
   @Prop({ required: true })
   isCorrect: boolean; // Kết quả: Đúng hay Sai? (Dùng để tính điểm/XP)
 
@@ -32,7 +30,6 @@ export class QuestionAttempt extends Document {
   // - Nếu time quá dài + đúng/sai -> Câu hỏi khó, phải suy nghĩ lâu.
 
   // 3. Phân loại kỹ năng (Skill Graph)
-  // ---------------------------------------------------------
   @Prop()
   skillType: 'VOCAB' | 'LISTENING' | 'SPEAKING' | 'GRAMMAR';
   // Dùng để vẽ biểu đồ năng lực.

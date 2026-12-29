@@ -21,6 +21,10 @@ import {
 import { UserBadge, UserBadgeDocument } from './entities/user-badge.entity';
 import { UsersService } from 'src/users/users.service';
 import { User, UserDocument } from 'src/users/entities/user.entity';
+import {
+  UserProcess,
+  UserProcessDocument,
+} from 'src/courses/entities/user-process.entity';
 
 @Injectable()
 export class GamificationService {
@@ -37,11 +41,10 @@ export class GamificationService {
     @Inject(forwardRef(() => UsersService))
     private usersService: UsersService,
     @InjectModel(User.name) private userModel: Model<UserDocument>,
+    @InjectModel(UserProcess.name)
+    private userProcessModel: Model<UserProcessDocument>,
   ) {}
 
-  // ==========================================
-  // PHẦN 1: QUẢN LÝ CRUD (ADMIN) - GIỮ NGUYÊN
-  // ==========================================
   async createQuest(data: any) {
     return new this.questModel(data).save();
   }
@@ -83,23 +86,13 @@ export class GamificationService {
     return this.achievementModel.findByIdAndDelete(id).exec();
   }
 
-  // ==========================================
-  // PHẦN 2: LOGIC CLIENT (USER)
-  // ==========================================
-
-  // 1. Lấy danh sách nhiệm vụ hôm nay & Trạng thái
   async getMyQuests(userId: string) {
     const today = new Date().toISOString().split('T')[0];
-
-    // a. Lấy Quest active
     const quests = await this.questModel.find({ isActive: true }).exec();
-
-    // b. Lấy Progress hôm nay
     const progressLogs = await this.progressModel
       .find({ userId, trackingDate: today })
       .exec();
 
-    // c. Map dữ liệu
     return quests.map((quest) => {
       const log = progressLogs.find((p) => p.questId === quest._id.toString());
       return {
@@ -111,59 +104,54 @@ export class GamificationService {
     });
   }
 
-  // 2. Track Progress: Gọi hàm này mỗi khi User làm gì đó (Học xong, Thắng game...)
   async trackProgress(userId: string, type: string, amount: number = 1) {
     const today = new Date().toISOString().split('T')[0];
-
-    // A. XỬ LÝ NHIỆM VỤ NGÀY (DAILY QUESTS)
     const relevantQuests = await this.questModel.find({ type, isActive: true });
 
     for (const quest of relevantQuests) {
       await this.progressModel.findOneAndUpdate(
         { userId, questId: quest._id.toString(), trackingDate: today },
         {
-          $setOnInsert: { isClaimed: false }, // Nếu mới tạo thì chưa nhận
-          $inc: { progress: amount }, // Cộng dồn tiến độ
+          $setOnInsert: { isClaimed: false },
+          $inc: { progress: amount },
         },
         { upsert: true, new: true },
       );
     }
 
-    // B. XỬ LÝ THÀNH TỰU (ACHIEVEMENTS) - CHECK TỰ ĐỘNG
-    // Mỗi khi progress tăng, kiểm tra xem có đạt Huy hiệu nào không
     await this.checkAndUnlockAchievements(userId);
   }
 
-  // 3. Nhận thưởng (Claim Reward) - Cần kết nối UsersService
   async claimReward(userId: string, questId: string) {
     const today = new Date().toISOString().split('T')[0];
-
-    // a. Check Quest
     const quest = await this.questModel.findById(questId);
     if (!quest) throw new NotFoundException('Nhiệm vụ không tồn tại');
 
-    // b. Check Progress
-    const log = await this.progressModel.findOne({
-      userId,
-      questId,
-      trackingDate: today,
-    });
+    const claimedLog = await this.progressModel.findOneAndUpdate(
+      {
+        userId,
+        questId,
+        trackingDate: today,
+        isClaimed: false,
+        progress: { $gte: quest.target },
+      },
+      { $set: { isClaimed: true } },
+      { new: true },
+    );
 
-    if (!log || log.progress < quest.target) {
+    if (!claimedLog) {
+      const existing = await this.progressModel.findOne({
+        userId,
+        questId,
+        trackingDate: today,
+      });
+      if (existing?.isClaimed) {
+        throw new BadRequestException('Bạn đã nhận thưởng rồi!');
+      }
       throw new BadRequestException('Bạn chưa hoàn thành nhiệm vụ này!');
     }
 
-    if (log.isClaimed) {
-      throw new BadRequestException('Bạn đã nhận thưởng rồi!');
-    }
-
-    // c. Đánh dấu đã nhận
-    log.isClaimed = true;
-    await log.save();
-
-    // d. CỘNG THƯỞNG VÀO TÀI KHOẢN USER (QUAN TRỌNG)
-    const { gold, xp } = quest.rewards;
-
+    const { gold = 0, xp = 0 } = quest.rewards || {};
     if (gold > 0) {
       await this.usersService.addGift(userId, { gold });
     }
@@ -177,81 +165,75 @@ export class GamificationService {
     };
   }
 
-  // ==========================================
-  // PHẦN 3: LOGIC THÀNH TỰU (ACHIEVEMENTS)
-  // ==========================================
-
-  // HÀM KIỂM TRA VÀ TRAO HUY HIỆU TỰ ĐỘNG
   async checkAndUnlockAchievements(userId: string) {
-    // 1. Lấy thông tin hiện tại của User để so sánh
-    const user = await this.userModel.findById(userId);
+    const userIdStr = String(userId);
+    const user = await this.userModel.findById(userIdStr);
     if (!user) return;
-    const completedLessonsCount = await this.userModel.countDocuments({
-      userId,
+
+    const completedLessonsCount = await this.userProcessModel.countDocuments({
+      userId: userIdStr,
       isCompleted: true,
     });
 
-    // 2. Lấy tất cả các luật (Achievements) trong hệ thống
     const allAchievements = await this.achievementModel.find().exec();
-
-    // 3. Lấy danh sách huy hiệu user ĐÃ CÓ (để không trao trùng)
-    const ownedBadges = await this.userBadgeModel.find({ userId }).exec();
-
+    const ownedBadges = await this.userBadgeModel
+      .find({ userId: userIdStr })
+      .exec();
     const ownedBadgeIds = new Set(ownedBadges.map((b) => b.achievementId));
 
-    // 4. DUYỆT QUA TỪNG LUẬT ĐỂ KIỂM TRA
     for (const achievement of allAchievements) {
-      // Nếu đã có rồi thì bỏ qua
-      if (ownedBadgeIds.has(achievement._id.toString())) continue;
+      const achIdStr = achievement._id.toString();
+      if (ownedBadgeIds.has(achIdStr)) continue;
 
       let isUnlocked = false;
-
-      // --- LOGIC SO SÁNH ĐIỀU KIỆN ---
-      switch (achievement.criteria.type) {
+      switch (achievement.criteria?.type) {
         case BadgeCriteriaType.TOTAL_XP:
-          if (user.stats.currentXP >= achievement.criteria.value) {
-            isUnlocked = true;
-          }
+          isUnlocked = (user.stats?.currentXP || 0) >= achievement.criteria.value;
           break;
-
         case BadgeCriteriaType.LESSONS_COMPLETED:
-          if (completedLessonsCount >= achievement.criteria.value) {
-            isUnlocked = true;
-          }
+          isUnlocked = completedLessonsCount >= achievement.criteria.value;
           break;
-
         case BadgeCriteriaType.STREAK_DAYS:
-          if (user.stats.streak >= achievement.criteria.value) {
-            isUnlocked = true;
-          }
+          isUnlocked = (user.stats?.streak || 0) >= achievement.criteria.value;
           break;
       }
 
-      // 5. NẾU ĐẠT -> TRAO HUY HIỆU
       if (isUnlocked) {
-        await this.unlockBadge(user, achievement);
+        await this.unlockBadge(userIdStr, achievement);
       }
     }
   }
 
-  // Hàm trao thưởng (lưu vào DB)
-  private async unlockBadge(user: any, achievement: AchievementDocument) {
-    // a. Lưu UserBadge
-    await new this.userBadgeModel({
-      userId: user._id,
-      badgeId: achievement._id, // Link tới Achievement gốc
-      name: achievement.name,
-      imageUrl: achievement.imageUrl,
-      isUnlocked: true,
-    }).save();
+  private async unlockBadge(userId: string, achievement: AchievementDocument) {
+    const achievementId = achievement._id.toString();
+    const priorBadge = await this.userBadgeModel.findOneAndUpdate(
+      { userId, achievementId },
+      {
+        $setOnInsert: {
+          userId,
+          achievementId,
+          name: achievement.name,
+          imageUrl: achievement.imageUrl,
+          isUnlocked: true,
+        },
+      },
+      { upsert: true, new: false },
+    );
 
-    // b. Cộng thưởng
-    if (achievement.rewards) {
-      user.stats.gold += achievement.rewards.gold || 0;
-      user.stats.diamond += achievement.rewards.diamond || 0;
-      await user.save();
+    if (!priorBadge && achievement.rewards) {
+      const gold = achievement.rewards.gold || 0;
+      const diamond = achievement.rewards.diamond || 0;
+      if (gold > 0 || diamond > 0) {
+        await this.userModel.updateOne(
+          { _id: userId },
+          {
+            $inc: {
+              'stats.gold': gold,
+              'stats.diamond': diamond,
+            },
+          },
+        );
+      }
     }
-
-    console.log(`🎉 User ${user.fullName} unlocked badge: ${achievement.name}`);
   }
 }
