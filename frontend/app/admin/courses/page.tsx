@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   Plus,
   Search,
-  Filter,
   MoreHorizontal,
   BookOpen,
   Users,
@@ -16,7 +15,6 @@ import {
   AlertCircle,
 } from "lucide-react";
 
-// --- TYPES ---
 type CourseStatus = "PUBLISHED" | "DRAFT" | "PENDING" | "REJECTED";
 
 interface Course {
@@ -31,7 +29,6 @@ interface Course {
   image: string;
 }
 
-// --- MOCK DATA ---
 const COURSES: Course[] = [
   {
     id: "C01",

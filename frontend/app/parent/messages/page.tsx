@@ -10,11 +10,9 @@ import {
   Image as ImageIcon,
   Smile,
   CheckCheck,
-  Clock,
   ChevronLeft,
 } from "lucide-react";
 
-// --- TYPES ---
 interface TeacherContact {
   id: string;
   name: string;
@@ -36,7 +34,6 @@ interface Message {
   status: "SENT" | "READ";
 }
 
-// --- MOCK DATA ---
 const CONTACTS: TeacherContact[] = [
   {
     id: "T01",

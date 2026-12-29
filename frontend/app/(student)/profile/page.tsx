@@ -1,5 +1,6 @@
 "use client";
 
+import type { Variants } from "framer-motion";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { QRCodeCanvas } from "qrcode.react";
@@ -18,7 +19,6 @@ import {
 import { motion } from "framer-motion";
 import api from "@/utils/api";
 
-// --- ANIMATION VARIANTS ---
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
@@ -27,7 +27,7 @@ const containerVariants = {
   },
 };
 
-const itemVariants = {
+const itemVariants: Variants = {
   hidden: { y: 20, opacity: 0 },
   visible: {
     y: 0,
@@ -41,7 +41,6 @@ export default function ProfilePage() {
   const [friends, setFriends] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // --- LOGIC LỊCH ---
   const today = new Date();
   const currentMonth = today.getMonth(); // 0-11
   const currentYear = today.getFullYear();
@@ -60,7 +59,6 @@ export default function ProfilePage() {
 
   const weekDays = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
 
-  // --- FETCH DATA ---
   useEffect(() => {
     const fetchData = async () => {
       try {

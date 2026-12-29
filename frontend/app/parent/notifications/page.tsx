@@ -4,16 +4,13 @@ import {
   Bell,
   Check,
   Trash2,
-  Filter,
   Info,
   CheckCircle,
   AlertTriangle,
   Megaphone,
   Clock,
-  MoreHorizontal,
 } from "lucide-react";
 
-// --- TYPES ---
 type NotiType = "INFO" | "SUCCESS" | "WARNING" | "ANNOUNCEMENT";
 
 interface Notification {
@@ -26,7 +23,6 @@ interface Notification {
   link?: string; // Link điều hướng (đến bài tập, thanh toán)
 }
 
-// --- MOCK DATA ---
 const MOCK_NOTIFICATIONS: Notification[] = [
   {
     id: "N1",

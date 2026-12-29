@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { X, Calendar, Percent, DollarSign } from "lucide-react";
+import { X, Percent, DollarSign } from "lucide-react";
 
 export default function VoucherEditorModal({
   isOpen,

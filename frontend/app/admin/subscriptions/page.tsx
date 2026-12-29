@@ -3,11 +3,9 @@
 import { useState } from "react";
 import {
   Search,
-  Filter,
   MoreVertical,
   CreditCard,
   Calendar,
-  User,
   CheckCircle2,
   XCircle,
   AlertTriangle,
@@ -16,7 +14,6 @@ import {
   Plus,
 } from "lucide-react";
 
-// --- TYPES ---
 type SubStatus = "ACTIVE" | "EXPIRED" | "CANCELLED" | "PAST_DUE";
 type PlanType = "FREE" | "BASIC" | "PREMIUM";
 type BillingCycle = "MONTHLY" | "YEARLY";
@@ -38,7 +35,6 @@ interface Subscription {
   paymentMethod: string; // VD: Momo, Visa ending 4242
 }
 
-// --- MOCK DATA ---
 const SUBSCRIPTIONS: Subscription[] = [
   {
     id: "SUB-8821",

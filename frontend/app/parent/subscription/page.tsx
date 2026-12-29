@@ -3,7 +3,6 @@ import { useState } from "react";
 import {
   CheckCircle2,
   CreditCard,
-  ShieldCheck,
   Zap,
   History,
   Download,
@@ -12,7 +11,6 @@ import {
   Star,
 } from "lucide-react";
 
-// --- TYPES ---
 interface ChildSubInfo {
   id: string;
   name: string;
@@ -42,7 +40,6 @@ interface Transaction {
   method: string;
 }
 
-// --- MOCK DATA ---
 const MY_CHILDREN: ChildSubInfo[] = [
   {
     id: "C01",

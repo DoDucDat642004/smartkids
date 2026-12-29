@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
-// --- MOCK DATA ---
 const REVIEW_DATA = {
   id: "A1",
   title: "Bài tập thì hiện tại đơn",
@@ -322,7 +321,6 @@ export default function ReviewAssignmentPage({
   );
 }
 
-// --- SUB COMPONENTS ---
 function StatBox({ label, value, icon: Icon, color, isText = false }: any) {
   return (
     <div className="bg-slate-50 p-3 rounded-2xl border border-slate-100 flex flex-col items-center justify-center text-center">

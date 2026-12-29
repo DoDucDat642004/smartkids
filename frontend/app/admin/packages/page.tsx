@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Check, Edit3, Plus, Package, Zap, Crown } from "lucide-react";
 
 export default function PackageConfigPage() {
-  const [packages, setPackages] = useState([
+  const [packages] = useState([
     {
       id: 1,
       name: "FREE",

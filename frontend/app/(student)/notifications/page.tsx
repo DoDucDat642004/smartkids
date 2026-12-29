@@ -9,12 +9,9 @@ import {
   Clock,
   Trophy,
   Info,
-  MoreHorizontal,
-  Filter,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
-// --- MOCK DATA ---
 const INITIAL_NOTIFICATIONS = [
   {
     id: 1,
@@ -62,7 +59,6 @@ export default function NotificationsPage() {
   const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
   const [filter, setFilter] = useState<"ALL" | "UNREAD">("ALL");
 
-  // --- ACTIONS ---
   const markAllRead = () => {
     setNotifications(notifications.map((n) => ({ ...n, isRead: true })));
   };
@@ -78,7 +74,6 @@ export default function NotificationsPage() {
 
   const unreadCount = notifications.filter((n) => !n.isRead).length;
 
-  // --- HELPER STYLES ---
   const getTypeStyles = (type: string) => {
     switch (type) {
       case "PROMO":

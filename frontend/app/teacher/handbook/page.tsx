@@ -12,9 +12,7 @@ import {
   Star,
   Eye,
   Search,
-  Filter,
   Loader2,
-  Zap,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import api from "@/utils/api";

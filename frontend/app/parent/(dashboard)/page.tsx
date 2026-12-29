@@ -2,24 +2,18 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
-  Users,
   BookOpen,
   Clock,
   AlertCircle,
   ChevronRight,
   TrendingUp,
   Calendar,
-  MoreVertical,
-  Bell,
   CreditCard,
-  ArrowUpRight,
   Brain,
-  CheckCircle2,
   Star,
   Zap,
 } from "lucide-react";
 
-// --- 1. TYPES & INTERFACES ---
 interface ChildSummary {
   id: string;
   name: string;
@@ -52,7 +46,6 @@ interface WeeklyData {
   label: string;
 }
 
-// --- 2. MOCK DATA ---
 const MY_CHILDREN: ChildSummary[] = [
   {
     id: "C01",
@@ -144,7 +137,6 @@ const RECENT_ACTIVITIES: ActivityLog[] = [
   },
 ];
 
-// --- 3. MAIN COMPONENT ---
 export default function ParentDashboardPage() {
   const [selectedChild, setSelectedChild] = useState(MY_CHILDREN[0]);
 

@@ -24,7 +24,6 @@ import MediaUploadModal from "@/components/admin/media/MediaUploadModal";
 import { mediaService } from "@/services/media.service";
 import { motion, AnimatePresence } from "framer-motion";
 
-// --- TYPES ---
 type MediaType = "ALL" | "IMAGE" | "VIDEO" | "AUDIO" | "DOCUMENT";
 
 export default function MediaLibraryPage() {
@@ -36,7 +35,6 @@ export default function MediaLibraryPage() {
   const [editingItem, setEditingItem] = useState<any>(null);
   const [viewMode, setViewMode] = useState<"GRID" | "LIST">("GRID");
 
-  // --- HANDLERS ---
   const handleOpenCreate = () => {
     setEditingItem(null);
     setIsModalOpen(true);
@@ -78,7 +76,6 @@ export default function MediaLibraryPage() {
     }
   };
 
-  // --- HELPER: GET ICON & COLOR BY FILE TYPE ---
   const getFileIcon = (type: string, ext?: string) => {
     const extension = ext?.toLowerCase() || "";
 

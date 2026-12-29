@@ -3,7 +3,6 @@ import { useState } from "react";
 import {
   MessageSquare,
   Pin,
-  User,
   Clock,
   AlertCircle,
   MoreHorizontal,
@@ -13,7 +12,6 @@ import {
   X,
 } from "lucide-react";
 
-// --- TYPES ---
 interface Comment {
   id: number;
   author: string;
@@ -36,7 +34,6 @@ interface Post {
   showComments?: boolean; // Trạng thái mở khung comment
 }
 
-// --- MOCK DATA ---
 const INITIAL_POSTS: Post[] = [
   {
     id: 1,
@@ -85,8 +82,6 @@ export default function StudentStream() {
   const [commentInputs, setCommentInputs] = useState<Record<number, string>>(
     {},
   );
-
-  // --- HANDLERS ---
 
   // 1. Đăng bài viết mới
   const handleCreatePost = () => {

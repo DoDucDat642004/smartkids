@@ -1,9 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { authService } from "@/services/auth.service";
+import { useSearchParams } from "next/navigation";
 import {
   Lock,
   Eye,
@@ -16,8 +15,7 @@ import {
   GraduationCap,
 } from "lucide-react";
 
-export default function ResetPasswordPage() {
-  const router = useRouter();
+function ResetPasswordPageContent() {
   const searchParams = useSearchParams();
   const token = searchParams.get("token"); // Lấy token từ URL (VD: ?token=xyz...)
 
@@ -55,16 +53,11 @@ export default function ResetPasswordPage() {
     try {
       setLoading(true);
 
-      // Gọi API Reset Password
-      // await authService.resetPassword({ token, newPassword: password });
-
       // Giả lập API delay
       await new Promise((resolve) => setTimeout(resolve, 1500));
 
       setSuccess(true);
 
-      // Tự động chuyển trang sau 3s (Optional)
-      // setTimeout(() => router.push("/login"), 3000);
     } catch (err: any) {
       setError(err.message || "Đã xảy ra lỗi. Vui lòng thử lại.");
     } finally {
@@ -224,5 +217,13 @@ export default function ResetPasswordPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function ResetPasswordPage() {
+  return (
+    <Suspense fallback={<div role="status" className="p-8 text-center text-slate-500">Đang tải...</div>}>
+      <ResetPasswordPageContent />
+    </Suspense>
   );
 }

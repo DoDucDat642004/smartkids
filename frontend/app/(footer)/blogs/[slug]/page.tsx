@@ -1,9 +1,9 @@
 "use client";
+import { sanitizeRichHtml } from "@/utils/sanitize-html";
 
 import { useEffect, useState, use } from "react";
 import { postService } from "@/services/post.service";
 import {
-  Calendar,
   User,
   Eye,
   ArrowLeft,
@@ -12,12 +12,10 @@ import {
   Facebook,
   Linkedin,
   Link as LinkIcon,
-  MessageCircle,
   ChevronUp,
   Bookmark,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
 import {
   motion,
   useScroll,
@@ -61,15 +59,13 @@ export default function BlogPostDetail({
   const [loading, setLoading] = useState(true);
   const [headings, setHeadings] = useState<Heading[]>([]); // State cho mục lục
   const [activeId, setActiveId] = useState<string>(""); // State để highlight mục lục
-  const [scrollProgress, setScrollProgress] = useState(0); // State thanh tiến độ
+  const [, setScrollProgress] = useState(0); // State thanh tiến độ
   const [showScrollTop, setShowScrollTop] = useState(false); // Nút lên đầu trang
 
-  // --- 2. CONFIG FRAMER MOTION HOOKS ---
   const { scrollYProgress, scrollY } = useScroll();
   const headerY = useTransform(scrollY, [0, 500], [0, 200]); // Hiệu ứng Parallax cho ảnh bìa
   const headerOpacity = useTransform(scrollY, [0, 400], [1, 0]); // Mờ dần ảnh bìa khi cuộn
 
-  // --- FETCH DATA ---
   useEffect(() => {
     const fetchPost = async () => {
       try {
@@ -85,7 +81,6 @@ export default function BlogPostDetail({
     fetchPost();
   }, [slug]);
 
-  // --- HANDLE SCROLL & TOC ---
   useEffect(() => {
     if (!post) return;
 
@@ -130,7 +125,6 @@ export default function BlogPostDetail({
     return () => window.removeEventListener("scroll", handleScroll);
   }, [post]);
 
-  // --- ACTIONS ---
   const handleShare = () => {
     navigator.clipboard.writeText(window.location.href);
     alert("Đã sao chép liên kết bài viết!");
@@ -140,7 +134,6 @@ export default function BlogPostDetail({
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // --- LOADING SKELETON ---
   if (loading || !post) {
     return (
       <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-6">
@@ -325,7 +318,7 @@ export default function BlogPostDetail({
                 prose-li:marker:text-blue-500
               "
               >
-                <div dangerouslySetInnerHTML={{ __html: post.content }} />
+                <div dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(post.content) }} />
               </article>
 
               {/* Tags */}

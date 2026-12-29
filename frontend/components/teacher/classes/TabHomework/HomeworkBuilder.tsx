@@ -6,22 +6,17 @@ import {
   X,
   Plus,
   Trash2,
-  CheckCircle2,
   FileText,
-  Calendar,
   Hash,
   Settings,
   UploadCloud,
   LayoutList,
   Check,
-  AlertCircle,
   Video,
   Paperclip,
-  Eye,
 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 
-// --- TYPES ---
 export type AssignmentType = "QUIZ" | "ESSAY" | "VIDEO";
 
 export interface Question {
@@ -62,7 +57,6 @@ interface HomeworkBuilderProps {
   onCancel: () => void;
 }
 
-// --- DEFAULT STATE ---
 const DEFAULT_QUESTION: Question = {
   id: "q_1",
   text: "",
@@ -93,7 +87,6 @@ export default function HomeworkBuilder({
     },
   );
 
-  // --- HANDLERS: QUIZ ---
   const addQuestion = () => {
     setData((prev) => ({
       ...prev,
@@ -141,7 +134,6 @@ export default function HomeworkBuilder({
     }));
   };
 
-  // --- HANDLERS: CONFIG (ESSAY/VIDEO) ---
   const toggleFileType = (type: string) => {
     setData((prev) => {
       const types = prev.allowedFileTypes.includes(type)
@@ -151,7 +143,6 @@ export default function HomeworkBuilder({
     });
   };
 
-  // --- HANDLERS: ATTACHMENTS ---
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     // Mock upload functionality
     if (e.target.files && e.target.files[0]) {
@@ -176,7 +167,6 @@ export default function HomeworkBuilder({
     }));
   };
 
-  // --- SUBMIT ---
   const handleSave = () => {
     if (!data.title) return alert("Please enter an assignment title!");
     if (!data.deadline) return alert("Please select a due date!");

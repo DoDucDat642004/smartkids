@@ -6,7 +6,6 @@ import {
   Users,
   Search,
   BookOpen,
-  Filter,
   MonitorPlay,
   Loader2,
   LayoutGrid,
@@ -21,14 +20,9 @@ import {
   Unlock,
   X,
   Image as ImageIcon,
-  Clock,
-  MoreVertical,
   CheckCircle2,
-  AlertCircle,
 } from "lucide-react";
-import { liveClassService } from "@/services/live-class.service";
 
-// --- TYPES ---
 interface TeacherClass {
   _id: string;
   name: string;
@@ -44,7 +38,6 @@ interface TeacherClass {
   tutorId?: { _id: string; fullName: string; avatar?: string };
 }
 
-// --- MODAL TẠO/SỬA LỚP HỌC ---
 const ClassModal = ({
   isOpen,
   onClose,
@@ -264,7 +257,6 @@ const ClassModal = ({
   );
 };
 
-// --- MAIN PAGE ---
 export default function TeacherClassesPage() {
   const router = useRouter();
   const [classes, setClasses] = useState<TeacherClass[]>([]);
@@ -279,7 +271,6 @@ export default function TeacherClassesPage() {
   const [filterStatus, setFilterStatus] = useState("ALL");
   const [viewMode, setViewMode] = useState<"GRID" | "TABLE">("GRID");
 
-  // --- FETCH DATA ---
   const fetchData = async () => {
     setLoading(true);
     try {
@@ -307,8 +298,6 @@ export default function TeacherClassesPage() {
           thumbnail: "",
         },
       ];
-      // const classRes = await liveClassService.getAllClasses();
-      // setClasses(classRes.data || classRes);
       setTimeout(() => setClasses(mockData), 800);
     } catch (err) {
       console.error(err);
@@ -321,7 +310,6 @@ export default function TeacherClassesPage() {
     fetchData();
   }, []);
 
-  // --- HANDLERS ---
   const openCreateModal = () => {
     setEditingClass(null);
     setIsModalOpen(true);
@@ -375,7 +363,6 @@ export default function TeacherClassesPage() {
     );
   };
 
-  // --- FILTERING ---
   const filteredClasses = classes.filter((cls) => {
     const matchSearch = cls.name
       .toLowerCase()

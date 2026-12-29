@@ -33,7 +33,6 @@ export default function AssignmentEditor({
   const [showPreview, setShowPreview] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
-  // --- STATE ---
   const [assignmentInfo, setAssignmentInfo] = useState<AssignmentInfo>({
     title: "",
     description: "",
@@ -60,12 +59,10 @@ export default function AssignmentEditor({
     }
   }, [initialData]);
 
-  // --- COMPUTED VALUES ---
   const totalPoints = useMemo(() => {
     return questions.reduce((sum, q) => sum + (q.points || 0), 0);
   }, [questions]);
 
-  // --- HANDLERS ---
   const addQuestion = () => {
     const newId = Date.now();
     setQuestions([
@@ -115,7 +112,6 @@ export default function AssignmentEditor({
     setIsSaving(true);
 
     // Giả lập API call
-    console.log("Saving assignment:", { info: assignmentInfo, questions });
     await new Promise((resolve) => setTimeout(resolve, 1000)); // Fake delay
 
     setIsSaving(false);

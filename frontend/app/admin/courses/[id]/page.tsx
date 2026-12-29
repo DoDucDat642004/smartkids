@@ -37,7 +37,6 @@ export default function CourseDetailPage({
   // State quản lý trạng thái khóa học (Giả lập ban đầu là PENDING - Chờ duyệt)
   const [status, setStatus] = useState<CourseStatus>("PENDING");
 
-  // --- HANDLERS ---
   const handleApprove = () => {
     if (
       confirm(
@@ -68,7 +67,6 @@ export default function CourseDetailPage({
     }
   };
 
-  // --- RENDER HELPERS ---
   const renderStatusBadge = () => {
     switch (status) {
       case "PUBLISHED":

@@ -2,18 +2,13 @@
 import { useState } from "react";
 import {
   Plus,
-  FileText,
   Calendar,
   Clock,
   CheckCircle,
   XCircle,
-  AlertCircle,
-  Filter,
-  ChevronDown,
   Send,
 } from "lucide-react";
 
-// --- TYPES ---
 type RequestType = "LEAVE" | "DEVICE" | "SALARY" | "OTHER";
 type Status = "PENDING" | "APPROVED" | "REJECTED";
 
@@ -27,7 +22,6 @@ interface Request {
   response?: string; // Phản hồi của Admin
 }
 
-// --- MOCK DATA ---
 const MY_REQUESTS: Request[] = [
   {
     id: 1,

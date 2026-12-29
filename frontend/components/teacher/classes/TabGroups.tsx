@@ -4,12 +4,8 @@ import {
   Users,
   Video,
   Plus,
-  MessageCircle,
-  MoreHorizontal,
   LogOut,
   Settings,
-  Search,
-  Mic,
   ArrowLeft,
   Send,
   Trash2,
@@ -18,7 +14,6 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 
-// --- TYPES ---
 interface GroupPost {
   id: number;
   user: string;
@@ -46,7 +41,6 @@ interface StudyGroup {
   isLeader: boolean; // Cờ xác định user hiện tại có phải trưởng nhóm ko
 }
 
-// --- MOCK DATA ---
 const MOCK_GROUPS: StudyGroup[] = [
   {
     id: "g1",
@@ -93,7 +87,6 @@ export default function TabGroups() {
   const [activeGroup, setActiveGroup] = useState<StudyGroup | null>(null);
   const [isCreating, setIsCreating] = useState(false);
 
-  // --- ACTIONS ---
   const handleCreateGroup = (name: string, topic: string) => {
     const newGroup: StudyGroup = {
       id: `g${Date.now()}`,
@@ -148,7 +141,6 @@ export default function TabGroups() {
     }
   };
 
-  // --- VIEW: LOBBY ---
   if (!activeGroup) {
     return (
       <div className="max-w-6xl mx-auto space-y-6 animate-in fade-in">
@@ -215,7 +207,6 @@ export default function TabGroups() {
     );
   }
 
-  // --- VIEW: DETAIL ---
   return (
     <GroupDetail
       group={activeGroup}
@@ -226,7 +217,6 @@ export default function TabGroups() {
   );
 }
 
-// --- SUB-COMPONENT: GROUP DETAIL ---
 function GroupDetail({
   group,
   onBack,
@@ -425,7 +415,6 @@ function GroupDetail({
   );
 }
 
-// --- SUB-COMPONENT: CREATE MODAL ---
 function CreateGroupModal({ onClose, onSubmit }: any) {
   const [name, setName] = useState("");
   return (

@@ -4,13 +4,11 @@ import { useState } from "react";
 import {
   Plus,
   Search,
-  Image as ImageIcon,
   ExternalLink,
   Trash2,
   Edit,
   Eye,
   EyeOff,
-  GripVertical,
   Calendar,
   Layers,
 } from "lucide-react";

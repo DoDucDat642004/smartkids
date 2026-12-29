@@ -8,12 +8,10 @@ import {
   BookOpen,
   Library,
   Heart,
-  FileQuestion,
   Headset,
   FileInput,
   Trophy,
   Settings,
-  NotebookPen,
   BarChart3,
   MessageSquareText,
   UserCog,
@@ -31,7 +29,6 @@ import {
   Users,
 } from "lucide-react";
 
-// --- 1. COMPONENT SIDEBAR ---
 interface SidebarProps {
   isCollapsed: boolean;
   toggleSidebar: () => void;
@@ -223,7 +220,6 @@ function Sidebar({ isCollapsed, toggleSidebar }: SidebarProps) {
   );
 }
 
-// --- 2. LAYOUT CHÍNH (WRAPPER) ---
 export default function TeacherLayout({
   children,
 }: {

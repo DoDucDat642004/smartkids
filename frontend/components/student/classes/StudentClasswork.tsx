@@ -1,21 +1,17 @@
 "use client";
 
+import type { Variants } from "framer-motion";
 import { useEffect, useState, useMemo } from "react";
 import { useRouter, useParams } from "next/navigation"; // 1. Import useParams
 import { format, isPast, isWithinInterval, addMinutes } from "date-fns";
-import { vi } from "date-fns/locale";
 import {
   Play,
   Video,
   FileText,
-  CheckCircle,
   Clock,
-  Calendar,
-  ArrowLeft,
   ChevronDown,
   MonitorPlay,
   Gamepad2,
-  ExternalLink,
   RefreshCw,
   Loader2,
   Layers,
@@ -30,7 +26,6 @@ import { liveClassService } from "@/services/live-class.service";
 import ExamRoom from "@/components/student/course/lesson/ExamRoom";
 import { motion, AnimatePresence } from "framer-motion";
 
-// --- ANIMATION VARIANTS ---
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
@@ -39,7 +34,7 @@ const containerVariants = {
   },
 };
 
-const itemVariants = {
+const itemVariants: Variants = {
   hidden: { opacity: 0, y: 20 },
   visible: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 50 } },
 };
@@ -49,7 +44,6 @@ const accordionVariants = {
   expanded: { opacity: 1, height: "auto" },
 };
 
-// --- DEFINITIONS ---
 interface LessonData {
   _id: string;
   title: string;
@@ -79,14 +73,13 @@ export default function ClassDetailPage() {
   // State
   const [classData, setClassData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [isSyncing, setIsSyncing] = useState(false);
+  const [, setIsSyncing] = useState(false);
   const [expandedUnits, setExpandedUnits] = useState<Record<string, boolean>>(
     {},
   );
   const [activeExam, setActiveExam] = useState<any>(null);
   const [loadingExam, setLoadingExam] = useState(false);
 
-  // --- FETCH DATA ---
   const fetchData = async () => {
     if (!classId) return; // Guard clause
 
@@ -113,7 +106,6 @@ export default function ClassDetailPage() {
     fetchData();
   }, [classId]);
 
-  // --- HANDLERS ---
   const handleSyncContent = async () => {
     if (
       !confirm(
@@ -203,7 +195,6 @@ export default function ClassDetailPage() {
     router.push(`/learn/${_id}?classId=${classId}`);
   };
 
-  // --- RENDER LOADING ---
   if (loading)
     return (
       <div className="h-screen flex flex-col items-center justify-center bg-slate-50 gap-3">
@@ -230,14 +221,7 @@ export default function ClassDetailPage() {
       </div>
     );
 
-  const totalLessons = classData.schedule?.length || 0;
-  const completedCount =
-    classData.schedule?.filter((s: any) => s.isCompleted || s.recordingUrl)
-      .length || 0;
-  const progressPercent =
-    totalLessons > 0 ? Math.round((completedCount / totalLessons) * 100) : 0;
 
-  // --- RENDER EXAM ROOM ---
   if (activeExam) {
     return (
       <motion.div
@@ -269,7 +253,6 @@ export default function ClassDetailPage() {
     );
   }
 
-  // --- MAIN RENDER ---
   return (
     <div className="min-h-screen bg-[#F8FAFC] pb-20 font-sans">
       {/* Loading Exam Overlay */}
@@ -394,8 +377,6 @@ export default function ClassDetailPage() {
   );
 }
 
-
-// --- COMPONENT: LESSON ROW ---
 function LessonRow({
   session,
   onAction,
@@ -584,7 +565,6 @@ function LessonRow({
   );
 }
 
-// --- SUB-COMPONENT: NÚT HÀNH ĐỘNG THÔNG MINH ---
 const ActionButton = ({
   type,
   liveStatus,

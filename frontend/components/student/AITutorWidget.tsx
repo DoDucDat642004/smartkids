@@ -9,16 +9,13 @@ import {
   StopCircle,
   Maximize2,
   Minimize2,
-  Sparkles,
   GraduationCap,
   Volume2,
-  BrainCircuit,
   Eraser,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { chatService } from "@/services/chat.service";
 
-// --- COMPONENT ---
 const VoiceVisualizer = ({
   isActive,
   color = "bg-indigo-500",

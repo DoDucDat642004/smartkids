@@ -4,13 +4,11 @@ import { useState } from "react";
 import {
   Search,
   Filter,
-  MoreVertical,
   Mail,
   Phone,
   Baby,
   Link as LinkIcon,
   Eye,
-  Trash2,
   UserPlus,
 } from "lucide-react";
 
@@ -31,7 +29,6 @@ interface Parent {
   joinedDate: string;
 }
 
-// --- MOCK DATA ---
 const PARENTS: Parent[] = [
   {
     id: "PAR-001",

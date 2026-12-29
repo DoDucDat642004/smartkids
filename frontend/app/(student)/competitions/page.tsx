@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import {
   Trophy,
   Calendar,
-  Users,
   Star,
   Medal,
   Zap,
@@ -16,7 +15,6 @@ import {
   Clock,
 } from "lucide-react";
 
-// --- TYPES ---
 type CompStatus = "HAPPENING" | "UPCOMING" | "ENDED";
 
 interface Competition {
@@ -33,7 +31,6 @@ interface Competition {
   imageBg: string;
 }
 
-// --- MOCK DATA ---
 const COMPETITIONS: Competition[] = [
   {
     id: "C01",

@@ -17,9 +17,6 @@ api.interceptors.request.use(
         ? localStorage.getItem("access_token")
         : null;
 
-    // DEBUG LOG: Check if token is found
-    console.log("Interceptor running. Token found:", token ? "YES" : "NO");
-
     if (token) {
       config.headers["Authorization"] = `Bearer ${token}`;
     }
@@ -33,7 +30,8 @@ api.interceptors.request.use(
 
 // Xử lý lỗi 401 (Hết hạn token hoặc chưa login)
 api.interceptors.response.use(
-  (response) => response.data, // Trả về data trực tiếp cho gọn
+  // Services with typed bodies use axios method generics <Body, Body>.
+  (response) => response.data,
   (error) => {
     if (error.response && error.response.status === 401) {
       // Token hết hạn hoặc không hợp lệ -> Đá về trang login

@@ -1,6 +1,6 @@
 "use client";
 import FloatingElement from "./FloatingElement";
-import { Rocket, Book, Star, Music, Palette } from "lucide-react";
+import { Rocket, Book, Star } from "lucide-react";
 
 export default function GameBackground() {
   return (

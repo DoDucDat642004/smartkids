@@ -4,12 +4,8 @@ import {
   MessageSquare,
   Send,
   Paperclip,
-  Image as ImageIcon,
   MoreVertical,
-  Check,
-  Clock,
   Headphones,
-  ChevronLeft,
 } from "lucide-react";
 
 interface Ticket {

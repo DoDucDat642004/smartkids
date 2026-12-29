@@ -21,7 +21,6 @@ import {
   PenLine,
 } from "lucide-react";
 
-// --- TYPES ---
 interface TeacherProfile {
   id: string;
   fullName: string;
@@ -47,7 +46,6 @@ interface TeacherProfile {
   };
 }
 
-// --- MOCK DATA ---
 const MOCK_PROFILE: TeacherProfile = {
   id: "T001",
   fullName: "Cô Minh Anh",
@@ -82,7 +80,7 @@ export default function TeacherProfilePage() {
     "GENERAL" | "CONTRACT" | "SECURITY"
   >("GENERAL");
   const [isEditing, setIsEditing] = useState(false);
-  const [profile, setProfile] = useState(MOCK_PROFILE);
+  const [profile] = useState(MOCK_PROFILE);
   const [isSaving, setIsSaving] = useState(false);
 
   const handleSave = () => {
@@ -472,8 +470,6 @@ export default function TeacherProfilePage() {
     </div>
   );
 }
-
-// --- SUB-COMPONENTS ---
 
 function MenuButton({ active, onClick, icon: Icon, label }: any) {
   return (

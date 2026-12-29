@@ -2,7 +2,6 @@
 import { useState } from "react";
 import {
   Search,
-  MessageSquare,
   Users,
   Phone,
   Video,
@@ -20,7 +19,6 @@ import {
   FileText,
 } from "lucide-react";
 
-// --- TYPES ---
 type ChatType = "PROFESSIONAL" | "PARENT";
 
 interface Message {
@@ -46,7 +44,6 @@ interface Conversation {
   phone?: string;
 }
 
-// --- MOCK DATA ---
 const PROFESSIONAL_CHATS: Conversation[] = [
   {
     id: "pro1",

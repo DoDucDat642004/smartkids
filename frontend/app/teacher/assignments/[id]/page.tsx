@@ -88,7 +88,6 @@ export default function EditAssignmentPage({
     fetchData();
   }, [params.id]);
 
-  // --- TRƯỜNG HỢP 1: ĐANG TẢI ---
   if (isLoading) {
     return (
       <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center text-slate-500 gap-3">
@@ -98,7 +97,6 @@ export default function EditAssignmentPage({
     );
   }
 
-  // --- TRƯỜNG HỢP 2: LỖI ---
   if (error) {
     return (
       <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center gap-4">
@@ -119,7 +117,6 @@ export default function EditAssignmentPage({
     );
   }
 
-  // --- TRƯỜNG HỢP 3: TẢI XONG -> HIỂN THỊ EDITOR ---
   return (
     <AssignmentEditor
       mode="edit"

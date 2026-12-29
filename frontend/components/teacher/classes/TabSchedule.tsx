@@ -10,7 +10,6 @@ import {
   endOfWeek,
   isSameMonth,
   isSameDay,
-  addDays,
   eachDayOfInterval,
 } from "date-fns";
 import { vi } from "date-fns/locale"; 
@@ -24,7 +23,6 @@ import {
   Plus,
 } from "lucide-react";
 
-// --- TYPES ---
 type EventType = "LIVE" | "DEADLINE" | "EXAM" | "NOTE";
 
 interface ScheduleEvent {
@@ -36,7 +34,6 @@ interface ScheduleEvent {
   duration?: string;
 }
 
-// --- MOCK DATA ---
 const today = new Date();
 const MOCK_EVENTS: ScheduleEvent[] = [
   {
@@ -82,7 +79,6 @@ export default function TabSchedule() {
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState(new Date());
 
-  // --- LOGIC CALENDAR ---
   const renderHeader = () => {
     return (
       <div className="flex justify-between items-center mb-6">
@@ -142,10 +138,6 @@ export default function TabSchedule() {
     const endDate = endOfWeek(monthEnd);
 
     const dateFormat = "d";
-    const rows = [];
-    let days = [];
-    let day = startDate;
-    let formattedDate = "";
 
     const daysInMonth = eachDayOfInterval({ start: startDate, end: endDate });
 
@@ -236,7 +228,6 @@ export default function TabSchedule() {
     }
   };
 
-  // --- RENDER SIDEBAR (Chi tiết ngày chọn) ---
   const selectedDayEvents = MOCK_EVENTS.filter((e) =>
     isSameDay(e.date, selectedDate),
   );

@@ -3,10 +3,7 @@
 import { useState } from "react";
 import {
   Search,
-  Filter,
-  MoreVertical,
   Mail,
-  Phone,
   Crown,
   UserX,
   UserCheck,
@@ -15,7 +12,6 @@ import {
   GraduationCap,
 } from "lucide-react";
 
-// --- TYPES ---
 type UserStatus = "ACTIVE" | "BLOCKED" | "INACTIVE";
 type PackageType = "FREE" | "BASIC" | "PREMIUM";
 
@@ -32,7 +28,6 @@ interface Student {
   streak: number; // Chuỗi ngày học
 }
 
-// --- MOCK DATA ---
 const STUDENTS: Student[] = [
   {
     id: "STU-001",

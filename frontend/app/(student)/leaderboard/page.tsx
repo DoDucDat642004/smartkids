@@ -1,12 +1,11 @@
 "use client";
 
+import type { Variants } from "framer-motion";
 import { useState, useEffect } from "react";
 import { userService } from "@/services/user.service";
 import { Loader2, Crown, Trophy } from "lucide-react";
-import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 
-// --- ANIMATION VARIANTS ---
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
@@ -20,7 +19,7 @@ const itemVariants = {
   visible: { opacity: 1, x: 0 },
 };
 
-const podiumVariants = {
+const podiumVariants: Variants = {
   hidden: { y: 100, opacity: 0 },
   visible: {
     y: 0,
@@ -29,7 +28,6 @@ const podiumVariants = {
   },
 };
 
-// --- INTERFACES ---
 interface UserRank {
   id: string;
   name: string;
@@ -40,7 +38,6 @@ interface UserRank {
   isMe?: boolean;
 }
 
-// --- MOCK DATA ---
 const MOCK_LEADERBOARD = [
   {
     _id: "1",

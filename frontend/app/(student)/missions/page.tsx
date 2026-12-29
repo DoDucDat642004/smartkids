@@ -1,5 +1,6 @@
 "use client";
 
+import type { Variants } from "framer-motion";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
@@ -11,6 +12,8 @@ import {
   Gift,
   Trophy,
   Target,
+  BookOpen,
+  type LucideIcon,
   Clock,
   CalendarCheck,
   Star,
@@ -19,7 +22,6 @@ import {
 import confetti from "canvas-confetti";
 import { motion, AnimatePresence } from "framer-motion";
 
-// --- ANIMATION VARIANTS ---
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
@@ -30,7 +32,7 @@ const containerVariants = {
   },
 };
 
-const itemVariants = {
+const itemVariants: Variants = {
   hidden: { opacity: 0, y: 50, scale: 0.9 },
   visible: {
     opacity: 1,
@@ -40,17 +42,16 @@ const itemVariants = {
   },
 };
 
-const chestVariants = {
+const chestVariants: Variants = {
   hidden: { scale: 0 },
   visible: { scale: 1, transition: { type: "spring", bounce: 0.5 } },
   pulse: { scale: [1, 1.05, 1], transition: { repeat: Infinity, duration: 2 } },
 };
 
-// --- INTERFACES ---
 interface Mission {
   id: string;
   title: string;
-  icon: any;
+  icon: LucideIcon;
   target: number;
   progress: number;
   reward: number;
@@ -64,7 +65,6 @@ export default function MissionsPage() {
   const [missions, setMissions] = useState<Mission[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // --- FETCH DATA ---
   useEffect(() => {
     const fetchMissions = async () => {
       try {
@@ -92,7 +92,7 @@ export default function MissionsPage() {
               color = "amber";
               break;
             case "LESSONS_COMPLETED":
-              icon = BookOpenIcon;
+              icon = BookOpen;
               link = "/courses";
               color = "rose";
               break;
@@ -127,7 +127,6 @@ export default function MissionsPage() {
     fetchMissions();
   }, []);
 
-  // --- HELPERS ---
   const totalMissions = missions.length;
   const claimedMissions = missions.filter((m) => m.status === "claimed").length;
   const chestProgress =
@@ -158,24 +157,6 @@ export default function MissionsPage() {
   const handleDoTask = (link: string) => {
     if (link !== "#") router.push(link);
   };
-
-  const BookOpenIcon = (props: any) => (
-    <svg
-      {...props}
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
-      <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
-    </svg>
-  );
 
   if (loading)
     return (

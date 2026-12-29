@@ -23,7 +23,6 @@ import TabSettings from "@/components/teacher/classes/TabSettings";
 import TabSchedule from "@/components/teacher/classes/TabSchedule";
 import TabGroups from "@/components/teacher/classes/TabGroups";
 import TabHomework from "@/components/teacher/classes/TabHomework/TabHomework";
-// --- DỮ LIỆU MẪU ---
 const CLASS_DATA = {
   id: "class_123",
   name: "Tiếng Anh Giao Tiếp K12",

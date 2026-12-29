@@ -1,11 +1,18 @@
 import api from "@/utils/api";
 
+interface CategorySummary {
+  _id: string;
+  title: string;
+  type?: string;
+  thumbnail?: string;
+  description?: string;
+}
+
 export const entertainmentService = {
-  // --- CATEGORY (CHỦ ĐỀ) ---
 
   // 1. Lấy danh sách chủ đề
   getCategories: async (type?: string) => {
-    return api.get("/categories", { params: { type } });
+    return api.get<CategorySummary[], CategorySummary[]>("/categories", { params: { type } });
   },
 
   // 2. Tạo chủ đề mới
@@ -22,8 +29,6 @@ export const entertainmentService = {
   deleteCategory: async (id: string) => {
     return api.delete(`/categories/${id}`);
   },
-
-  // --- QUẢN LÝ VIDEO TRONG CHỦ ĐỀ ---
 
   // 5. Thêm video vào chủ đề
   addVideoToCategory: async (categoryId: string, mediaId: string) => {

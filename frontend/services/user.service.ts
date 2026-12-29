@@ -1,5 +1,33 @@
 import api from "@/utils/api";
 
+interface ProfileItem {
+  _id: string;
+  name: string;
+  type: string;
+  thumbnail?: string;
+  lottieUrl?: string;
+  config?: Record<string, unknown>;
+}
+
+interface UserProfile {
+  id: string;
+  name: string;
+  email: string;
+  title: string;
+  avatar: string;
+  level: number;
+  xp: number;
+  nextLevelXp: number;
+  gold: number;
+  diamond: number;
+  streak: number;
+  inventory: ProfileItem[];
+  equippedPet: ProfileItem | null;
+  joinDate: string;
+  badges: { id: string; name: string; icon: string; unlocked: boolean }[];
+  attendance: number[];
+}
+
 export const userService = {
   getUsers: async (params: {
     search?: string;
@@ -18,7 +46,6 @@ export const userService = {
     return api.patch(`/users/${id}/gift`, rewards);
   },
 
-  // --- STAFF ---
   getStaffs: async () => api.get("/users/staffs"),
 
   createStaff: async (data: any) => api.post("/users/staffs", data),
@@ -34,7 +61,7 @@ export const userService = {
   deleteUser: async (id: string) => api.delete(`/users/${id}/delete`),
 
   getProfile: async () => {
-    return api.get("/users/profile");
+    return api.get<UserProfile, UserProfile>("/users/profile");
   },
 
   getLeaderboard: async () => {

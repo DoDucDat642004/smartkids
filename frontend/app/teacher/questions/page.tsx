@@ -4,7 +4,6 @@ import { useState, useEffect } from "react";
 import {
   Plus,
   Search,
-  Filter,
   Loader2,
   Trash2,
   Edit,

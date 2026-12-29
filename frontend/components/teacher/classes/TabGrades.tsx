@@ -2,17 +2,14 @@
 import { useState } from "react";
 import {
   Search,
-  Download,
   Filter,
   TrendingUp,
-  Users,
   AlertCircle,
   CheckCircle,
   ChevronDown,
   FileSpreadsheet,
 } from "lucide-react";
 
-// --- TYPES ---
 interface Assignment {
   id: string;
   title: string;
@@ -28,7 +25,6 @@ interface StudentGrade {
   scores: Record<string, number | null>;
 }
 
-// --- MOCK DATA ---
 const ASSIGNMENTS: Assignment[] = [
   { id: "a1", title: "Quiz Unit 1", type: "QUIZ", maxScore: 10 },
   { id: "a2", title: "Bài viết luận", type: "ESSAY", maxScore: 10 },
@@ -76,8 +72,6 @@ const STUDENTS: StudentGrade[] = [
 
 export default function TabGrades() {
   const [searchTerm, setSearchTerm] = useState("");
-
-  // --- LOGIC TÍNH TOÁN ---
 
   // 1. Tính điểm trung bình của 1 học sinh (Quy đổi về thang 10)
   const calculateStudentAvg = (scores: Record<string, number | null>) => {

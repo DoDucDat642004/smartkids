@@ -2,10 +2,8 @@
 
 import { useState } from "react";
 import {
-  X,
   Save,
   Trophy,
-  Calendar,
   Users,
   Image as ImageIcon,
   Gift,
@@ -17,13 +15,11 @@ import {
   Trash2,
   Check,
   CreditCard,
-  AlertCircle,
   UploadCloud,
   Clock,
 } from "lucide-react";
 import { motion } from "framer-motion";
 
-// --- TYPES ---
 export type CompType = "QUIZ" | "SPEAKING";
 
 export interface Question {
@@ -58,7 +54,6 @@ interface CompetitionBuilderProps {
   onSave: (data: CompetitionData) => void;
 }
 
-// --- DEFAULTS ---
 const DEFAULT_QUESTION: Question = {
   id: "q_1",
   text: "",
@@ -76,7 +71,6 @@ export default function CompetitionBuilder({
   onClose,
   onSave,
 }: CompetitionBuilderProps) {
-  // --- STATE ---
   const [step, setStep] = useState<1 | 2>(1); // Step 1: Info, Step 2: Content
   const [data, setData] = useState<CompetitionData>({
     title: "",
@@ -92,7 +86,6 @@ export default function CompetitionBuilder({
     speakingTopic: "",
   });
 
-  // --- HANDLERS: QUIZ CONTENT ---
   const addQuestion = () => {
     setData((prev) => ({
       ...prev,
@@ -124,7 +117,6 @@ export default function CompetitionBuilder({
     }));
   };
 
-  // --- SUBMIT ---
   const handleSave = () => {
     if (!data.title || !data.startTime || !data.endTime)
       return alert("Vui lòng điền đầy đủ thông tin cơ bản!");

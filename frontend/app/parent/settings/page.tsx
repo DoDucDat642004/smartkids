@@ -4,7 +4,6 @@ import { useState } from "react";
 import {
   User,
   Bell,
-  Lock,
   Smartphone,
   Mail,
   Save,
@@ -356,8 +355,6 @@ export default function ParentSettingsPage() {
     </div>
   );
 }
-
-// --- SUB-COMPONENTS ---
 
 function MenuButton({ active, onClick, icon: Icon, label, desc }: any) {
   return (

@@ -27,7 +27,6 @@ import {
   Legend,
 } from "recharts";
 
-// --- MOCK DATA ---
 const REVENUE_DATA = [
   { name: "T1", revenue: 12000000, students: 10 },
   { name: "T2", revenue: 18500000, students: 15 },
@@ -170,7 +169,7 @@ export default function AnalyticsTab() {
                   tickFormatter={(value) => `${value / 1000000}M`}
                 />
                 <Tooltip
-                  formatter={(value: number) => formatCurrency(value)}
+                  formatter={(value: number | undefined) => value === undefined ? "—" : formatCurrency(value)}
                   contentStyle={{
                     borderRadius: "12px",
                     border: "none",
@@ -308,7 +307,6 @@ export default function AnalyticsTab() {
   );
 }
 
-// --- SUB COMPONENT: STAT CARD ---
 const StatCard = ({
   label,
   value,

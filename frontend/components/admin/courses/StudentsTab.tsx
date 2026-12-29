@@ -5,7 +5,6 @@ import {
   Search,
   Filter,
   Download,
-  MoreHorizontal,
   ChevronLeft,
   ChevronRight,
   Mail,
@@ -13,7 +12,6 @@ import {
   Eye,
 } from "lucide-react";
 
-// --- MOCK DATA ---
 const INITIAL_STUDENTS = [
   {
     id: 1,
@@ -78,14 +76,12 @@ export default function StudentsTab() {
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
 
-  // --- LOGIC: FILTERING ---
   const filteredStudents = students.filter(
     (student) =>
       student.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       student.email.toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
-  // --- LOGIC: PAGINATION ---
   const totalPages = Math.ceil(filteredStudents.length / ITEMS_PER_PAGE);
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const paginatedStudents = filteredStudents.slice(
@@ -93,7 +89,6 @@ export default function StudentsTab() {
     startIndex + ITEMS_PER_PAGE,
   );
 
-  // --- HANDLERS ---
   const handleRemove = (id: number) => {
     if (confirm("Bạn có chắc muốn xóa học viên này khỏi khóa học?")) {
       setStudents((prev) => prev.filter((s) => s.id !== id));

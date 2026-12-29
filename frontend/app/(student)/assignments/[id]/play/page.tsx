@@ -3,14 +3,12 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Clock,
   CheckCircle2,
   X,
   ChevronRight,
   ChevronLeft,
   LayoutGrid,
   Flag,
-  Menu,
 } from "lucide-react";
 
 // Mock Data
@@ -67,7 +65,6 @@ export default function ExamPage({ params }: { params: { id: string } }) {
     }, 1500);
   };
 
-  // --- RENDER SUBMITTED SCREEN ---
   if (isSubmitted) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-slate-900 text-white">

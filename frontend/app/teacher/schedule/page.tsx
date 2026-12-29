@@ -1,6 +1,5 @@
 // app/teacher/schedule/page.tsx
 "use client";
-import { useState } from "react";
 import { ChevronLeft, ChevronRight, Calendar as CalIcon } from "lucide-react";
 
 export default function TeacherSchedulePage() {

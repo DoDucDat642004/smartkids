@@ -15,7 +15,6 @@ export default function CourseDetailPage() {
   const courseId = params?.courseId as string;
   const router = useRouter();
 
-  // --- STATE ---
   const [zones, setZones] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedLesson, setSelectedLesson] = useState<any>(null);
@@ -31,13 +30,12 @@ export default function CourseDetailPage() {
     const fetchData = async () => {
       setLoading(true);
       try {
-        // A. GET USER (PET)
         try {
           const user = await userService.getProfile();
-          setEquippedPetData(
-            user?.data?.equippedPet || user?.equippedPet || null,
-          );
-        } catch {}
+          setEquippedPetData(user?.equippedPet || null);
+        } catch {
+          setEquippedPetData(null);
+        }
 
         // B. GET TREE
         const treeData = await courseService.getTree(courseId);

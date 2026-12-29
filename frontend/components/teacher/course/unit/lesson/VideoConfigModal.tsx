@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { X, Upload, Link as LinkIcon, Loader2, Save } from "lucide-react";
 import { mediaService } from "@/services/media.service";
-import { courseService } from "@/services/course.service";
 
 export default function VideoConfigModal({
   isOpen,

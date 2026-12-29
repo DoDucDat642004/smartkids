@@ -5,9 +5,6 @@ import {
   Upload,
   X,
   Loader2,
-  PlayCircle,
-  Image as ImageIcon,
-  FileAudio,
 } from "lucide-react";
 import axios from "axios";
 
@@ -40,7 +37,6 @@ export default function MediaUploader({ type, value, onChange }: Props) {
       // LẤY LINK THẬT TỪ SERVER (VD: http://localhost:4000/uploads/abc.mp3)
       const realUrl = res.data.url;
 
-      console.log("File uploaded:", realUrl);
       onChange(realUrl);
     } catch (err) {
       console.error("Upload failed", err);

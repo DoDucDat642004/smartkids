@@ -3,8 +3,6 @@
 import { useEffect, useState } from "react";
 import {
   Search,
-  Filter,
-  MoreHorizontal,
   Mail,
   Phone,
   Gamepad2,
@@ -21,7 +19,7 @@ export default function UserManagementPage() {
   // State
   const [users, setUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
-  const [total, setTotal] = useState(0);
+  const [, setTotal] = useState(0);
 
   // Filter State
   const [searchTerm, setSearchTerm] = useState("");

@@ -5,17 +5,13 @@ import { useRouter } from "next/navigation";
 import {
   ChevronLeft,
   Trophy,
-  Medal,
   Crown,
   Timer,
   Share2,
-  Download,
-  Zap,
   User,
 } from "lucide-react";
 import { motion } from "framer-motion";
 
-// --- TYPES ---
 interface RankUser {
   id: string;
   name: string;
@@ -26,7 +22,6 @@ interface RankUser {
   isMe?: boolean;
 }
 
-// --- MOCK DATA GENERATOR ---
 const getMockData = (id: string) => {
   // Dữ liệu mẫu
   const baseData: RankUser[] = [

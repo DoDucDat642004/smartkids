@@ -16,7 +16,6 @@ import CompetitionBuilder, {
   CompetitionData,
 } from "@/components/teacher/competitions/CompetitionBuilder";
 
-// --- TYPES ---
 type CompStatus = "UPCOMING" | "HAPPENING" | "ENDED";
 
 interface StudentRank {
@@ -39,7 +38,6 @@ interface Competition {
   topStudents?: StudentRank[];
 }
 
-// --- MOCK DATA ---
 const INITIAL_COMPETITIONS: Competition[] = [
   {
     id: "CP01",
@@ -134,7 +132,6 @@ export default function CompetitionsPage() {
       ? competitions
       : competitions.filter((c) => c.status === activeTab);
 
-  // --- HANDLERS ---
   const handleAward = (studentName: string) => {
     alert(`Đã gửi phần thưởng (Huy hiệu + Điểm) cho em ${studentName}!`);
   };

@@ -7,9 +7,7 @@ import {
   Heart,
   Image as ImageIcon,
   Paperclip,
-  Smile,
   FileText,
-  Share2,
   Pin,
   PinOff,
   Trash2,
@@ -17,10 +15,8 @@ import {
   XCircle,
   Clock,
   ShieldAlert,
-  User,
 } from "lucide-react";
 
-// --- TYPES ---
 type UserRole = "GV" | "HS";
 type Status = "APPROVED" | "PENDING";
 
@@ -57,7 +53,6 @@ interface Post {
   comments: Comment[];
 }
 
-// --- MOCK DATA ---
 const INITIAL_POSTS: Post[] = [
   {
     id: 1,
@@ -140,8 +135,6 @@ export default function TabStream() {
   );
   const [menuOpenId, setMenuOpenId] = useState<number | null>(null);
   const [newPostContent, setNewPostContent] = useState("");
-
-  // --- ACTIONS ---
 
   // 1. Đăng bài mới (Giáo viên đăng luôn được duyệt)
   const handleCreatePost = () => {

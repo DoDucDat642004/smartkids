@@ -7,7 +7,6 @@ import {
   XCircle,
   AlertCircle,
   RotateCcw,
-  ArrowLeft,
 } from "lucide-react";
 
 export default function ExamRoom({
@@ -147,7 +146,6 @@ export default function ExamRoom({
                   const isSelected = userAnswer === oIdx;
                   const isThisCorrect = q.correctAnswer === oIdx; // Đây là đáp án đúng
 
-                  // --- LOGIC MÀU SẮC ĐÁP ÁN ---
                   let optionStyle =
                     "bg-white border-slate-200 hover:border-blue-400 hover:bg-slate-50";
                   let icon = null;

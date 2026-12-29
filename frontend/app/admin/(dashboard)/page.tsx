@@ -37,11 +37,9 @@ import {
   PieChart,
   Pie,
   Cell,
-  Legend,
 } from "recharts";
 import { motion } from "framer-motion";
 
-// --- MOCK DATA ---
 const REVENUE_DATA = [
   { name: "T2", revenue: 45000, newStudents: 24 },
   { name: "T3", revenue: 32000, newStudents: 18 },

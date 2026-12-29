@@ -5,20 +5,14 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import {
   ArrowLeft,
-  Languages,
   BookOpen,
-  Tv,
   Play,
-  RefreshCw,
-  ExternalLink,
   Star,
   Music,
   Smile,
-  Zap,
   Film,
   Grid,
   ChevronRight,
-  Sparkles,
   Loader2,
   Clapperboard,
   Headphones,
@@ -27,7 +21,6 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import { entertainmentService } from "@/services/entertainment.service";
 
-// --- PLAYER ---
 const ReactPlayer = dynamic(() => import("react-player"), {
   ssr: false,
   loading: () => (
@@ -37,7 +30,6 @@ const ReactPlayer = dynamic(() => import("react-player"), {
   ),
 });
 
-// --- HELPER ---
 const getYouTubeID = (url: string) => {
   if (!url) return "";
   const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
@@ -45,7 +37,6 @@ const getYouTubeID = (url: string) => {
   return match && match[2].length === 11 ? match[2] : "";
 };
 
-/* ===================== IMAGE BACKGROUND ===================== */
 const BackgroundDecor = ({ type }: { type: string }) => {
   // Mapping loại filter với đường dẫn ảnh
   const bgImages: any = {
@@ -88,7 +79,6 @@ const BackgroundDecor = ({ type }: { type: string }) => {
   );
 };
 
-/* ===================== MAIN COMPONENT ===================== */
 export default function EntertainmentPage() {
   const [view, setView] = useState<"TOPICS" | "VIDEOS" | "PLAYER">("TOPICS");
   const [filterType, setFilterType] = useState("all");
@@ -97,7 +87,6 @@ export default function EntertainmentPage() {
   const [selectedVideo, setSelectedVideo] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
-  // --- FETCH DATA ---
   useEffect(() => {
     fetchTopics();
   }, [filterType]);
@@ -129,7 +118,6 @@ export default function EntertainmentPage() {
     }
   };
 
-  /* ===================== VIEW 1: TOPIC LIST ===================== */
   if (view === "TOPICS") {
     return (
       <div className="min-h-screen font-sans relative pb-20 overflow-hidden">
@@ -305,7 +293,6 @@ export default function EntertainmentPage() {
     );
   }
 
-  /* ===================== VIEW 2: VIDEO LIST ===================== */
   if (view === "VIDEOS" && selectedTopic) {
     return (
       <div className="min-h-screen bg-[#F8FAFC] font-sans relative pb-20">
@@ -389,7 +376,6 @@ export default function EntertainmentPage() {
     );
   }
 
-  /* ===================== VIEW 3: PLAYER ===================== */
   return (
     <VideoPlayerView
       video={selectedVideo}
@@ -401,7 +387,6 @@ export default function EntertainmentPage() {
   );
 }
 
-/* ===================== COMPONENT: VIDEO PLAYER ===================== */
 function VideoPlayerView({
   video,
   onBack,
@@ -409,13 +394,13 @@ function VideoPlayerView({
   video: any;
   onBack: () => void;
 }) {
-  const playerRef = useRef<any>(null);
+  const playerRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const [playedSeconds, setPlayedSeconds] = useState(0);
   const [dualSub, setDualSub] = useState(true);
   const [mounted, setMounted] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [, setError] = useState<string | null>(null);
+  const [, setIsLoading] = useState(true);
   const [useFallback, setUseFallback] = useState(false);
 
   const transcript = video.transcript || [];
@@ -462,7 +447,7 @@ function VideoPlayerView({
           {!useFallback ? (
             <ReactPlayer
               ref={playerRef}
-              url={video.url}
+              src={video.url}
               playing={playing}
               controls
               width="100%"
@@ -471,8 +456,7 @@ function VideoPlayerView({
               onPlay={() => setPlaying(true)}
               onPause={() => setPlaying(false)}
               onError={() => setUseFallback(true)}
-              onProgress={(s) => setPlayedSeconds(s.playedSeconds)}
-              config={{ youtube: { playerVars: { modestbranding: 1 } } }}
+              onTimeUpdate={(event) => setPlayedSeconds(event.currentTarget.currentTime)}
             />
           ) : youtubeId ? (
             <iframe
@@ -534,7 +518,7 @@ function VideoPlayerView({
                 key={i}
                 onClick={() => {
                   if (playerRef.current) {
-                    playerRef.current.seekTo(line.start, "seconds");
+                    playerRef.current.currentTime = line.start;
                     setPlaying(true);
                   }
                 }}

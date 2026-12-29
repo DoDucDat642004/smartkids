@@ -24,7 +24,6 @@ import {
 import { questionService } from "@/services/question.service";
 import { mediaService } from "@/services/media.service";
 
-// --- MODAL CHỌN MEDIA ---
 const MediaPicker = ({ isOpen, onClose, onSelect }: any) => {
   const [items, setItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
@@ -38,7 +37,7 @@ const MediaPicker = ({ isOpen, onClose, onSelect }: any) => {
     setLoading(true);
     try {
       const data = await mediaService.getAll({ search });
-      setItems(data as any[]);
+      setItems(data);
     } catch (error) {
       console.error(error);
     } finally {
@@ -113,7 +112,6 @@ const MediaPicker = ({ isOpen, onClose, onSelect }: any) => {
   );
 };
 
-// --- COMPONENT CHÍNH ---
 export default function QuestionEditorModal({
   isOpen,
   onClose,
@@ -122,13 +120,11 @@ export default function QuestionEditorModal({
 }: any) {
   const [loading, setLoading] = useState(false);
 
-  // --- GLOBAL STATE ---
   const [type, setType] = useState("VOCAB");
   const [content, setContent] = useState("");
   const [difficulty, setDifficulty] = useState("EASY");
   const [tags, setTags] = useState("");
 
-  // --- CONFIG STATE ---
   const [pairs, setPairs] = useState([{ id: Date.now(), a: "", b: "" }]);
 
   // STATE PHẦN THƯỞNG
@@ -161,7 +157,6 @@ export default function QuestionEditorModal({
     null,
   );
 
-  // --- LOAD DATA ---
   useEffect(() => {
     if (initialData) {
       setType(initialData.type);
@@ -223,7 +218,6 @@ export default function QuestionEditorModal({
     }
   }, [initialData]);
 
-  // --- XỬ LÝ CHỌN MEDIA ---
   const handleOpenPicker = (target: "image" | "audio") => {
     setPickerTarget(target);
     setPickerOpen(true);
@@ -235,7 +229,6 @@ export default function QuestionEditorModal({
       setVocabData({ ...vocabData, audio: url });
   };
 
-  // --- HÀM LƯU ---
   const handleSave = async () => {
     if (type === "VOCAB" && !vocabData.word.trim())
       return alert("Vui lòng nhập từ tiếng Anh!");

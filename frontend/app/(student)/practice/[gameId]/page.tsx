@@ -9,7 +9,6 @@ import {
   Play,
   Trophy,
   Sparkles,
-  Image as ImageIcon,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import api from "@/utils/api";

@@ -16,7 +16,6 @@ import {
   Edit,
 } from "lucide-react";
 
-// --- TYPES ---
 type UserStatus = "ONLINE" | "OFFLINE" | "BUSY";
 
 interface Contact {
@@ -39,7 +38,6 @@ interface Message {
   status: "SENT" | "DELIVERED" | "READ";
 }
 
-// --- MOCK DATA ---
 const CONTACTS: Contact[] = [
   {
     id: "C1",

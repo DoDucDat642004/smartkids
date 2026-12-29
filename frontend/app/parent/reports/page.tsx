@@ -14,7 +14,6 @@ import {
   AlertCircle,
 } from "lucide-react";
 
-// --- TYPES ---
 interface ScoreRecord {
   id: string;
   subject: string; // VD: Vocabulary, Grammar...
@@ -32,7 +31,6 @@ interface SkillProgress {
   lastMonthScore: number;
 }
 
-// --- MOCK DATA ---
 const CHILDREN = [
   {
     id: "C01",

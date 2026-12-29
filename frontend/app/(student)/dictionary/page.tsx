@@ -15,8 +15,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import axios from "axios";
 import api from "@/utils/api";
 
-// --- 1. DEFINITIONS & TYPES ---
-
 interface Example {
   en: string; // Câu ví dụ tiếng Anh
   vi: string; // Dịch nghĩa tiếng Việt
@@ -37,7 +35,6 @@ interface DictionaryResult {
 }
 
 export default function DictionaryPage() {
-  // --- STATE MANAGEMENT ---
   const [keyword, setKeyword] = useState("");
   const [result, setResult] = useState<DictionaryResult | null>(null);
   const [loading, setLoading] = useState(false);
@@ -45,7 +42,6 @@ export default function DictionaryPage() {
   // Ref để điều khiển thẻ <audio> ẩn
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  // --- 2. MAIN LOGIC (Xử lý tìm kiếm) ---
   const handleSearch = async () => {
     if (!keyword.trim()) return;
 
@@ -70,10 +66,9 @@ export default function DictionaryPage() {
         audioSrc =
           data.phonetics.find((p: any) => p.audio && p.audio !== "")?.audio ||
           "";
-      } catch (e) {
-        console.log(
-          "Dictionary API: Không tìm thấy audio/phonetic, sẽ dùng fallback.",
-        );
+      } catch {
+        phonetic = "";
+        audioSrc = "";
       }
 
       // BƯỚC 2: Gọi AI để lấy Nghĩa & Ví dụ (Thông minh hơn API thường)
@@ -100,7 +95,7 @@ export default function DictionaryPage() {
       const aiRes: any = await api.post("/chat/talk", { message: prompt });
 
       // Xử lý dữ liệu trả về từ AI (Clean JSON string)
-      let aiData = { definitions: [] };
+      let aiData: { definitions: Definition[] } = { definitions: [] };
       try {
         // Loại bỏ các ký tự markdown thừa nếu AI lỡ thêm vào (VD: ```json ... ```)
         const cleanJson = aiRes.reply.replace(/```json|```/g, "").trim();
@@ -136,8 +131,6 @@ export default function DictionaryPage() {
       setLoading(false);
     }
   };
-
-  // --- 3. AUDIO HANDLERS ---
 
   // Phát âm từ vựng chính
   const playMainAudio = () => {

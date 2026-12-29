@@ -18,7 +18,6 @@ import {
   DollarSign,
 } from "lucide-react";
 
-// --- TYPES ---
 interface AILog {
   id: string;
   feature: string;
@@ -33,7 +32,6 @@ interface AILog {
   errorDetails?: string; 
 }
 
-// --- MOCK DATA EXTENDED ---
 const MOCK_LOGS: AILog[] = [
   {
     id: "req_123456789",
@@ -302,7 +300,6 @@ export default function LogsView({ logs = MOCK_LOGS }: LogsViewProps) {
   );
 }
 
-// --- INTERNAL COMPONENT: DETAIL MODAL ---
 function LogDetailModal({ log, onClose }: { log: AILog; onClose: () => void }) {
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text);

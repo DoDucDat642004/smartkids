@@ -8,7 +8,6 @@ import {
   Edit2,
   Trash2,
   Plus,
-  ExternalLink,
   // Icons loại bài học
   Video,
   PlayCircle,
@@ -49,7 +48,6 @@ export default function LessonItem({
 }: LessonItemProps) {
   const router = useRouter();
 
-  // --- STATE ---
   const [isOpen, setIsOpen] = useState(false); // Đóng/Mở Accordion
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
 
@@ -57,11 +55,10 @@ export default function LessonItem({
   const [localMaterials, setLocalMaterials] = useState<Material[]>(
     lesson.materials || [],
   );
-  const [localExercises, setLocalExercises] = useState<Exercise[]>(
+  const [localExercises] = useState<Exercise[]>(
     lesson.exercises || [],
   );
 
-  // --- LOGIC TRẠNG THÁI ---
   const isLiveNow = lesson.status === "LIVE";
   const isCompleted = lesson.status === "COMPLETED";
   const hasRecording = !!lesson.recordingUrl;
@@ -105,8 +102,6 @@ export default function LessonItem({
   })();
 
   const Icon = config.icon;
-
-  // --- HANDLERS ---
 
   // 1. Xử lý Tài liệu
   const handleAddMaterial = (newMat: Material) => {
@@ -152,7 +147,6 @@ export default function LessonItem({
 
   // Đến trang Thống kê (cho bài trắc nghiệm)
   const goToStats = (exerciseId: string) => {
-    // router.push(`/teacher/stats/${exerciseId}`);
     alert("Chức năng xem thống kê đang cập nhật...");
   };
 

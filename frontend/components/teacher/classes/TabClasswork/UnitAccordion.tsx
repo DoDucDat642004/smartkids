@@ -6,7 +6,6 @@ import {
   Plus,
   Trash2,
   Edit2,
-  MoreVertical,
 } from "lucide-react";
 import { Unit } from "./ts/types";
 import LessonItem from "./LessonItem";

@@ -3,9 +3,7 @@
 import { useState } from "react";
 import {
   Calendar,
-  CheckCircle2,
   Clock,
-  Award,
   FileText,
   Gamepad2,
   Filter,
@@ -18,7 +16,6 @@ import {
   Trophy,
 } from "lucide-react";
 
-// --- TYPES ---
 type ActivityType = "LEARNING" | "EXERCISE" | "ACHIEVEMENT" | "GAME" | "SYSTEM";
 
 interface ActivityLog {
@@ -33,7 +30,6 @@ interface ActivityLog {
   duration?: string;
 }
 
-// --- MOCK DATA ---
 const CHILDREN = [
   {
     id: "STU01",

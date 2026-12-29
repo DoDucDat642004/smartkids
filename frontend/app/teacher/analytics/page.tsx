@@ -7,13 +7,9 @@ import {
   TrendingUp,
   AlertTriangle,
   Search,
-  Filter,
-  ChevronDown,
   Award,
-  MoreHorizontal,
   BarChart3,
   ArrowUpRight,
-  ArrowDownRight,
   Medal,
   Clock,
 } from "lucide-react";
@@ -28,7 +24,6 @@ import {
   Cell,
 } from "recharts";
 
-// --- MOCK DATA ---
 const CLASSES = [
   { id: "C01", name: "Tiếng Anh K12 - A", schedule: "T2-T4-T6" },
   { id: "C02", name: "Luyện thi IELTS - B", schedule: "T3-T5-T7" },

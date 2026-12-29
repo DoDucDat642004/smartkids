@@ -10,13 +10,11 @@ import {
   Copyright,
   Ban,
   HelpCircle,
-  CheckCircle2,
   FileSignature,
   ArrowRight,
 } from "lucide-react";
 import Link from "next/link";
 
-// --- DỮ LIỆU ĐIỀU KHOẢN ---
 const TERMS_SECTIONS = [
   {
     id: "acceptance",

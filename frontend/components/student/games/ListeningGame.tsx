@@ -13,7 +13,9 @@ export default function ListeningGame({ data, onFinish }: any) {
   const playAudio = () => {
     if (data.audio && audioRef.current) {
       audioRef.current.currentTime = 0;
-      audioRef.current.play().catch((e) => console.log("Autoplay blocked:", e));
+      audioRef.current.play().catch(() => {
+        // Browser blocked unprompted autoplay; user can trigger playback via the speaker button.
+      });
       return;
     }
     const textToRead =

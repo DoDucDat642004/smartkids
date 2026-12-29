@@ -4,12 +4,8 @@ import { useState, useEffect } from "react";
 import {
   X,
   Upload,
-  Save,
   Loader2,
-  Coins,
-  Gem,
   Gift,
-  Zap,
   Book,
   Package,
 } from "lucide-react";

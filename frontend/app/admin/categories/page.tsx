@@ -3,15 +3,12 @@
 import { useState } from "react";
 import {
   Plus,
-  Search,
   Edit,
   Trash2,
   Tag,
-  MoreHorizontal,
   FolderOpen,
 } from "lucide-react";
 
-// --- MOCK DATA ---
 const INITIAL_CATEGORIES = [
   {
     id: 1,

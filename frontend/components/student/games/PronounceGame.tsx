@@ -3,12 +3,9 @@
 import { useState, useEffect, useRef } from "react";
 import {
   Mic,
-  MicOff,
   Volume2,
   SkipForward,
   Lightbulb,
-  Activity,
-  RotateCcw,
 } from "lucide-react";
 
 interface Props {
@@ -21,7 +18,6 @@ interface Props {
   onSuccess: () => void;
 }
 
-// --- THUẬT TOÁN LEVENSHTEIN DISTANCE ---
 const similarity = (s1: string, s2: string) => {
   let longer = s1;
   let shorter = s2;
@@ -78,7 +74,6 @@ export default function PronounceGame({ data, onSuccess }: Props) {
   const microphoneRef = useRef<MediaStreamAudioSourceNode | null>(null);
   const animationFrameRef = useRef<number | null>(null);
 
-  // --- GAME LOGIC ---
   useEffect(() => {
     resetGame();
     return () => {
@@ -110,7 +105,6 @@ export default function PronounceGame({ data, onSuccess }: Props) {
     }
   };
 
-  // --- AUDIO VISUALIZER (Hiệu ứng sóng âm) ---
   const startVisualizer = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -152,7 +146,6 @@ export default function PronounceGame({ data, onSuccess }: Props) {
     setAudioLevel(0);
   };
 
-  // --- SPEECH RECOGNITION ---
   const getLang = (text: string) => {
     // Basic detection: Tiếng Việt có dấu, Tiếng Anh không dấu (đơn giản hóa)
     const isVietnamese =
@@ -244,8 +237,6 @@ export default function PronounceGame({ data, onSuccess }: Props) {
     const target = normalize(data.word);
     const input = normalize(spoken);
 
-    console.log(`Target: [${target}] | Input: [${input}]`);
-
     // 2. Tính độ tương đồng
     const matchScore = similarity(target, input);
     const percent = Math.round(matchScore * 100);
@@ -267,7 +258,9 @@ export default function PronounceGame({ data, onSuccess }: Props) {
 
     if (data.audio && audioRef.current) {
       audioRef.current.currentTime = 0;
-      audioRef.current.play().catch((e) => console.log("Audio play error", e));
+      audioRef.current.play().catch(() => {
+        // Browser blocked unprompted autoplay; user can replay via the speaker button.
+      });
       return;
     }
 

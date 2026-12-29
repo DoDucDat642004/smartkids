@@ -7,7 +7,6 @@ import {
   Image as ImageIcon,
   LayoutGrid,
   CheckCircle2,
-  AlertCircle,
 } from "lucide-react";
 
 export default function CourseSettingsTab() {

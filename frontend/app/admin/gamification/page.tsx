@@ -8,12 +8,7 @@ import {
   Plus,
   Edit,
   Trash2,
-  CheckCircle,
-  Clock,
-  Save,
   Loader2,
-  Gift,
-  Star,
 } from "lucide-react";
 import { gamificationService } from "@/services/gamification.service";
 import QuestEditorModal from "@/components/admin/gamification/QuestEditorModal";

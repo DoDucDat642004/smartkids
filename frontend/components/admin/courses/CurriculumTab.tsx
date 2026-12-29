@@ -14,11 +14,8 @@ import {
   Clock,
   AlertTriangle,
   Eye,
-  CornerDownRight,
-  MessageSquare,
 } from "lucide-react";
 
-// --- TYPES ---
 type LessonType = "VIDEO" | "TEXT" | "QUIZ";
 type LessonStatus = "DRAFT" | "PENDING" | "APPROVED" | "REJECTED";
 
@@ -37,7 +34,6 @@ interface Chapter {
   lessons: Lesson[];
 }
 
-// --- MOCK DATA ---
 const INITIAL_CHAPTERS: Chapter[] = [
   {
     id: 1,
@@ -92,7 +88,6 @@ const INITIAL_CHAPTERS: Chapter[] = [
 export default function CurriculumTab() {
   const [chapters, setChapters] = useState<Chapter[]>(INITIAL_CHAPTERS);
 
-  // --- ACTIONS ---
   const handleApprove = (
     chapterId: number | string,
     lessonId: number | string,

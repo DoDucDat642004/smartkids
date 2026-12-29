@@ -52,7 +52,6 @@ export default function AttendancePage({ params }: PageProps) {
   const [students, setStudents] = useState(MOCK_STUDENTS);
   const [searchTerm, setSearchTerm] = useState("");
 
-  // --- HANDLERS ---
   const updateStatus = (studentId: number, status: string) => {
     setStudents(
       students.map((s) => (s.id === studentId ? { ...s, status } : s)),
@@ -69,7 +68,6 @@ export default function AttendancePage({ params }: PageProps) {
     }
   };
 
-  // --- STATS ---
   const stats = {
     present: students.filter((s) => s.status === "PRESENT").length,
     absent: students.filter((s) => s.status === "ABSENT").length,

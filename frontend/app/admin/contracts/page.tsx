@@ -4,7 +4,6 @@ import {
   Search,
   FileText,
   DollarSign,
-  Calendar,
   Download,
   CheckCircle,
   AlertCircle,
@@ -14,7 +13,6 @@ import {
   Banknote,
 } from "lucide-react";
 
-// --- TYPES ---
 type TabType = "CONTRACTS" | "PAYROLL";
 
 interface Contract {
@@ -42,7 +40,6 @@ interface Payroll {
   paidDate?: string;
 }
 
-// --- MOCK DATA ---
 const MOCK_CONTRACTS: Contract[] = [
   {
     id: "HD001",
@@ -108,7 +105,6 @@ export default function ContractsAndSalaryPage() {
   const [activeTab, setActiveTab] = useState<TabType>("CONTRACTS");
   const [searchTerm, setSearchTerm] = useState("");
 
-  // --- HANDLERS ---
   const handlePay = (id: string) => {
     if (confirm("Xác nhận đã thanh toán lương cho giảng viên này?")) {
       alert(`Đã thanh toán payroll ID: ${id}`);

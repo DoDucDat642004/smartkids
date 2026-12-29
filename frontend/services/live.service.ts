@@ -1,7 +1,6 @@
 import api from "@/utils/api";
 
 export const liveService = {
-  // --- QUẢN LÝ LỚP HỌC (BOOKINGS) ---
 
   // 1. Lấy danh sách lớp học
   getClasses: async (params?: any) => {
@@ -33,8 +32,6 @@ export const liveService = {
     return api.get("/users?role=STUDENT");
   },
 
-  // --- QUẢN LÝ GIA SƯ (TUTORS) ---
-
   // 1. Lấy danh sách
   getTutors: async () => {
     return api.get("/users?role=TUTOR");
@@ -56,7 +53,6 @@ export const liveService = {
   },
   joinRoom: async (bookingId: string) => {
     const res = await api.get(`/live/join/${bookingId}`);
-    console.log("token", res);
     return res;
   },
 };

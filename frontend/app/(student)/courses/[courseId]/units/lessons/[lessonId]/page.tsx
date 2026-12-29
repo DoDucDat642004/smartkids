@@ -2,11 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { X, Loader2, CheckCircle, XCircle } from "lucide-react";
+import { X, Loader2, CheckCircle } from "lucide-react";
 import Confetti from "react-confetti";
 import { courseService } from "@/services/course.service";
 
-// --- IMPORT TẤT CẢ CÁC GAME ---
 import MatchingGame from "@/components/student/games/MatchingGame";
 import PronounceGame from "@/components/student/games/PronounceGame";
 import ListeningGame from "@/components/student/games/ListeningGame";
@@ -32,7 +31,7 @@ export default function LessonPage() {
   // Trạng thái chung
   const [isGameDone, setIsGameDone] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
-  const [status, setStatus] = useState<"idle" | "correct" | "wrong">("idle");
+  const [, setStatus] = useState<"idle" | "correct" | "wrong">("idle");
 
   // State cảm xúc của Pet
   const [gameStatus, setGameStatus] = useState<"IDLE" | "CORRECT" | "WRONG">(
@@ -162,7 +161,6 @@ export default function LessonPage() {
       setTimeout(() => setGameStatus("IDLE"), 2500);
 
       // Log lỗi nếu cần
-      console.log("⚠️ Bé làm sai bài này:", currentData);
     }
   };
 

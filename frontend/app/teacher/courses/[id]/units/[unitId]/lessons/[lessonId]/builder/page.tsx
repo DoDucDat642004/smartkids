@@ -12,15 +12,11 @@ import {
   GripVertical,
   Loader2,
   FolderOpen,
-  PlusCircle,
   Search,
   X,
-  Puzzle,
   Mic,
   List,
   CheckCircle,
-  BookOpen,
-  Plus,
   ArrowUp,
   ArrowDown,
   Settings,
@@ -31,7 +27,6 @@ import { mediaService } from "@/services/media.service";
 import { practiceService } from "@/services/practice.service";
 import ItemEditModal from "@/components/teacher/course/unit/ItemEditModal";
 
-// --- 1. MODAL CHỌN TÀI NGUYÊN ---
 const ResourcePickerModal = ({ isOpen, onClose, type, onSelect }: any) => {
   const [items, setItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
@@ -174,7 +169,6 @@ const ResourcePickerModal = ({ isOpen, onClose, type, onSelect }: any) => {
   );
 };
 
-// --- 2. ACTIVITY ITEM ---
 const ActivityItem = ({
   index,
   activity,
@@ -375,7 +369,6 @@ const ActivityItem = ({
   );
 };
 
-// --- 3. MAIN PAGE ---
 export default function LessonBuilderPage() {
   const router = useRouter();
   const params = useParams();

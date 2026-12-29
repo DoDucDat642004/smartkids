@@ -18,7 +18,6 @@ import {
 import StatCard from "./StatCard";
 import ProgressBar from "./ProgressBar";
 
-// --- MOCK DATA FOR CHART ---
 const COST_DATA = [
   { date: "01/10", cost: 12.5 },
   { date: "05/10", cost: 18.2 },
@@ -130,7 +129,7 @@ export default function DashboardView({ stats }: DashboardViewProps) {
                     boxShadow: "0 4px 20px rgba(0,0,0,0.1)",
                   }}
                   itemStyle={{ color: "#1e293b", fontWeight: "bold" }}
-                  formatter={(value: number) => [`$${value}`, "Chi phí"]}
+                  formatter={(value: number | undefined) => [value === undefined ? "—" : `${value}`, "Chi phí"]}
                 />
                 <Area
                   type="monotone"

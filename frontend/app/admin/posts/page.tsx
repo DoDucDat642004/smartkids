@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import {
   Plus,
@@ -7,7 +7,6 @@ import {
   Edit,
   Trash2,
   Eye,
-  FileText,
   Image as ImageIcon,
   X,
   Save,
@@ -22,7 +21,7 @@ import "react-quill-new/dist/quill.snow.css";
 
 export default function ManagePostsPage() {
   const [posts, setPosts] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
 
   // Modal State
@@ -56,7 +55,6 @@ export default function ManagePostsPage() {
     fetchData();
   }, []);
 
-  // --- HANDLERS ---
   const handleOpenModal = (post?: any) => {
     if (post) {
       setEditingId(post._id);

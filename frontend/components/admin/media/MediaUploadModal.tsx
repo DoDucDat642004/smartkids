@@ -8,8 +8,6 @@ import {
   Link as LinkIcon,
   Loader2,
   Save,
-  Image as ImageIcon,
-  Video,
   Mic,
   Trash2,
   Check,
@@ -38,7 +36,6 @@ export default function MediaUploadModal({
   const [youtubePreview, setYoutubePreview] = useState<any>(null);
   const [localPreview, setLocalPreview] = useState<any>(null);
 
-  // --- 1. LOAD DATA ---
   useEffect(() => {
     if (initialData) {
       setTitle(initialData.title || "");
@@ -73,7 +70,6 @@ export default function MediaUploadModal({
     setMediaType("VIDEO");
   };
 
-  // --- 2. HANDLERS ---
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -158,7 +154,6 @@ export default function MediaUploadModal({
 
   if (!isOpen) return null;
 
-  // --- GIAO DIỆN NỘI DUNG ---
   const content = (
     <div
       className={`bg-white flex flex-col overflow-hidden h-full ${isEmbedded ? "" : "rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh]"}`}
@@ -374,7 +369,6 @@ export default function MediaUploadModal({
     </div>
   );
 
-  // --- RENDER LOGIC ---
   if (isEmbedded) return content;
 
   return (

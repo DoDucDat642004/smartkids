@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
-import { CheckCircle, XCircle, Sparkles } from "lucide-react";
+import { CheckCircle, Sparkles } from "lucide-react";
 import Confetti from "react-confetti";
 
 export default function MatchingGame({ data, onFinish }: any) {
@@ -43,7 +43,6 @@ export default function MatchingGame({ data, onFinish }: any) {
     if (selectedLeftId && selectedRightId) {
       // So sánh ID gốc xem có khớp nhau không
       if (selectedLeftId === selectedRightId) {
-        // --- ĐÚNG ---
         const newMatched = [...matchedIds, selectedLeftId];
         setMatchedIds(newMatched);
         setSelectedLeftId(null);
@@ -55,7 +54,6 @@ export default function MatchingGame({ data, onFinish }: any) {
           setTimeout(() => onFinish(true), 1500);
         }
       } else {
-        // --- SAI ---
         setWrongPair(true);
         setTimeout(() => {
           setSelectedLeftId(null);

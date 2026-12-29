@@ -37,7 +37,6 @@ import { userService } from "@/services/user.service";
 import InventoryModal from "@/components/student/course/InventoryModal";
 import AITutorWidget from "./AITutorWidget";
 
-// --- MOCK NOTIFICATIONS ---
 const MOCK_NOTIFICATIONS = [
   {
     id: 1,
@@ -72,7 +71,6 @@ export default function Navbar() {
   const menuRef = useRef<HTMLDivElement>(null);
   const notiRef = useRef<HTMLDivElement>(null);
 
-  // --- CONFIG MENU DATA ---
   const navGroups = [
     {
       label: "Học tập",
@@ -195,7 +193,7 @@ export default function Navbar() {
           userService
             .getProfile()
             .then((res) => {
-              if (res && res.data) setUser({ ...parsed, ...res.data });
+              if (res) setUser({ ...parsed, ...res });
             })
             .catch(() => {});
         }

@@ -1,5 +1,6 @@
 "use client";
 
+import type { Variants } from "framer-motion";
 import { useState, useEffect } from "react";
 import {
   Loader2,
@@ -17,11 +18,8 @@ import {
   Rocket,
   Zap,
   Globe,
-  CornerDownRight,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-
-// --- 1. MOCK DATA & TYPES ---
 
 interface Comment {
   id: string;
@@ -113,18 +111,16 @@ const MOCK_POSTS: Post[] = [
   },
 ];
 
-// --- 2. ANIMATION VARIANTS ---
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: { opacity: 1, transition: { staggerChildren: 0.15 } },
 };
 
-const itemVariants = {
+const itemVariants: Variants = {
   hidden: { opacity: 0, y: 30 },
   visible: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 60 } },
 };
 
-// --- 3. MAIN COMPONENT ---
 export default function CommunityPage() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
@@ -164,8 +160,6 @@ export default function CommunityPage() {
     };
     fetchData();
   }, []);
-
-  // --- HANDLERS ---
 
   const handleLike = (postId: string) => {
     setPosts((prev) =>
@@ -246,8 +240,6 @@ export default function CommunityPage() {
     setShowCreateModal(false);
     setIsPosting(false);
   };
-
-  // --- RENDER ---
 
   if (loading)
     return (

@@ -3,26 +3,20 @@
 import { useState } from "react";
 import {
   Search,
-  Filter,
   FileText,
   Download,
   CheckCircle,
-  XCircle,
-  Calendar,
   Mail,
   Phone,
-  MapPin,
   User,
   Briefcase,
   Video,
   MessageSquare,
   Clock,
   CalendarCheck,
-  Send,
   X,
 } from "lucide-react";
 
-// --- TYPES ---
 type RecruitmentStatus = "PENDING" | "INTERVIEW" | "HIRED" | "REJECTED";
 
 interface Candidate {
@@ -42,7 +36,6 @@ interface Candidate {
   notes: string;
 }
 
-// --- MOCK DATA ---
 const CANDIDATES: Candidate[] = [
   {
     id: 1,
@@ -93,7 +86,6 @@ export default function RecruitmentPage() {
     link: "",
   });
 
-  // --- LOGIC FILTER ---
   const filteredList = CANDIDATES.filter((c) => {
     const matchTab = c.status === activeTab;
     const matchSearch =
@@ -102,7 +94,6 @@ export default function RecruitmentPage() {
     return matchTab && matchSearch;
   });
 
-  // --- ACTIONS ---
   const handleStatusChange = (id: number, newStatus: RecruitmentStatus) => {
     // Call API update status here
     alert(`Đã cập nhật trạng thái: ${newStatus}`);
@@ -115,7 +106,6 @@ export default function RecruitmentPage() {
 
   const handleScheduleInterview = () => {
     // Call API gửi mail mời phỏng vấn
-    console.log("Scheduling interview:", interviewData);
     handleStatusChange(selectedCandidate!.id, "INTERVIEW");
     setShowInterviewModal(false);
   };

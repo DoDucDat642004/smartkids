@@ -6,10 +6,8 @@ import {
   Lock,
   Search,
   BookOpen,
-  Star,
   Volume2,
   X,
-  Filter,
   Loader2,
   Sparkles,
 } from "lucide-react";

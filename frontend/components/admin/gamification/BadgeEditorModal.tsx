@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { X, Save, Loader2, Award, Star } from "lucide-react";
+import { X, Save, Loader2, Award } from "lucide-react";
 import { gamificationService } from "@/services/gamification.service";
 import MediaUploader from "../../teacher/practice/forms/MediaUploader";
 

@@ -7,11 +7,11 @@ import {
   Views,
   ToolbarProps,
 } from "react-big-calendar";
-import format from "date-fns/format";
-import parse from "date-fns/parse";
-import startOfWeek from "date-fns/startOfWeek";
-import getDay from "date-fns/getDay";
-import vi from "date-fns/locale/vi";
+import { format } from "date-fns/format";
+import { parse } from "date-fns/parse";
+import { startOfWeek } from "date-fns/startOfWeek";
+import { getDay } from "date-fns/getDay";
+import { vi } from "date-fns/locale/vi";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 import { liveClassService } from "@/services/live-class.service";
 import {
@@ -26,7 +26,6 @@ import {
   MapPin,
 } from "lucide-react";
 
-// --- CONFIG ---
 const locales = { vi: vi };
 const localizer = dateFnsLocalizer({
   format,
@@ -61,7 +60,6 @@ interface CalendarEvent {
   resource: { className: string; lessonName: string; liveRoomId?: string };
 }
 
-// --- MOCK DATA ---
 const MOCK_EVENTS: CalendarEvent[] = [
   {
     _id: "mock_1",
@@ -110,8 +108,7 @@ const MOCK_EVENTS: CalendarEvent[] = [
   end: ev._id === "mock_3" ? new Date(ev.end.setHours(11, 30, 0, 0)) : ev.end,
 }));
 
-// --- 1. CUSTOM TOOLBAR COMPONENT ---
-const CustomToolbar = (toolbar: ToolbarProps) => {
+const CustomToolbar = (toolbar: ToolbarProps<CalendarEvent, object>) => {
   const goToBack = () => toolbar.onNavigate("PREV");
   const goToNext = () => toolbar.onNavigate("NEXT");
   const goToCurrent = () => toolbar.onNavigate("TODAY");
@@ -175,7 +172,6 @@ const CustomToolbar = (toolbar: ToolbarProps) => {
   );
 };
 
-// --- 2. CUSTOM EVENT COMPONENT ---
 const CustomEvent = ({ event }: { event: CalendarEvent }) => {
   const colorClass = getEventColor(event.resource.className);
 
@@ -220,7 +216,6 @@ export default function AdminSchedulePage() {
           (res.data && res.data.length === 0) ||
           (Array.isArray(res) && res.length === 0)
         ) {
-          console.log("Using Mock Data");
           parsedEvents = MOCK_EVENTS;
         } else {
           parsedEvents = (res.data || res).map((ev: any) => ({

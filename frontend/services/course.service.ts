@@ -1,11 +1,44 @@
 import api from "@/utils/api";
 
+interface LessonSummary {
+  _id: string;
+  title: string;
+  order?: number;
+  status?: string;
+  videoUrl?: string;
+}
+
+interface CourseUnit {
+  _id: string;
+  title: string;
+  order?: number;
+  backgroundImage?: string;
+  lessons?: LessonSummary[];
+}
+
+interface CourseSummary {
+  _id: string;
+  title: string;
+  description?: string;
+  thumbnail?: string;
+  category?: string;
+  grade?: string;
+  totalLessons?: number;
+  units?: CourseUnit[];
+}
+
+interface LessonDetail extends LessonSummary {
+  backgroundImage?: string;
+  activities?: { type: string; content?: string; data?: Record<string, unknown>; config?: Record<string, unknown> }[];
+}
+
+
 export const courseService = {
   // 1. QUẢN LÝ COURSE
 
   // Lấy danh sách tất cả khóa học.
   getAllCourses: async () => {
-    return api.get("/courses");
+    return api.get<CourseSummary[], CourseSummary[]>("/courses");
   },
 
   // Tạo một khóa học mới.
@@ -25,7 +58,7 @@ export const courseService = {
 
   // Lấy cấu trúc cây thư mục của khóa học: Course -> Units -> Lessons.
   getTree: async (id: string) => {
-    return api.get(`/courses/${id}/tree`);
+    return api.get<CourseSummary, CourseSummary>(`/courses/${id}/tree`);
   },
 
   // 2. QUẢN LÝ UNIT (Chương học)
@@ -75,7 +108,7 @@ export const courseService = {
 
   // Lấy chi tiết nội dung bài học.
   getLesson: async (lessonId: string) => {
-    return api.get(`/courses/lessons/${lessonId}`);
+    return api.get<LessonDetail, LessonDetail>(`/courses/lessons/${lessonId}`);
   },
 
   // Cập nhật nội dung Lesson

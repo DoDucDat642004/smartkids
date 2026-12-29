@@ -8,9 +8,7 @@ import {
   Share2,
   Database,
   Save,
-  UploadCloud,
   Monitor,
-  Lock,
   AlertTriangle,
 } from "lucide-react";
 

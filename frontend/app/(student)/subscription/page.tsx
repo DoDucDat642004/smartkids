@@ -1,11 +1,9 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, X, Loader2, ShieldCheck, ArrowRight, Zap } from "lucide-react";
 
-// --- TYPES ---
 interface PackageBenefit {
   text: string;
   included: boolean;
@@ -22,7 +20,6 @@ interface Package {
   features: PackageBenefit[];
 }
 
-// --- MOCK DATA ---
 const PACKAGES_DATA: Package[] = [
   {
     id: "pkg_free",
@@ -193,7 +190,6 @@ export default function SubscriptionPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {displayPackages.map((pkg) => {
               const isPremium = pkg.theme === "premium";
-              const isStandard = pkg.theme === "standard";
 
               return (
                 <div

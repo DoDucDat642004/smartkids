@@ -5,7 +5,6 @@ import {
   Search,
   Filter,
   CheckCircle,
-  Clock,
   AlertCircle,
   MoreVertical,
   Send,
@@ -16,9 +15,7 @@ import {
   Archive,
   MessageSquare,
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
 
-// --- TYPES ---
 type TicketStatus = "PENDING" | "PROCESSING" | "RESOLVED" | "REJECTED";
 type TicketPriority = "HIGH" | "NORMAL" | "LOW";
 
@@ -43,7 +40,6 @@ interface Ticket {
   messages: Message[];
 }
 
-// --- MOCK DATA ---
 const MOCK_TICKETS: Ticket[] = [
   {
     id: "REQ-2023-001",
@@ -112,8 +108,6 @@ const MOCK_TICKETS: Ticket[] = [
     ],
   },
 ];
-
-// --- COMPONENTS ---
 
 const StatusBadge = ({ status }: { status: TicketStatus }) => {
   const styles = {

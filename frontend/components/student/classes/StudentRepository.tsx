@@ -6,7 +6,6 @@ import {
   Download,
   Search,
   File,
-  Image as ImageIcon,
   Video,
 } from "lucide-react";
 

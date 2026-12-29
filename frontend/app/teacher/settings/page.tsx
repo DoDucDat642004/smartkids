@@ -18,7 +18,6 @@ import {
 } from "lucide-react";
 
 export default function AdminSettingsPage() {
-  // --- STATE ---
   const [settings, setSettings] = useState({
     // Notifications
     emailNotif_submission: true,
@@ -40,9 +39,11 @@ export default function AdminSettingsPage() {
   const [isDirty, setIsDirty] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
-  // --- HANDLERS ---
-  const toggle = (key: keyof typeof settings) => {
-    setSettings((prev) => ({ ...prev, [key]: !prev[key as boolean] }));
+  type ToggleKey = {
+    [K in keyof typeof settings]: (typeof settings)[K] extends boolean ? K : never
+  }[keyof typeof settings];
+  const toggle = (key: ToggleKey) => {
+    setSettings((prev) => ({ ...prev, [key]: !prev[key] }));
     setIsDirty(true);
   };
 
@@ -312,8 +313,6 @@ export default function AdminSettingsPage() {
     </div>
   );
 }
-
-// --- SUB-COMPONENTS ---
 
 function Switch({
   checked,

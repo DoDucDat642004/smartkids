@@ -16,7 +16,6 @@ import {
 import { mediaService } from "@/services/media.service";
 import MediaUploadModal from "../../admin/media/MediaUploadModal";
 
-// --- HELPER: Format thời gian (Giây -> MM:SS) ---
 const formatDuration = (seconds: number) => {
   if (!seconds) return "00:00";
   const m = Math.floor(seconds / 60);
@@ -50,7 +49,6 @@ export default function VideoPickerModal({ isOpen, onClose, onSelect }: any) {
     }
   };
 
-  // --- HÀM XỬ LÝ XÓA VIDEO TRONG KHO ---
   const handleDeleteMedia = async (e: React.MouseEvent, id: string) => {
     e.stopPropagation(); // Chặn sự kiện click chọn vào card
     if (

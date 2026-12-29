@@ -5,7 +5,6 @@ import {
   ArrowLeft,
   ChevronLeft,
   ChevronRight,
-  Save,
   Download,
   FileText,
   Mic,
@@ -14,10 +13,8 @@ import {
   RotateCcw,
   CheckCircle2,
   MessageSquare,
-  Star,
 } from "lucide-react";
 
-// --- TYPES ---
 type SubmissionType = "FILE" | "TEXT" | "AUDIO";
 
 interface Submission {
@@ -33,7 +30,6 @@ interface Submission {
   feedback?: string;
 }
 
-// --- MOCK DATA ---
 const MOCK_SUBMISSIONS: Submission[] = [
   {
     id: "sub1",
@@ -85,7 +81,6 @@ export default function GradingInterface() {
     setCurrentFeedback(student.feedback || "");
   }, [currentIndex, student]);
 
-  // --- HANDLERS ---
   const handleNext = () => {
     if (currentIndex < totalStudents - 1) setCurrentIndex((prev) => prev + 1);
   };
@@ -99,7 +94,6 @@ export default function GradingInterface() {
     alert(`Đã lưu điểm cho ${student.studentName}: ${currentGrade}`);
   };
 
-  // --- RENDER CONTENT VIEWER ---
   const renderContent = () => {
     switch (student.type) {
       case "TEXT":

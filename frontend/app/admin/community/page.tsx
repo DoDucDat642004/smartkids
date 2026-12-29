@@ -6,7 +6,6 @@ import {
   Flag,
   CheckCircle,
   XCircle,
-  Search,
   Trash2,
   ShieldAlert,
   Pin,

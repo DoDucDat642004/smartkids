@@ -7,14 +7,12 @@ import {
   CheckCircle2,
   AlertCircle,
   ArrowUpRight,
-  Trophy,
   Search,
   FileQuestion,
   Calendar,
   BarChart3,
 } from "lucide-react";
 
-// --- TYPES ---
 type AssignmentStatus = "PENDING" | "SUBMITTED" | "LATE" | "GRADED";
 
 interface ClassAssignment {
@@ -28,7 +26,6 @@ interface ClassAssignment {
   duration?: string; // Thời gian làm bài (nếu có giới hạn)
 }
 
-// --- MOCK DATA ---
 const MOCK_DATA: ClassAssignment[] = [
   {
     id: "A01",

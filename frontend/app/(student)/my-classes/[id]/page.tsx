@@ -14,7 +14,6 @@ import {
   ClipboardList,
 } from "lucide-react";
 
-// --- IMPORT CÁC TAB CON ---
 import StudentStream from "@/components/student/classes/StudentStream";
 import StudentClasswork from "@/components/student/classes/StudentClasswork";
 import StudentRepository from "@/components/student/classes/StudentRepository";
@@ -25,7 +24,6 @@ import TabPeople from "@/components/teacher/classes/TabPeople/TabPeople";
 import TabSchedule from "@/components/teacher/classes/TabSchedule";
 import TabGroups from "@/components/teacher/classes/TabGroups";
 
-// --- MOCK DATA ---
 const CLASS_INFO = {
   id: "C01",
   name: "Tiếng Anh Giao Tiếp K12 - Advanced",

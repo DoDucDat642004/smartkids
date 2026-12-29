@@ -10,7 +10,6 @@ import {
   Copy,
   Users,
   Share2,
-  CheckCircle2,
 } from "lucide-react";
 
 export default function Header({ classData }: { classData: any }) {

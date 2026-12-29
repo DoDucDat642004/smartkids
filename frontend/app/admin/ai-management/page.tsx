@@ -8,7 +8,6 @@ import ConfigView from "@/components/admin/ai/ConfigView";
 import LogsView from "@/components/admin/ai/LogsView";
 import TabButton from "@/components/admin/ai/TabButton";
 
-// --- MOCK DATA ---
 const AI_MODELS = [
   {
     id: "gpt-4-turbo",
@@ -59,36 +58,6 @@ const AI_FEATURES = [
   },
 ];
 
-const AI_LOGS = [
-  {
-    id: "log_1",
-    feature: "Chatbot",
-    user: "Nguyễn Văn A",
-    tokens: 450,
-    cost: 0.0006,
-    time: "10:30:21",
-    status: "SUCCESS",
-  },
-  {
-    id: "log_2",
-    feature: "Chấm điểm",
-    user: "Trần Thị B",
-    tokens: 2100,
-    cost: 0.03,
-    time: "10:28:15",
-    status: "SUCCESS",
-  },
-  {
-    id: "log_3",
-    feature: "Tạo bài tập",
-    user: "Admin",
-    tokens: 0,
-    cost: 0,
-    time: "10:15:00",
-    status: "ERROR",
-  },
-];
-
 export default function AIConfigPage() {
   const [activeTab, setActiveTab] = useState<"DASHBOARD" | "CONFIG" | "LOGS">(
     "DASHBOARD",
@@ -126,7 +95,7 @@ export default function AIConfigPage() {
             <Bot className="text-indigo-600" /> Quản trị AI Center
           </h1>
           <p className="text-sm text-slate-500 font-medium">
-            Cấu hình mô hình, theo dõi chi phí và nhật ký hoạt động.
+            Cấu hình mô hình, theo dõi chi phí và nhật ký hoạt động (dữ liệu minh họa).
           </p>
         </div>
 
@@ -167,7 +136,7 @@ export default function AIConfigPage() {
           />
         )}
 
-        {activeTab === "LOGS" && <LogsView logs={AI_LOGS} />}
+        {activeTab === "LOGS" && <LogsView />}
       </div>
     </div>
   );

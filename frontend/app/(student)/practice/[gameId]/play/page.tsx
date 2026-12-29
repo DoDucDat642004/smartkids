@@ -1,15 +1,12 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import {
   Loader2,
   X,
-  Clock,
   Trophy,
   Coins,
   Star,
-  Sparkles,
-  AlertCircle,
 } from "lucide-react";
 import api from "@/utils/api";
 import Confetti from "react-confetti";
@@ -35,7 +32,7 @@ const GAME_DEFAULT_BGS: Record<string, string> = {
     "https://img.freepik.com/free-vector/hand-drawn-school-learning-background_23-2148862953.jpg",
 };
 
-export default function GamePlayPage() {
+function GamePlayPageContent() {
   const router = useRouter();
   const params = useParams();
   const searchParams = useSearchParams();
@@ -66,12 +63,10 @@ export default function GamePlayPage() {
     const fetchGame = async () => {
       try {
         setLoading(true);
-        console.log(`Fetching game: ${gameType}, topic: ${topic}`); // Debug log 1
 
         const res: any = await api.get(
           `/practice/play/${gameType}?topic=${topic}`,
         );
-        console.log("Full Data Response:", res); // Debug log 2
 
         // Kiểm tra kỹ định dạng dữ liệu
         if (Array.isArray(res)) {
@@ -156,7 +151,6 @@ export default function GamePlayPage() {
   const gameBgImage = GAME_DEFAULT_BGS[gameType] || GAME_DEFAULT_BGS.default;
   const finalBackgroundImage = currentTopicImage || gameBgImage;
 
-  // --- TRẠNG THÁI LOADING ---
   if (loading)
     return (
       <div className="h-screen flex flex-col items-center justify-center bg-[#E0F7FA] text-cyan-600">
@@ -167,7 +161,6 @@ export default function GamePlayPage() {
       </div>
     );
 
-  // --- TRẠNG THÁI KHÔNG CÓ DỮ LIỆU (EMPTY STATE) ---
   if (!loading && (!questions || questions.length === 0)) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 p-4 text-center font-sans">
@@ -192,7 +185,6 @@ export default function GamePlayPage() {
       </div>
     );
   }
-  // --- MÀN HÌNH KẾT THÚC ---
   if (isFinished) {
     return (
       <div className="min-h-screen bg-[#FF9A9E] bg-gradient-to-b from-[#fad0c4] to-[#ffd1ff] flex items-center justify-center p-4 relative overflow-hidden font-sans">
@@ -252,7 +244,6 @@ export default function GamePlayPage() {
     );
   }
 
-  // --- MÀN HÌNH CHƠI GAME ---
   return (
     <div
       className="min-h-screen py-4 px-4 flex justify-center items-center font-sans overflow-hidden relative"
@@ -384,5 +375,13 @@ export default function GamePlayPage() {
         </div>
       </motion.div>
     </div>
+  );
+}
+
+export default function GamePlayPage() {
+  return (
+    <Suspense fallback={<div role="status" className="p-8 text-center text-slate-500">Đang tải...</div>}>
+      <GamePlayPageContent />
+    </Suspense>
   );
 }

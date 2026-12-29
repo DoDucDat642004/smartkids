@@ -1,17 +1,12 @@
 "use client";
 import { useState } from "react";
 import {
-  Trophy,
-  Star,
-  TrendingUp,
   Calendar,
   Award,
   Target,
   Clock,
-  BookOpen,
   ChevronRight,
   BarChart2,
-  CheckCircle2,
   Medal,
   Zap,
   Filter,
@@ -19,7 +14,6 @@ import {
   Video,
 } from "lucide-react";
 
-// --- TYPES ---
 type CourseType = "PAID_LIVE" | "PAID_VIDEO" | "FREE_PRACTICE";
 
 interface CourseProgress {
@@ -53,7 +47,6 @@ interface Badge {
   isLocked: boolean;
 }
 
-// --- MOCK DATA ---
 const COURSES: CourseProgress[] = [
   {
     id: "C1",

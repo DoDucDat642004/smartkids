@@ -17,7 +17,6 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
-// --- MOCK DATA ---
 const FAQ_CATEGORIES = [
   { id: "ALL", label: "Tất cả", icon: HelpCircle },
   { id: "COURSE", label: "Khóa học & Lộ trình", icon: BookOpen },

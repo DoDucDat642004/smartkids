@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   AlertCircle,
   ArrowRight,
-  Gift,
   ShieldCheck,
   HelpCircle,
   ChevronDown,
@@ -16,7 +15,6 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
-// --- FAQ DATA ---
 const FAQS = [
   {
     question: "Mã kích hoạt nằm ở đâu?",

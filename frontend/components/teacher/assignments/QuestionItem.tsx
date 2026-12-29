@@ -21,7 +21,6 @@ export default function QuestionItem({
   const Config = TYPE_CONFIG[q.type];
   const Icon = Config.icon;
 
-  // --- SUB-RENDERER: Nội dung riêng cho từng loại câu hỏi ---
   const renderEditorBody = () => {
     switch (q.type) {
       case "MULTIPLE_CHOICE":
@@ -175,7 +174,6 @@ export default function QuestionItem({
     }
   };
 
-  // --- MAIN RENDER ---
   return (
     <div
       className={`bg-white p-6 rounded-2xl shadow-sm border border-slate-200 group relative border-l-4 transition-all hover:shadow-md ${Config.color}`}

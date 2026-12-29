@@ -4,17 +4,14 @@ import {
   UserPlus,
   MoreVertical,
   Edit3,
-  Trash2,
   CreditCard,
   ShieldCheck,
-  Mail,
   Calendar,
   CheckCircle,
   Copy,
   Search,
 } from "lucide-react";
 
-// --- TYPES ---
 interface ChildProfile {
   id: string;
   fullName: string;
@@ -27,7 +24,6 @@ interface ChildProfile {
   linkedDate: string;
 }
 
-// --- MOCK DATA ---
 const MY_CHILDREN: ChildProfile[] = [
   {
     id: "C01",
@@ -53,7 +49,7 @@ const MY_CHILDREN: ChildProfile[] = [
 ];
 
 export default function ParentChildrenPage() {
-  const [children, setChildren] = useState(MY_CHILDREN);
+  const [children] = useState(MY_CHILDREN);
   const [isAdding, setIsAdding] = useState(false);
   const [linkCode, setLinkCode] = useState("");
 

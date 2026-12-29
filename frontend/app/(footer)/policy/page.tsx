@@ -5,11 +5,9 @@ import { motion } from "framer-motion";
 import {
   Shield,
   Lock,
-  Eye,
   FileText,
   UserCheck,
   Globe,
-  Bell,
   Cookie,
   Mail,
   ArrowRight,
@@ -17,7 +15,6 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
-// --- DỮ LIỆU CHÍNH SÁCH ---
 const SECTIONS = [
   {
     id: "collect",

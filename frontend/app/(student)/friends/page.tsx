@@ -13,14 +13,12 @@ import {
   Users,
   Mail,
   Zap,
-  Star,
   Gamepad2,
   Trophy,
   Rocket,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
-// --- MOCK DATA ---
 const MOCK_FRIENDS = [
   {
     id: "1",
@@ -65,7 +63,6 @@ const MOCK_REQUESTS = [
   },
 ];
 
-// --- CHAT MODAL (Cool Blue Theme) ---
 const ChatModal = ({ friend, onClose }: any) => {
   const [messages, setMessages] = useState<any[]>([
     { sender: "friend", text: `Hi! Tớ là ${friend.name}. 👋` },

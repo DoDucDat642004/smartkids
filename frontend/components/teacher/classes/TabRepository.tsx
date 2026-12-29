@@ -5,20 +5,16 @@ import {
   FileText,
   Image as ImageIcon,
   File,
-  MoreVertical,
   Download,
   Trash2,
-  Edit2,
   Plus,
   Upload,
   Search,
   ChevronRight,
   Home,
-  ArrowLeft,
 } from "lucide-react";
 import { format } from "date-fns";
 
-// --- TYPES ---
 type FileType = "FOLDER" | "PDF" | "DOC" | "IMG" | "ZIP" | "OTHER";
 
 interface RepoItem {
@@ -30,7 +26,6 @@ interface RepoItem {
   parentId: string | null; // null là thư mục gốc
 }
 
-// --- MOCK DATA ---
 const INITIAL_DATA: RepoItem[] = [
   {
     id: "f1",
@@ -80,8 +75,6 @@ export default function TabRepository() {
     { id: string; name: string }[]
   >([]);
   const [searchTerm, setSearchTerm] = useState("");
-
-  // --- LOGIC ---
 
   // 1. Lọc item theo thư mục hiện tại
   const currentItems = items.filter(
@@ -145,7 +138,6 @@ export default function TabRepository() {
     }
   };
 
-  // --- HELPER: ICON ---
   const getIcon = (type: FileType) => {
     switch (type) {
       case "FOLDER":

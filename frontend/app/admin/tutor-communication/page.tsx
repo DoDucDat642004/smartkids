@@ -11,16 +11,13 @@ import {
   ThumbsUp,
   MessageCircle,
   Send,
-  User,
   CheckCircle,
   Image as ImageIcon,
   Paperclip,
   Bell,
   Eye,
-  Trash2,
 } from "lucide-react";
 
-// --- TYPES ---
 type TabType = "ANNOUNCEMENTS" | "DISCUSSIONS";
 
 interface Post {
@@ -37,7 +34,6 @@ interface Post {
   viewCount?: number; // Chỉ cho thông báo
 }
 
-// --- MOCK DATA ---
 const ANNOUNCEMENTS: Post[] = [
   {
     id: 1,

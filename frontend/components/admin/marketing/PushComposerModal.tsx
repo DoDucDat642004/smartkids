@@ -2,8 +2,6 @@
 
 import { useState } from "react";
 import {
-  X,
-  Smartphone,
   Send,
   Clock,
   Image as ImageIcon,
@@ -11,7 +9,6 @@ import {
 } from "lucide-react";
 
 export default function PushComposerModal({ isOpen, onClose }: any) {
-  const [step, setStep] = useState(1); // 1: Compose, 2: Schedule
   const [formData, setFormData] = useState({
     title: "",
     body: "",

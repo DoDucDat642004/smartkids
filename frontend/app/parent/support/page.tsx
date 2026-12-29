@@ -3,20 +3,15 @@ import { useState, useRef, useEffect } from "react";
 import {
   LifeBuoy,
   MessageCircle,
-  Phone,
   Plus,
-  Search,
   ChevronLeft,
   CheckCircle,
   Clock,
-  AlertCircle,
-  FileText,
   Send,
   X,
   Paperclip,
 } from "lucide-react";
 
-// --- TYPES ---
 type TicketStatus = "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
 type TicketPriority = "LOW" | "MEDIUM" | "HIGH" | "URGENT";
 
@@ -43,7 +38,6 @@ interface FAQ {
   answer: string;
 }
 
-// --- MOCK DATA ---
 const MY_TICKETS: Ticket[] = [
   {
     id: "#TK-2023-001",

@@ -13,7 +13,6 @@ import {
   Search,
   Filter,
   Loader2,
-  MoreVertical,
 } from "lucide-react";
 import { liveService } from "@/services/live.service";
 
@@ -37,7 +36,6 @@ export default function TutorManager() {
     avatar: "",
   });
 
-  // --- 1. FETCH DATA ---
   useEffect(() => {
     fetchTutors();
   }, []);
@@ -56,7 +54,6 @@ export default function TutorManager() {
     }
   };
 
-  // --- 2. HANDLERS ---
   const handleOpenCreate = () => {
     setIsEditing(false);
     setFormData({

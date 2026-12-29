@@ -3,20 +3,15 @@
 import { useState } from "react";
 import {
   Search,
-  Filter,
   CheckCircle,
   XCircle,
   Clock,
   MoreVertical,
   FileText,
-  MessageSquare,
-  Send,
   AlertCircle,
-  Check,
   X,
 } from "lucide-react";
 
-// --- TYPES ---
 type RequestStatus = "PENDING" | "APPROVED" | "REJECTED";
 type RequestType = "LEAVE" | "DEVICE" | "SALARY" | "OTHER";
 
@@ -35,7 +30,6 @@ interface Request {
   adminResponse?: string;
 }
 
-// --- MOCK DATA ---
 const REQUESTS: Request[] = [
   {
     id: "REQ-001",
@@ -99,7 +93,6 @@ export default function AdminRequestsPage() {
   const [selectedReq, setSelectedReq] = useState<Request | null>(null);
   const [responseText, setResponseText] = useState("");
 
-  // --- ACTIONS ---
   const handleProcess = (status: "APPROVED" | "REJECTED") => {
     if (!selectedReq) return;
 

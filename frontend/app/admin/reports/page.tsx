@@ -4,9 +4,6 @@ import { useState } from "react";
 import {
   ShieldAlert,
   CheckCircle,
-  XCircle,
-  Eye,
-  Filter,
   Search,
   AlertTriangle,
   MessageSquare,

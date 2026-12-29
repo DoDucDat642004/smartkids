@@ -15,7 +15,6 @@ import {
   X,
 } from "lucide-react";
 
-// --- TYPES ---
 interface AssignmentTemplate {
   id: string;
   title: string;
@@ -27,7 +26,6 @@ interface AssignmentTemplate {
   usageCount: number;
 }
 
-// --- MOCK DATA ---
 const ASSIGNMENT_TEMPLATES: AssignmentTemplate[] = [
   {
     id: "AS-001",
@@ -76,7 +74,6 @@ export default function AssignmentLibraryPage() {
   const [selectedClasses, setSelectedClasses] = useState<string[]>([]);
   const [dueDate, setDueDate] = useState("");
 
-  // --- ACTIONS ---
   const handleToggleClass = (classId: string) => {
     if (selectedClasses.includes(classId)) {
       setSelectedClasses(selectedClasses.filter((id) => id !== classId));
@@ -90,7 +87,6 @@ export default function AssignmentLibraryPage() {
       return alert("Vui lòng chọn ít nhất 1 lớp!");
     if (!dueDate) return alert("Vui lòng chọn hạn nộp!");
 
-    console.log(`Giao bài "${showAssignModal?.title}" cho:`, selectedClasses);
     alert(`Đã giao bài thành công cho ${selectedClasses.length} lớp!`);
 
     setShowAssignModal(null);

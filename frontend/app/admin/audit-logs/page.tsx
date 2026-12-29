@@ -18,53 +18,6 @@ import {
 import { format } from "date-fns";
 import { auditService } from "@/services/audit.service";
 
-// Mock Data
-const mockLogs = [
-  {
-    id: "LOG-001",
-    actor: "Admin Supper",
-    action: "UPDATE",
-    module: "SYSTEM",
-    target: "Cấu hình chung",
-    time: "10:30 AM - 11/01/2026",
-    ip: "113.160.x.x",
-    desc: "Đã bật chế độ Bảo trì hệ thống",
-    detail: { old: { maintenance: false }, new: { maintenance: true } },
-  },
-  {
-    id: "LOG-002",
-    actor: "CSKH Lan",
-    action: "UPDATE",
-    module: "USER",
-    target: "Nguyễn Tuấn Kiệt (U-123)",
-    time: "09:15 AM - 11/01/2026",
-    ip: "14.232.x.x",
-    desc: "Cộng bù 500 Vàng cho user",
-    detail: { old: { gold: 100 }, new: { gold: 600 } },
-  },
-  {
-    id: "LOG-003",
-    actor: "Editor Hùng",
-    action: "DELETE",
-    module: "COURSE",
-    target: "Bài học: Unit 1 Lesson 5",
-    time: "08:00 AM - 11/01/2026",
-    ip: "42.112.x.x",
-    desc: "Xóa bài học bị lỗi",
-    detail: null,
-  },
-  {
-    id: "LOG-004",
-    actor: "Kế toán Mai",
-    action: "EXPORT",
-    module: "FINANCE",
-    target: "Báo cáo doanh thu T1/2026",
-    time: "Yesterday",
-    ip: "118.69.x.x",
-    desc: "Xuất file Excel doanh thu",
-    detail: null,
-  },
-];
 
 export default function AuditLogPage() {
   const [logs, setLogs] = useState<any[]>([]);

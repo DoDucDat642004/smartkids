@@ -2,20 +2,15 @@
 
 import { useState, useRef } from "react";
 import {
-  Play,
   Plus,
   Trash2,
-  Wand2,
   Save,
   Video,
   Upload,
-  FileText,
-  Download,
   Sparkles,
   Languages,
 } from "lucide-react";
 
-// --- HELPER: Parse SRT ---
 const parseSRT = (text: string) => {
   const regex =
     /(\d+)\n(\d{2}:\d{2}:\d{2},\d{3}) --> (\d{2}:\d{2}:\d{2},\d{3})\n([\s\S]*?)(?=\n\n|\n$|$)/g;
@@ -54,7 +49,6 @@ export default function TranscriptEditor({ videoId }: { videoId?: string }) {
   const fileInputRefEn = useRef<HTMLInputElement>(null);
   const fileInputRefVi = useRef<HTMLInputElement>(null);
 
-  // --- 1. XỬ LÝ UPLOAD FILE SRT ---
   const handleFileUpload = (
     e: React.ChangeEvent<HTMLInputElement>,
     lang: "en" | "vi",
@@ -90,7 +84,6 @@ export default function TranscriptEditor({ videoId }: { videoId?: string }) {
     e.target.value = "";
   };
 
-  // --- 2. GỌI AI: FULL GENERATE (Whisper -> Text) ---
   const handleAIFullGenerate = async () => {
     if (!videoId) return alert("Cần lưu video trước khi dùng AI!");
     if (
@@ -136,7 +129,6 @@ export default function TranscriptEditor({ videoId }: { videoId?: string }) {
     }
   };
 
-  // --- 3. GỌI AI: TRANSLATE ONLY (Gemini Dịch) ---
   const handleAITranslate = async () => {
     if (transcript.length === 0)
       return alert("Chưa có nội dung tiếng Anh để dịch!");
@@ -160,7 +152,6 @@ export default function TranscriptEditor({ videoId }: { videoId?: string }) {
     }
   };
 
-  // --- CÁC HÀM CRUD CƠ BẢN ---
   const updateLine = (index: number, field: string, value: any) => {
     const newTrans = [...transcript];
     newTrans[index] = { ...newTrans[index], [field]: value };

@@ -9,7 +9,6 @@ import {
   Filter,
   Loader2,
   FileQuestion,
-  MoreVertical,
 } from "lucide-react";
 import api from "@/utils/api";
 import QuestionFormModal from "@/components/teacher/practice/forms/QuestionFormModal";

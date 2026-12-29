@@ -18,7 +18,6 @@ import {
   Sparkles,
 } from "lucide-react";
 
-// --- 1. MOCK DATA ---
 const MOCK_DATA = [
   // PETS (3D/Realistic Style)
   {
@@ -102,7 +101,6 @@ export default function ShopPage() {
     equipped: { pet: null, frame: null },
   });
 
-  // --- FETCH DATA ---
   const fetchData = async () => {
     try {
       setLoading(true);
@@ -148,7 +146,6 @@ export default function ShopPage() {
     fetchData();
   }, []);
 
-  // --- HANDLERS ---
   const handleBuy = async (item: any) => {
     if (userData.gold < item.price) {
       alert("Số dư không đủ. Hãy hoàn thành thêm bài học nhé!");

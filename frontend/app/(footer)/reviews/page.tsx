@@ -13,9 +13,7 @@ import {
   PenTool,
 } from "lucide-react";
 import Link from "next/link";
-import Image from "next/image";
 
-// --- MOCK DATA ---
 const REVIEWS = [
   {
     id: 1,

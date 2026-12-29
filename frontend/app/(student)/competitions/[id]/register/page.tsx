@@ -16,9 +16,7 @@ import {
   Gift,
   Zap,
 } from "lucide-react";
-import { motion } from "framer-motion";
 
-// --- MOCK DATA ---
 const COMP_DETAIL = {
   id: "C01",
   title: "Đấu Trường Từ Vựng: Unit 5 - Animals",

@@ -6,16 +6,13 @@ import {
   Calendar,
   Search,
   Download,
-  Filter,
   AlertTriangle,
-  CheckCircle2,
   BarChart3,
   ArrowUpDown,
   MoreHorizontal,
   Users,
 } from "lucide-react";
 
-// --- TYPES ---
 type StudentStatus = "EXCELLENT" | "GOOD" | "WARNING" | "CRITICAL";
 
 interface StudentStat {
@@ -35,7 +32,6 @@ interface StudentStat {
   status: StudentStatus;
 }
 
-// --- MOCK DATA ---
 const DATA: StudentStat[] = [
   {
     id: "1",
@@ -108,8 +104,6 @@ export default function TabAnalytics() {
   const [filterStatus, setFilterStatus] = useState<"ALL" | StudentStatus>(
     "ALL",
   );
-
-  // --- LOGIC ---
 
   // 1. Filter
   let processedData = DATA.filter(

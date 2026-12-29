@@ -1,10 +1,9 @@
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Star, Gift, ArrowRight } from "lucide-react";
+import { Star, Gift, ArrowRight } from "lucide-react";
 import Confetti from "react-confetti";
 import { useEffect, useState } from "react";
-import LottiePet from "./ui/LottiePet";
 
 interface RewardData {
   gold?: number;

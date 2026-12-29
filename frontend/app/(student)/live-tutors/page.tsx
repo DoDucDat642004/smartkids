@@ -1,5 +1,6 @@
 "use client";
 
+import type { Variants } from "framer-motion";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -16,7 +17,6 @@ import { liveClassService } from "@/services/live-class.service";
 import { format } from "date-fns";
 import { motion, AnimatePresence } from "framer-motion";
 
-// --- ANIMATION VARIANTS ---
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
@@ -27,7 +27,7 @@ const containerVariants = {
   },
 };
 
-const itemVariants = {
+const itemVariants: Variants = {
   hidden: { opacity: 0, y: 30 },
   visible: {
     opacity: 1,
@@ -39,13 +39,11 @@ const itemVariants = {
 export default function LiveTutorPage() {
   const router = useRouter();
 
-  // --- STATE DATA ---
   const [classes, setClasses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [registeringId, setRegisteringId] = useState<string | null>(null);
 
-  // --- FETCH DATA ---
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
@@ -63,7 +61,6 @@ export default function LiveTutorPage() {
     return () => clearTimeout(timeout);
   }, [searchTerm]);
 
-  // --- [TÍCH HỢP CHECKOUT TẠI ĐÂY] ---
   const handleEnroll = async (cls: any) => {
     // TRƯỜNG HỢP 1: LỚP MIỄN PHÍ -> Đăng ký luôn
     if (!cls.price || cls.price === 0) {
@@ -225,7 +222,6 @@ export default function LiveTutorPage() {
   );
 }
 
-// --- 3. SUB-COMPONENT: CLASS CARD ---
 function ClassCard({ data, onEnroll, isProcessing }: any) {
   const firstSession = data.schedule?.find((s: any) => s.startTime) || {};
   const startTime = firstSession.startTime

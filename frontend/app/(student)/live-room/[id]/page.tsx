@@ -9,7 +9,7 @@ import {
 } from "@livekit/components-react";
 import "@livekit/components-styles";
 import { useRouter } from "next/navigation";
-import { Loader2, AlertCircle, ArrowLeft, Video, Mic } from "lucide-react";
+import { Loader2, AlertCircle, ArrowLeft } from "lucide-react";
 import { liveClassService } from "@/services/live-class.service";
 
 type PageProps = {
@@ -42,7 +42,6 @@ export default function LiveRoomPage({ params }: PageProps) {
         const res: any = await liveClassService.joinRoom(roomID);
         const payload = res.data ? res.data : res;
 
-        console.log(payload);
 
         if (payload && payload.token) {
           setToken(payload.token);
@@ -60,7 +59,6 @@ export default function LiveRoomPage({ params }: PageProps) {
     fetchToken();
   }, [roomID]);
 
-  // --- MÀN HÌNH 1: LOADING TOKEN ---
   if (loadingToken) {
     return (
       <div className="h-screen flex flex-col items-center justify-center bg-slate-900 text-white gap-4">
@@ -72,7 +70,6 @@ export default function LiveRoomPage({ params }: PageProps) {
     );
   }
 
-  // --- MÀN HÌNH 2: LỖI ---
   if (error) {
     return (
       <div className="h-screen flex flex-col items-center justify-center bg-slate-50 p-4">
@@ -95,7 +92,6 @@ export default function LiveRoomPage({ params }: PageProps) {
     );
   }
 
-  // --- MÀN HÌNH 3: PRE-JOIN (CHECK CAM/MIC) ---
   // Nếu chưa chọn thiết bị xong (preJoinChoices = undefined) thì hiện màn hình này
   if (!preJoinChoices) {
     return (
@@ -122,7 +118,6 @@ export default function LiveRoomPage({ params }: PageProps) {
                 videoEnabled: true,
               }}
               onSubmit={(values) => {
-                console.log("Người dùng đã chọn:", values);
                 setPreJoinChoices(values); // Lưu lựa chọn -> Chuyển sang màn hình Live
               }}
             />
@@ -139,7 +134,6 @@ export default function LiveRoomPage({ params }: PageProps) {
     );
   }
 
-  // --- MÀN HÌNH 4: LIVE ROOM (HỌC CHÍNH THỨC) ---
   return (
     <div className="h-screen w-full bg-black" data-lk-theme="default">
       <LiveKitRoom

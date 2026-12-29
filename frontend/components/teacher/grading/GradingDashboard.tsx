@@ -17,12 +17,10 @@ import {
   Send,
   MoreHorizontal,
   LayoutList,
-  Check,
   XCircle,
 } from "lucide-react";
 import { motion } from "framer-motion";
 
-// --- TYPES ---
 export interface QuizResult {
   question: string;
   options: string[];
@@ -55,7 +53,6 @@ interface GradingDashboardProps {
   onClose: () => void;
 }
 
-// --- MOCK DATA ---
 const CLASS_SUBMISSIONS: StudentSubmission[] = [
   {
     id: "S01",

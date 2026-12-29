@@ -1,16 +1,32 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Trash2, Save, CheckCircle, GripVertical } from "lucide-react";
+import { Plus, Trash2, Save, CheckCircle } from "lucide-react";
+
+interface ExamQuestion {
+  id: string;
+  text: string;
+  options: string[];
+  correctAnswer: number;
+  point: number;
+}
+
+interface ExamData {
+  title: string;
+  description: string;
+  durationMinutes: number;
+  passingScore: number;
+  questions: ExamQuestion[];
+}
 
 export default function ExamCreator({
   onSave,
   initialData,
 }: {
-  onSave: (data: any) => void;
-  initialData?: any;
+  onSave: (data: ExamData) => void;
+  initialData?: ExamData;
 }) {
-  const [exam, setExam] = useState(
+  const [exam, setExam] = useState<ExamData>(
     initialData || {
       title: "",
       description: "",
@@ -46,17 +62,25 @@ export default function ExamCreator({
   };
 
   // Cập nhật nội dung câu hỏi
-  const updateQuestion = (index: number, field: string, value: any) => {
-    const newQuestions: any = [...exam.questions];
-    newQuestions[index][field] = value;
-    setExam({ ...exam, questions: newQuestions });
+  const updateQuestion = <K extends keyof ExamQuestion>(index: number, field: K, value: ExamQuestion[K]) => {
+    setExam((prev) => ({
+      ...prev,
+      questions: prev.questions.map((question, i) =>
+        i === index ? { ...question, [field]: value } : question,
+      ),
+    }));
   };
 
   // Cập nhật nội dung đáp án
   const updateOption = (qIndex: number, oIndex: number, value: string) => {
-    const newQuestions: any = [...exam.questions];
-    newQuestions[qIndex].options[oIndex] = value;
-    setExam({ ...exam, questions: newQuestions });
+    setExam((prev) => ({
+      ...prev,
+      questions: prev.questions.map((question, i) =>
+        i === qIndex
+          ? { ...question, options: question.options.map((option, j) => j === oIndex ? value : option) }
+          : question,
+      ),
+    }));
   };
 
   return (

@@ -1,9 +1,19 @@
 import api from "@/utils/api";
 
+interface MediaItem {
+  _id: string;
+  title?: string;
+  name?: string;
+  type: string;
+  url: string;
+  thumbnail?: string;
+}
+
+
 export const mediaService = {
   // Lấy danh sách
   getAll: async (params?: { type?: string; search?: string }) => {
-    return api.get("/media", { params });
+    return api.get<MediaItem[], MediaItem[]>("/media", { params });
   },
 
   // Tạo mới

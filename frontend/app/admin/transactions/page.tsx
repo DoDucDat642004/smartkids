@@ -20,7 +20,6 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
-// --- TYPES ---
 type TransactionStatus = "COMPLETED" | "PENDING" | "FAILED" | "REFUNDED";
 type TransactionType =
   | "TUITION_FEE"
@@ -46,7 +45,6 @@ interface Transaction {
   note?: string; // Ghi chú (ví dụ lý do hoàn tiền)
 }
 
-// --- MOCK DATA ---
 const INITIAL_TRANSACTIONS: Transaction[] = [
   {
     id: "TXN-001",
@@ -110,7 +108,6 @@ export default function TransactionsPage() {
   const [showRefundModal, setShowRefundModal] = useState(false);
   const [refundReason, setRefundReason] = useState("");
 
-  // --- LOGIC ---
   const formatCurrency = (amount: number, currency: string) => {
     return new Intl.NumberFormat("vi-VN", {
       style: "currency",

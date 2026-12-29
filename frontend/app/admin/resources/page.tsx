@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import {
-  Search,
   UploadCloud,
   Trash2,
   FileImage,
@@ -10,13 +9,11 @@ import {
   FileAudio,
   FileText,
   MoreHorizontal,
-  Filter,
   HardDrive,
   CheckSquare,
   Square,
 } from "lucide-react";
 
-// --- TYPES ---
 type FileType = "IMAGE" | "VIDEO" | "AUDIO" | "DOCUMENT";
 
 interface ResourceFile {
@@ -30,7 +27,6 @@ interface ResourceFile {
   isSharedAsset?: boolean; // Tài nguyên chung (Admin upload)
 }
 
-// --- MOCK DATA ---
 const FILES: ResourceFile[] = [
   {
     id: "1",

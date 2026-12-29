@@ -32,7 +32,7 @@ export default function ItemEditorModal({
     currency: "GOLD",
     thumbnail: "",
     lottieUrl: "",
-    config: {},
+    config: {} as { slot?: string; evolution?: { level: number; name: string; image: string }[] },
     isActive: true,
   });
 

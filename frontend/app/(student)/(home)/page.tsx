@@ -1,5 +1,6 @@
 "use client";
 
+import type { Variants } from "framer-motion";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
@@ -13,16 +14,12 @@ import {
   CheckCircle2,
   PlayCircle,
   Zap,
-  Award,
   Quote,
   Calendar,
   ArrowUpRight,
-  Heart,
-  MapPin,
 } from "lucide-react";
 
-// --- ANIMATION CONFIG ---
-const fadeInUp = {
+const fadeInUp: Variants = {
   hidden: { opacity: 0, y: 30 },
   visible: {
     opacity: 1,
@@ -39,13 +36,6 @@ const staggerContainer = {
   },
 };
 
-const floatAnim = {
-  animate: {
-    y: [0, -15, 0],
-    rotate: [0, 2, -2, 0],
-    transition: { duration: 5, repeat: Infinity, ease: "easeInOut" },
-  },
-};
 
 export default function HomePage() {
   return (

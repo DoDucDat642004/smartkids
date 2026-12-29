@@ -9,9 +9,7 @@ import UnitAccordion from "./UnitAccordion";
 import CreateUnitModal from "@/components/teacher/classes/TabClasswork/modals/CreateUnitModal";
 import CreateLessonModal from "./modals/CreateLessonModal";
 
-// ============================================================================
 // MAIN COMPONENT
-// ============================================================================
 export default function TabClasswork({
   units = MOCK_UNITS,
   classId,
@@ -25,8 +23,6 @@ export default function TabClasswork({
   const [isUnitModalOpen, setIsUnitModalOpen] = useState(false);
   const [isLessonModalOpen, setIsLessonModalOpen] = useState(false);
   const [activeUnitId, setActiveUnitId] = useState<string | null>(null);
-
-  // --- 1. UNIT CRUD ---
 
   const handleAddUnit = (title: string) => {
     const newUnit: Unit = { id: `U${Date.now()}`, title: title, lessons: [] };
@@ -51,8 +47,6 @@ export default function TabClasswork({
       setData(data.filter((u) => u.id !== unitId));
     }
   };
-
-  // --- 2. LESSON CRUD ---
 
   const handleAddLesson = (lessonData: any) => {
     if (!activeUnitId) return;

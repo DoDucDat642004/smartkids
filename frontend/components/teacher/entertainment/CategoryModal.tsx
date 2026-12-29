@@ -6,7 +6,6 @@ import {
   Save,
   Loader2,
   UploadCloud,
-  Image as ImageIcon,
 } from "lucide-react";
 import { entertainmentService } from "@/services/entertainment.service";
 import { mediaService } from "@/services/media.service";

@@ -63,7 +63,6 @@ export default function InventoryModal({
 
       const userData = res.data || res;
 
-      console.log("Check Data Inventory:", userData.inventory);
 
       const inventoryList = userData.inventory || [];
 

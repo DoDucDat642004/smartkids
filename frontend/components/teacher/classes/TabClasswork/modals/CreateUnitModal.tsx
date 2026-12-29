@@ -7,7 +7,7 @@ interface CreateUnitModalProps {
   onSubmit: (title: string) => void;
 }
 
-export default function CreateUnitModal({ isOpen, onClose, onSubmit }: any) {
+export default function CreateUnitModal({ isOpen, onClose, onSubmit }: CreateUnitModalProps) {
   const [title, setTitle] = useState("");
   if (!isOpen) return null;
   return (

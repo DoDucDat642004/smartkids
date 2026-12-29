@@ -10,7 +10,6 @@ import {
 } from "lucide-react";
 import InviteUserModal from "./InviteUserModal";
 
-// --- TYPES & MOCK DATA ---
 interface User {
   id: number;
   name: string;
@@ -58,7 +57,6 @@ export default function TabPeople({ readonly = false }: TabPeopleProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalRole, setModalRole] = useState<"TEACHER" | "STUDENT">("STUDENT");
 
-  // --- HANDLERS ---
   const openInviteModal = (role: "TEACHER" | "STUDENT") => {
     setModalRole(role);
     setIsModalOpen(true);
@@ -190,7 +188,6 @@ export default function TabPeople({ readonly = false }: TabPeopleProps) {
   );
 }
 
-// --- SUB-COMPONENT: PersonItem ---
 interface PersonItemProps {
   user: User;
   onRemove: () => void;

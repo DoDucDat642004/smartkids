@@ -16,13 +16,10 @@ import {
   History,
   Menu,
   Search,
-  Baby,
-  ChevronRight,
   Sparkles,
   GraduationCap,
 } from "lucide-react";
 
-// --- 1. CONFIG MENU ---
 const MENU_ITEMS = [
   {
     group: "QUẢN LÝ",
@@ -63,7 +60,6 @@ const MENU_ITEMS = [
   },
 ];
 
-// --- 2. COMPONENT SIDEBAR ---
 function ParentSidebar({ isCollapsed }: { isCollapsed: boolean }) {
   const pathname = usePathname();
 
@@ -179,7 +175,6 @@ function ParentSidebar({ isCollapsed }: { isCollapsed: boolean }) {
   );
 }
 
-// --- 3. LAYOUT CHÍNH ---
 export default function ParentLayout({
   children,
 }: {

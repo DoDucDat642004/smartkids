@@ -148,8 +148,6 @@ export default function Footer() {
   );
 }
 
-// --- SUB COMPONENTS ---
-
 const FooterLink = ({ href, label }: { href: string; label: string }) => (
   <li>
     <Link

@@ -15,7 +15,6 @@ import {
   Zap,
 } from "lucide-react";
 
-// --- TYPES ---
 type AssignmentStatus = "PENDING" | "SUBMITTED" | "LATE" | "GRADED";
 type AssignmentSource = "LIVE_CLASS" | "COURSE" | "SYSTEM";
 
@@ -33,7 +32,6 @@ interface Assignment {
   priority?: "HIGH" | "NORMAL";
 }
 
-// --- MOCK DATA ---
 const ASSIGNMENTS: Assignment[] = [
   {
     id: "A1",

@@ -14,7 +14,6 @@ import {
 import { AnimatePresence } from "framer-motion";
 import GradingDashboard from "@/components/teacher/grading/GradingDashboard";
 
-// --- TYPES ---
 export type Status = "PENDING" | "GRADED" | "LATE";
 
 export interface SubmissionContent {
@@ -38,7 +37,6 @@ export interface Submission {
   feedback?: string;
 }
 
-// --- MOCK DATA ---
 const SUBMISSIONS: Submission[] = [
   {
     id: "S01",

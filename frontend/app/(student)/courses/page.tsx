@@ -5,10 +5,9 @@ import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { courseService } from "@/services/course.service";
-import { BookOpen, Users, ArrowRight, Star, Sparkles } from "lucide-react";
+import { BookOpen, Users, ArrowRight, Sparkles } from "lucide-react";
 
 export default function CoursesPage() {
-  // --- 1. STATE & CONFIG ---
   const [activeTab, setActiveTab] = useState("all");
   const [courses, setCourses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -21,14 +20,12 @@ export default function CoursesPage() {
     { bg: "#F3E8FF", color: "#9F7AEA", shadow: "shadow-purple-200" },
   ];
 
-  // --- 2. FETCH DATA ---
   useEffect(() => {
     const fetchCourses = async () => {
       try {
         setLoading(true);
         const data = await courseService.getAllCourses();
 
-        console.log(data);
 
         // Lọc khóa học: Bỏ các khóa có chữ "Live" hoặc danh mục LIVE
         const gameOnly = data.filter(
@@ -70,7 +67,6 @@ export default function CoursesPage() {
       ? courses
       : courses.filter((course) => course.grade === activeTab);
 
-  // --- 3. LOADING STATE ---
   if (loading)
     return (
       <div className="h-screen flex flex-col items-center justify-center bg-blue-50">

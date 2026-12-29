@@ -7,11 +7,6 @@ import {
   Search,
   Calendar,
   Copy,
-  Trash2,
-  Edit,
-  CheckCircle,
-  XCircle,
-  TrendingUp,
 } from "lucide-react";
 import VoucherEditorModal from "@/components/admin/marketing/VoucherEditorModal";
 

@@ -15,7 +15,6 @@ import {
   Gamepad2,
   Radio,
   FileQuestion,
-  BookOpen,
 } from "lucide-react";
 import { courseService } from "@/services/course.service";
 import ItemEditModal from "@/components/teacher/course/unit/ItemEditModal";
@@ -51,12 +50,10 @@ export default function CourseStructurePage() {
     fetchCourse();
   }, [id]);
 
-  // --- HÀM MỞ MODAL SỬA ---
   const handleOpenSettings = (type: "unit" | "lesson", item: any) => {
     setEditModal({ isOpen: true, type, data: item });
   };
 
-  // --- HELPER: CHỌN ICON THEO LOẠI BÀI HỌC ---
   const getLessonIcon = (type: string) => {
     switch (type) {
       case "LIVE_SESSION":
@@ -71,7 +68,6 @@ export default function CourseStructurePage() {
     }
   };
 
-  // --- ACTIONS ---
   const handleAddUnit = async () => {
     const title = prompt("Nhập tên Unit mới:");
     if (!title) return;

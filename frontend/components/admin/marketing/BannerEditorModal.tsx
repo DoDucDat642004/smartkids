@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { X, UploadCloud, Link as LinkIcon, Smartphone } from "lucide-react";
+import { UploadCloud } from "lucide-react";
 
 export default function BannerEditorModal({
   isOpen,

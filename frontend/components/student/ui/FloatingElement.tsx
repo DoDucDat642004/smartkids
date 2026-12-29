@@ -1,4 +1,5 @@
 "use client";
+import type { Variants } from "framer-motion";
 import { motion } from "framer-motion";
 import { ReactNode } from "react";
 
@@ -26,7 +27,7 @@ export default function FloatingElement({
   className,
 }: Props) {
   // Animation cấu hình
-  const variants = {
+  const variants: Variants = {
     // Bay lên xuống tại chỗ (cho vật phẩm)
     hover: {
       y: [0, -20, 0],

@@ -26,8 +26,6 @@ export const communityService = {
     return api.patch(`/community/reports/${id}/resolve`, { action });
   },
 
-  // --- CLIENT METHODS ---
-
   // Lấy bài viết đã được duyệt (APPROVED) để hiện lên Feed
   getPublicFeed: async () => {
     return api.get("/community/posts", { params: { status: "APPROVED" } });

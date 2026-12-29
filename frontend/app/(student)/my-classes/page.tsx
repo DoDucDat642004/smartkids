@@ -1,5 +1,6 @@
 "use client";
 
+import type { Variants } from "framer-motion";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -16,7 +17,6 @@ import { liveClassService } from "@/services/live-class.service";
 import { format, isFuture, isPast } from "date-fns";
 import { motion, AnimatePresence } from "framer-motion";
 
-// --- INTERFACES ---
 interface Session {
   _id: string;
   startTime: string;
@@ -34,7 +34,6 @@ interface ClassItem {
   schedule: Session[];
 }
 
-// --- ANIMATION VARIANTS ---
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
@@ -46,7 +45,7 @@ const containerVariants = {
   },
 };
 
-const itemVariants = {
+const itemVariants: Variants = {
   hidden: { opacity: 0, y: 30 },
   visible: {
     opacity: 1,
@@ -60,7 +59,6 @@ export default function MyClassesPage() {
   const [classes, setClasses] = useState<ClassItem[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // --- FETCH DATA ---
   useEffect(() => {
     const fetchClasses = async () => {
       try {
@@ -75,7 +73,6 @@ export default function MyClassesPage() {
     fetchClasses();
   }, []);
 
-  // --- HELPER: Tính toán thông số lớp học ---
   const getClassStats = (cls: ClassItem) => {
     const total = cls.schedule?.length || 0;
     const completed =

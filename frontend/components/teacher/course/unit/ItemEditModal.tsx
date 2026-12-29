@@ -16,14 +16,12 @@ import {
   Package,
   Image as ImageIcon,
   FileText,
-  Plus,
   Trash2,
   Radio,
   Gamepad2,
   Link as LinkIcon,
   CloudUpload,
   Clock,
-  CheckSquare,
   AlertCircle,
 } from "lucide-react";
 import { courseService } from "@/services/course.service";
@@ -45,14 +43,12 @@ export default function ItemEditModal({
   data,
   onSave,
 }: Props) {
-  // --- TABS ---
   const [activeTab, setActiveTab] = useState<"INFO" | "CONTENT" | "REWARD">(
     "INFO",
   );
   const [loading, setLoading] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
 
-  // --- 1. INFO STATE ---
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
 
@@ -64,7 +60,6 @@ export default function ItemEditModal({
     allowMic: true, // Cho phép học sinh bật mic
   });
 
-  // --- 2. CONTENT STATE (Video, Image, Materials) ---
   const [videoUrl, setVideoUrl] = useState("");
   const [bgUrl, setBgUrl] = useState("");
 
@@ -74,7 +69,6 @@ export default function ItemEditModal({
   >([]);
   const materialInputRef = useRef<HTMLInputElement>(null);
 
-  // --- 3. REWARD STATE ---
   const [rewards, setRewards] = useState({
     gold: 0,
     diamond: 0,
@@ -91,7 +85,6 @@ export default function ItemEditModal({
   const [showExamCreator, setShowExamCreator] = useState(false);
   const [examData, setExamData] = useState<any>(null); // Lưu cấu trúc đề thi
 
-  // --- LOAD DATA ---
   useEffect(() => {
     if (data && isOpen) {
       setTitle(data.title || "");
@@ -133,7 +126,6 @@ export default function ItemEditModal({
     }
   }, [data, isOpen]);
 
-  // --- HELPER UPLOAD CHUNG ---
   const handleUploadFile = async (file: File) => {
     setIsUploading(true);
     try {
@@ -147,7 +139,6 @@ export default function ItemEditModal({
     }
   };
 
-  // --- HANDLERS MATERIALS ---
   const addMaterialLink = () => {
     const link = prompt("Nhập đường dẫn tài liệu (Google Drive, PDF...):");
     if (link && link.trim()) {
@@ -176,7 +167,6 @@ export default function ItemEditModal({
     setMaterials(materials.filter((_, i) => i !== index));
   };
 
-  // --- HANDLERS VIDEO & BG ---
   const handleMediaUpload = async (
     e: React.ChangeEvent<HTMLInputElement>,
     type: "VIDEO" | "BG",
@@ -190,7 +180,6 @@ export default function ItemEditModal({
     }
   };
 
-  // --- HANDLERS REWARD ---
   const handleConfirmSelector = (ids: string[]) => {
     if (selectorType === "HANDBOOK")
       setRewards({ ...rewards, handbookItems: ids.join(",") });
@@ -198,7 +187,6 @@ export default function ItemEditModal({
     setSelectorOpen(false);
   };
 
-  // --- SUBMIT ---
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);

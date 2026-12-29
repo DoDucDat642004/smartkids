@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import {
   CheckCircle2,
-  Upload,
   User,
   BookOpen,
   Video,
@@ -11,8 +10,6 @@ import {
   ArrowLeft,
   Send,
   Briefcase,
-  GraduationCap,
-  Link as LinkIcon,
   Lock,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -21,7 +18,7 @@ import Link from "next/link";
 // Giả lập hook Auth
 const useMockAuth = () => {
   // Thay đổi thành true/false để test giao diện
-  const [user, setUser] = useState<{ name: string; email: string } | null>(
+  const [user] = useState<{ name: string; email: string } | null>(
     null,
   );
   return { user };
@@ -60,11 +57,6 @@ export default function BecomeTeacherPage() {
   const handlePrev = () => setStep((prev) => prev - 1);
 
   const handleSubmit = () => {
-    if (!user) {
-      console.log("Đang tạo tài khoản mới cho user...");
-      console.log("Email:", formData.email, "Pass:", formData.password);
-    }
-    console.log("Gửi đơn đăng ký lên Admin...");
     setIsSubmitted(true);
   };
 

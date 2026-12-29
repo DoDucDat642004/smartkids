@@ -13,7 +13,6 @@ import {
   ToggleLeft,
   ToggleRight,
   Upload,
-  X,
 } from "lucide-react";
 
 export default function TabSettings() {
@@ -42,8 +41,6 @@ export default function TabSettings() {
 
   // Ref cho input file
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  // --- HANDLERS ---
 
   // Xử lý upload ảnh bìa
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {

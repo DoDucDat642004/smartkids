@@ -3,22 +3,17 @@
 import { useState } from "react";
 import {
   Search,
-  Filter,
   Plus,
   MoreVertical,
   Calendar,
-  Users,
   Clock,
-  CheckCircle2,
   AlertCircle,
   UserCog,
-  History,
   School,
   MonitorPlay,
   X,
 } from "lucide-react";
 
-// --- TYPES ---
 type ClassStatus = "UPCOMING" | "ONGOING" | "FINISHED" | "CANCELLED";
 
 interface Teacher {
@@ -41,7 +36,6 @@ interface ClassSession {
   issue?: string; // Cảnh báo nếu có (VD: Chưa có GV)
 }
 
-// --- MOCK DATA ---
 const CLASSES: ClassSession[] = [
   {
     id: "CLS-001",

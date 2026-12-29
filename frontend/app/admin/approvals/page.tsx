@@ -1,14 +1,9 @@
 "use client";
 import { useState } from "react";
 import {
-  CheckCircle,
   XCircle,
-  Eye,
   FileText,
   Video,
-  Clock,
-  Filter,
-  AlertCircle,
 } from "lucide-react";
 
 export default function ContentApprovalPage() {
