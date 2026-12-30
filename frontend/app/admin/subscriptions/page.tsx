@@ -226,7 +226,7 @@ export default function AdminSubscriptionsPage() {
               (status) => (
                 <button
                   key={status}
-                  onClick={() => setStatusFilter(status as any)}
+                  onClick={() => setStatusFilter(status as typeof statusFilter)}
                   className={`px-4 py-1.5 rounded-md text-xs font-bold whitespace-nowrap transition ${statusFilter === status ? "bg-white text-slate-800 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
                 >
                   {status === "ALL" ? "Tất cả" : status}

@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useState } from "react";
 import {
@@ -56,7 +57,7 @@ const mockVouchers = [
 export default function VoucherPage() {
   const [filter, setFilter] = useState("ALL");
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingVoucher, setEditingVoucher] = useState<any>(null);
+  const [editingVoucher, setEditingVoucher] = useState<SmartRecord | null>(null);
 
   const handleCreate = () => {
     setEditingVoucher(null);
@@ -212,7 +213,7 @@ export default function VoucherPage() {
                 <div className="flex gap-2">
                   <button
                     onClick={() => {
-                      setEditingVoucher(v);
+                      setEditingVoucher(v as unknown as SmartRecord);
                       setIsModalOpen(true);
                     }}
                     className="text-blue-600 font-bold hover:underline"

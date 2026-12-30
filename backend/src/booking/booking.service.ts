@@ -1,3 +1,4 @@
+import { type QueryParams, type PayloadRecord } from 'src/common/interfaces/authenticated-request.interface';
 import {
   BadRequestException,
   ForbiddenException,
@@ -64,8 +65,8 @@ export class BookingService {
         }
         return work(session);
       });
-    } catch (error: any) {
-      if (error?.code === 20) {
+    } catch (error: unknown) {
+      if (typeof error === 'object' && error !== null && 'code' in error && (error as { code?: unknown }).code === 20) {
         throw new ServiceUnavailableException(
           'Đặt lịch cần MongoDB replica set.',
         );
@@ -168,8 +169,8 @@ export class BookingService {
     });
   }
 
-  async findAll(query: any = {}, includeEmails = false) {
-    const filter: any = {};
+  async findAll(query: QueryParams = {}, includeEmails = false) {
+    const filter: Record<string, unknown> = {};
     if (query?.tutorId) filter.tutor = query.tutorId;
     if (query?.studentId) filter.students = query.studentId;
 
@@ -224,7 +225,7 @@ export class BookingService {
     );
   }
 
-  async updateRecording(classId: string, url: string, caller?: any) {
+  async updateRecording(classId: string, url: string, caller?: PayloadRecord) {
     if (!url || !/^https?:\/\//i.test(url.trim())) {
       throw new BadRequestException('Đường dẫn bản ghi không hợp lệ');
     }

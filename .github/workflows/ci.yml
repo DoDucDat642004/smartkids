@@ -13,6 +13,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  anti-slop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run repository anti-slop & type-escape gate
+        run: python3 scripts/anti_slop_gate.py .
+
   backend:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -28,6 +36,7 @@ jobs:
           cache-dependency-path: backend/package-lock.json
       - run: npm ci
       - run: npx tsc --noEmit
+      - run: npx eslint "src/**/*.ts"
       - run: npm run build
       - run: npm run test:cov -- --runInBand
       - run: bash test/run-mongo-integration.sh

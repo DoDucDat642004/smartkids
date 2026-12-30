@@ -1,12 +1,13 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 import { useState, useEffect } from "react";
 import { CheckCircle, Sparkles } from "lucide-react";
 import Confetti from "react-confetti";
 
-export default function MatchingGame({ data, onFinish }: any) {
+export default function MatchingGame({ data = {}, onFinish }: { data?: SmartRecord; onFinish: (isCorrect: boolean) => void }) {
   // State lưu 2 danh sách riêng biệt
-  const [leftItems, setLeftItems] = useState<any[]>([]);
-  const [rightItems, setRightItems] = useState<any[]>([]);
+  const [leftItems, setLeftItems] = useState<SmartRecord[]>([]);
+  const [rightItems, setRightItems] = useState<SmartRecord[]>([]);
 
   // State lưu ID của cặp đang được chọn
   const [selectedLeftId, setSelectedLeftId] = useState<string | null>(null);
@@ -18,12 +19,13 @@ export default function MatchingGame({ data, onFinish }: any) {
   const [wrongPair, setWrongPair] = useState(false); // Để tạo hiệu ứng rung khi sai
 
   useEffect(() => {
+    const frame = requestAnimationFrame(() => {
     // Data truyền vào chính là mảng pairs, không cần data.pairs
     // Xử lý contentA/B hoặc left/right
     const pairsArray = Array.isArray(data) ? data : data?.pairs || [];
 
     if (pairsArray.length > 0) {
-      const itemsWithId = pairsArray.map((p: any, index: number) => ({
+      const itemsWithId = pairsArray.map((p: SmartRecord, index: number) => ({
         uniqueId: `pair-${index}`, // ID dùng để khớp
         leftContent: p.contentA || p.left || "???", // Chuẩn hóa dữ liệu
         rightContent: p.contentB || p.right || "???",
@@ -36,10 +38,13 @@ export default function MatchingGame({ data, onFinish }: any) {
       const shuffledRight = [...itemsWithId].sort(() => Math.random() - 0.5);
       setRightItems(shuffledRight);
     }
+    });
+    return () => cancelAnimationFrame(frame);
   }, [data]);
 
   // Kiểm tra Logic Nối
   useEffect(() => {
+    const frame = requestAnimationFrame(() => {
     if (selectedLeftId && selectedRightId) {
       // So sánh ID gốc xem có khớp nhau không
       if (selectedLeftId === selectedRightId) {
@@ -62,6 +67,8 @@ export default function MatchingGame({ data, onFinish }: any) {
         }, 500);
       }
     }
+    });
+    return () => cancelAnimationFrame(frame);
   }, [selectedLeftId, selectedRightId]);
 
   // Helper để render nội dung (Text hoặc Ảnh)
@@ -108,14 +115,14 @@ export default function MatchingGame({ data, onFinish }: any) {
         {/* --- CỘT TRÁI (LEFT) --- */}
         <div className="flex-1 flex flex-col gap-3">
           {leftItems.map((item) => {
-            const isMatched = matchedIds.includes(item.uniqueId);
-            const isSelected = selectedLeftId === item.uniqueId;
+            const isMatched = matchedIds.includes((item.uniqueId || ""));
+            const isSelected = selectedLeftId === (item.uniqueId || "");
             const isWrong = isSelected && wrongPair;
 
             return (
               <button
-                key={`L-${item.uniqueId}`}
-                onClick={() => !isMatched && setSelectedLeftId(item.uniqueId)}
+                key={`L-${(item.uniqueId || "")}`}
+                onClick={() => !isMatched && setSelectedLeftId((item.uniqueId || ""))}
                 disabled={isMatched}
                 className={`
                   relative p-4 rounded-xl border-2 font-bold transition-all h-24 flex items-center justify-center shadow-sm w-full
@@ -124,7 +131,7 @@ export default function MatchingGame({ data, onFinish }: any) {
                   ${isWrong ? "bg-red-50 border-red-500 animate-shake" : ""}
                 `}
               >
-                {renderContent(item.leftContent)}
+                {renderContent((item.leftContent || ""))}
 
                 {/* Dây nối ảo (Indicator) */}
                 {isSelected && !isMatched && (
@@ -144,14 +151,14 @@ export default function MatchingGame({ data, onFinish }: any) {
         {/* --- CỘT PHẢI (RIGHT) --- */}
         <div className="flex-1 flex flex-col gap-3">
           {rightItems.map((item) => {
-            const isMatched = matchedIds.includes(item.uniqueId);
-            const isSelected = selectedRightId === item.uniqueId;
+            const isMatched = matchedIds.includes((item.uniqueId || ""));
+            const isSelected = selectedRightId === (item.uniqueId || "");
             const isWrong = isSelected && wrongPair;
 
             return (
               <button
-                key={`R-${item.uniqueId}`}
-                onClick={() => !isMatched && setSelectedRightId(item.uniqueId)}
+                key={`R-${(item.uniqueId || "")}`}
+                onClick={() => !isMatched && setSelectedRightId((item.uniqueId || ""))}
                 disabled={isMatched}
                 className={`
                   relative p-4 rounded-xl border-2 font-bold transition-all h-24 flex items-center justify-center shadow-sm w-full
@@ -160,7 +167,7 @@ export default function MatchingGame({ data, onFinish }: any) {
                   ${isWrong ? "bg-red-50 border-red-500 animate-shake" : ""}
                 `}
               >
-                {renderContent(item.rightContent)}
+                {renderContent((item.rightContent || ""))}
 
                 {/* Dây nối ảo (Indicator) */}
                 {isSelected && !isMatched && (

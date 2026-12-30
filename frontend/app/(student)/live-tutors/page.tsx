@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord, getApiErrorMessage } from "@/types/domain";
 
 import type { Variants } from "framer-motion";
 import { useState, useEffect } from "react";
@@ -39,7 +40,7 @@ const itemVariants: Variants = {
 export default function LiveTutorPage() {
   const router = useRouter();
 
-  const [classes, setClasses] = useState<any[]>([]);
+  const [classes, setClasses] = useState<SmartRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [registeringId, setRegisteringId] = useState<string | null>(null);
@@ -48,8 +49,8 @@ export default function LiveTutorPage() {
     const fetchData = async () => {
       setLoading(true);
       try {
-        const res: any = await liveClassService.getAvailableClasses(searchTerm);
-        setClasses(res.data || res);
+        const res = await liveClassService.getAvailableClasses(searchTerm);
+        setClasses(Array.isArray(res) ? res : []);
       } catch (error) {
         console.error("Lỗi tải lớp:", error);
       } finally {
@@ -61,18 +62,18 @@ export default function LiveTutorPage() {
     return () => clearTimeout(timeout);
   }, [searchTerm]);
 
-  const handleEnroll = async (cls: any) => {
+  const handleEnroll = async (cls: SmartRecord) => {
     // TRƯỜNG HỢP 1: LỚP MIỄN PHÍ -> Đăng ký luôn
     if (!cls.price || cls.price === 0) {
       if (!confirm(`Xác nhận đăng ký lớp miễn phí: "${cls.name}"?`)) return;
 
-      setRegisteringId(cls._id);
+      setRegisteringId(cls._id ?? null);
       try {
-        await liveClassService.enrollClass(cls._id);
+        await liveClassService.enrollClass(cls._id || "");
         alert("Đăng ký thành công! Bạn sẽ được chuyển đến lớp học.");
         router.push("/my-classes");
-      } catch (error: any) {
-        alert(error.message || "Đăng ký thất bại. Lớp có thể đã đầy.");
+      } catch (error: unknown) {
+        alert(getApiErrorMessage(error) || "Đăng ký thất bại. Lớp có thể đã đầy.");
       } finally {
         setRegisteringId(null);
       }
@@ -83,8 +84,8 @@ export default function LiveTutorPage() {
     // Chuẩn bị dữ liệu để gửi qua URL
     const params = new URLSearchParams({
       type: "LIVE_CLASS",
-      id: cls._id,
-      name: cls.name,
+      id: cls._id || "",
+      name: cls.name || "",
       price: cls.price.toString(),
       // Tạo mô tả ngắn gọn về giáo viên và lịch học
       desc: `GV: ${cls.tutorId?.fullName || "Tutor"} • ${
@@ -222,8 +223,8 @@ export default function LiveTutorPage() {
   );
 }
 
-function ClassCard({ data, onEnroll, isProcessing }: any) {
-  const firstSession = data.schedule?.find((s: any) => s.startTime) || {};
+function ClassCard({ data, onEnroll, isProcessing }: { data: SmartRecord; onEnroll: (cls: SmartRecord) => void; isProcessing?: boolean }) {
+  const firstSession: SmartRecord = data.schedule?.find((s) => s.startTime) ?? {};
   const startTime = firstSession.startTime
     ? new Date(firstSession.startTime)
     : null;
@@ -324,14 +325,14 @@ function ClassCard({ data, onEnroll, isProcessing }: any) {
             <span
               className={`font-black text-xl ${isPaid ? "text-blue-600" : "text-green-600"}`}
             >
-              {isPaid ? `${data.price.toLocaleString()}đ` : "Miễn phí"}
+              {isPaid ? `${(data.price ?? 0).toLocaleString()}đ` : "Miễn phí"}
             </span>
           </div>
 
           <motion.button
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            onClick={onEnroll}
+            onClick={() => onEnroll(data)}
             disabled={isProcessing}
             className={`flex-1 px-4 py-3 rounded-xl font-bold text-sm transition flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed shadow-lg ${
               isPaid

@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useState, useEffect } from "react";
 import {
@@ -22,27 +23,27 @@ export default function GamificationPage() {
   const [loading, setLoading] = useState(false);
 
   // Data States
-  const [quests, setQuests] = useState<any[]>([]);
-  const [levels, setLevels] = useState<any[]>([]);
-  const [badges, setBadges] = useState<any[]>([]);
+  const [quests, setQuests] = useState<SmartRecord[]>([]);
+  const [levels, setLevels] = useState<SmartRecord[]>([]);
+  const [badges, setBadges] = useState<SmartRecord[]>([]);
 
   // Modal States
-  const [questModal, setQuestModal] = useState({ open: false, data: null });
-  const [levelModal, setLevelModal] = useState({ open: false, data: null });
-  const [badgeModal, setBadgeModal] = useState({ open: false, data: null });
+  const [questModal, setQuestModal] = useState<{ open: boolean; data: SmartRecord | null }>({ open: false, data: null });
+  const [levelModal, setLevelModal] = useState<{ open: boolean; data: SmartRecord | null }>({ open: false, data: null });
+  const [badgeModal, setBadgeModal] = useState<{ open: boolean; data: SmartRecord | null }>({ open: false, data: null });
 
   // Data Fetching
   const fetchData = async () => {
     setLoading(true);
     try {
       if (activeTab === "QUESTS") {
-        const res: any = await gamificationService.getQuests();
+        const res = await gamificationService.getQuests();
         setQuests(res);
       } else if (activeTab === "LEVELS") {
-        const res: any = await gamificationService.getLevels();
+        const res = await gamificationService.getLevels();
         setLevels(res);
       } else if (activeTab === "BADGES") {
-        const res: any = await gamificationService.getBadges();
+        const res = await gamificationService.getBadges();
         setBadges(res);
       }
     } catch (error) {
@@ -53,7 +54,7 @@ export default function GamificationPage() {
   };
 
   useEffect(() => {
-    fetchData();
+    void Promise.resolve().then(() => fetchData());
   }, [activeTab]);
 
   // Delete Handlers
@@ -199,7 +200,7 @@ export default function GamificationPage() {
                             <Edit size={16} />
                           </button>
                           <button
-                            onClick={() => handleDelete(q._id, "QUEST")}
+                            onClick={() => handleDelete(q._id || "", "QUEST")}
                             className="p-2 text-gray-400 hover:text-red-600"
                           >
                             <Trash2 size={16} />
@@ -242,17 +243,17 @@ export default function GamificationPage() {
                           Lv {lvl.level}
                         </td>
                         <td className="p-4 font-mono">
-                          {lvl.requiredXP.toLocaleString()} XP
+                          {(lvl.requiredXP ?? 0).toLocaleString()} XP
                         </td>
                         <td className="p-4 flex gap-2">
-                          {lvl.rewards?.gold > 0 && (
+                          {(lvl.rewards?.gold ?? 0) > 0 && (
                             <span className="flex items-center gap-1 text-yellow-600 text-xs font-bold bg-yellow-50 px-2 py-1 rounded">
-                              💰 {lvl.rewards.gold}
+                              💰 {lvl.rewards?.gold}
                             </span>
                           )}
-                          {lvl.rewards?.diamonds > 0 && (
+                          {(lvl.rewards?.diamonds ?? 0) > 0 && (
                             <span className="flex items-center gap-1 text-blue-600 text-xs font-bold bg-blue-50 px-2 py-1 rounded">
-                              💎 {lvl.rewards.diamonds}
+                              💎 {lvl.rewards?.diamonds}
                             </span>
                           )}
                         </td>
@@ -266,7 +267,7 @@ export default function GamificationPage() {
                             <Edit size={16} />
                           </button>
                           <button
-                            onClick={() => handleDelete(lvl._id, "LEVEL")}
+                            onClick={() => handleDelete(lvl._id || "", "LEVEL")}
                             className="p-2 text-gray-400 hover:text-red-600"
                           >
                             <Trash2 size={16} />
@@ -304,14 +305,14 @@ export default function GamificationPage() {
                         <Edit size={16} />
                       </button>
                       <button
-                        onClick={() => handleDelete(badge._id, "BADGE")}
+                        onClick={() => handleDelete(badge._id || "", "BADGE")}
                         className="p-1.5 hover:bg-gray-100 rounded text-red-500"
                       >
                         <Trash2 size={16} />
                       </button>
                     </div>
                     <div className="w-20 h-20 rounded-full bg-gray-50 flex items-center justify-center text-4xl mb-4 shadow-inner">
-                      {badge.icon}
+                      {typeof badge.icon === "string" ? badge.icon : null}
                     </div>
                     <h3 className="font-bold text-lg text-slate-800">
                       {badge.name}

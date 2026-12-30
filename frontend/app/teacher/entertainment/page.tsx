@@ -1,4 +1,6 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
+import { DEFAULT_AVATAR, DEFAULT_DOC_PREVIEW, DEFAULT_THUMBNAIL } from "@/lib/placeholders";
 
 import { useState, useEffect } from "react";
 import { Plus, Trash2, ArrowLeft, Video, Film, Captions } from "lucide-react";
@@ -11,20 +13,15 @@ export default function MovieManager() {
   const [view, setView] = useState<"LIST_CATEGORIES" | "CATEGORY_DETAIL">(
     "LIST_CATEGORIES",
   );
-  const [categories, setCategories] = useState<any[]>([]);
-  const [selectedCategory, setSelectedCategory] = useState<any>(null);
+  const [categories, setCategories] = useState<SmartRecord[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState<SmartRecord | null>(null);
 
   // Modal states
   const [isCatModalOpen, setIsCatModalOpen] = useState(false);
   const [isVideoPickerOpen, setIsVideoPickerOpen] = useState(false);
 
   // State quản lý video sửa phụ đề
-  const [editingSubtitleVideo, setEditingSubtitleVideo] = useState<any>(null);
-
-  // 1. Load danh sách chủ đề
-  useEffect(() => {
-    fetchCategories();
-  }, []);
+  const [editingSubtitleVideo, setEditingSubtitleVideo] = useState<SmartRecord | null>(null);
 
   const fetchCategories = async () => {
     try {
@@ -35,7 +32,10 @@ export default function MovieManager() {
     }
   };
 
-  // 2. Xử lý xóa chủ đề
+  useEffect(() => {
+    void Promise.resolve().then(() => fetchCategories());
+  }, []);
+
   const handleDeleteCategory = async (id: string) => {
     if (
       confirm(
@@ -47,8 +47,8 @@ export default function MovieManager() {
     }
   };
 
-  // 3. Xử lý thêm video vào chủ đề
   const handleAddVideoSuccess = async (mediaId: string) => {
+    if (!selectedCategory?._id) return;
     try {
       await entertainmentService.addVideoToCategory(
         selectedCategory._id,
@@ -93,7 +93,7 @@ export default function MovieManager() {
                 <img
                   src={
                     cat.thumbnail ||
-                    "https://via.placeholder.com/300x200?text=No+Image"
+                    DEFAULT_THUMBNAIL
                   }
                   className="w-full h-full object-cover"
                   alt={cat.title}
@@ -124,7 +124,7 @@ export default function MovieManager() {
                       Quản lý
                     </button>
                     <button
-                      onClick={() => handleDeleteCategory(cat._id)}
+                      onClick={() => handleDeleteCategory(cat._id || "")}
                       className="text-red-400 hover:text-red-600 p-1 rounded hover:bg-red-50"
                     >
                       <Trash2 size={16} />
@@ -156,9 +156,9 @@ export default function MovieManager() {
         </button>
         <div>
           <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
-            {selectedCategory.title}
+            {selectedCategory?.title}
             <span className="text-sm font-normal text-gray-500 border px-2 py-0.5 rounded ml-2 uppercase text-[10px]">
-              {selectedCategory.type}
+              {selectedCategory?.type}
             </span>
           </h1>
           <p className="text-gray-500 text-sm">Quản lý danh sách tập phim</p>
@@ -175,7 +175,7 @@ export default function MovieManager() {
 
       {/* List Video */}
       <div className="space-y-3">
-        {selectedCategory.videos?.map((video: any, idx: number) => (
+        {selectedCategory?.videos?.map((video: SmartRecord, idx: number) => (
           <div
             key={video._id || idx}
             className="flex items-center bg-white p-3 rounded-xl border border-gray-200 hover:border-blue-300 transition group"
@@ -184,7 +184,7 @@ export default function MovieManager() {
               {idx + 1}
             </div>
             <img
-              src={video.thumbnail || "https://via.placeholder.com/150"}
+              src={video.thumbnail || DEFAULT_AVATAR}
               className="w-24 h-14 object-cover rounded-lg mr-4 bg-gray-100 shrink-0"
               alt={video.title}
             />
@@ -195,7 +195,7 @@ export default function MovieManager() {
               <span className="text-xs text-gray-400 flex items-center gap-1">
                 <Video size={12} />{" "}
                 {video.duration
-                  ? `${Math.floor(video.duration / 60)}:${(video.duration % 60).toString().padStart(2, "0")}`
+                  ? `${Math.floor(Number(video.duration) / 60)}:${(Number(video.duration) % 60).toString().padStart(2, "0")}`
                   : "Unknown duration"}
               </span>
             </div>
@@ -220,6 +220,7 @@ export default function MovieManager() {
                       "Bạn muốn gỡ video này khỏi chủ đề? (Video gốc vẫn còn trong kho)",
                     )
                   ) {
+                    if (!selectedCategory?._id || !video._id) return;
                     await entertainmentService.removeVideoFromCategory(
                       selectedCategory._id,
                       video._id,
@@ -238,7 +239,7 @@ export default function MovieManager() {
           </div>
         ))}
 
-        {(!selectedCategory.videos || selectedCategory.videos.length === 0) && (
+        {(!selectedCategory?.videos || selectedCategory.videos.length === 0) && (
           <div className="text-center py-12 bg-slate-50 rounded-xl border-2 border-dashed border-slate-200">
             <Film className="mx-auto text-slate-300 mb-2" size={48} />
             <p className="text-slate-500 font-medium">

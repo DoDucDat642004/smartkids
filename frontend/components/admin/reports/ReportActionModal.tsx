@@ -1,9 +1,10 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useState } from "react";
 import { X, Trash2, Ban, MessageSquareOff, AlertTriangle } from "lucide-react";
 
-export default function ReportActionModal({ isOpen, onClose, report }: any) {
+export default function ReportActionModal({ isOpen, onClose, report }: { isOpen: boolean; onClose: () => void; report: SmartRecord }) {
   const [action, setAction] = useState("DELETE_CONTENT"); // DELETE_CONTENT, WARN_USER, BAN_USER
   const [note, setNote] = useState("");
 
@@ -36,12 +37,12 @@ export default function ReportActionModal({ isOpen, onClose, report }: any) {
               Bằng chứng vi phạm
             </label>
             <div className="bg-gray-50 border border-gray-200 p-3 rounded-lg text-sm text-slate-700 italic">
-              "{report.snapshot.content}"
+              &quot;{report.snapshot?.content}&quot;
             </div>
             <div className="text-xs text-gray-400 mt-1">
               Tác giả:{" "}
               <span className="font-bold text-slate-700">
-                {report.snapshot.author}
+                {report.snapshot?.author}
               </span>
             </div>
           </div>

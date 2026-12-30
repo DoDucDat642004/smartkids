@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useState, useEffect } from "react";
 import {
@@ -15,7 +16,7 @@ import RewardSelector from "@/components/teacher/course/RewardSelector";
 interface Props {
   isOpen: boolean;
   onClose: () => void;
-  data: any;
+  data: SmartRecord;
   onSave: () => void;
 }
 
@@ -41,7 +42,6 @@ export default function CourseEditModal({
     items: "", // Lưu dạng chuỗi
   });
 
-  // 2. STATE CHO SELECTOR
   const [selectorOpen, setSelectorOpen] = useState(false);
   const [selectorType, setSelectorType] = useState<"HANDBOOK" | "ITEM">(
     "HANDBOOK",
@@ -51,6 +51,7 @@ export default function CourseEditModal({
   const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
+    const frame = requestAnimationFrame(() => {
     if (data && isOpen) {
       setFormData({
         title: data.title || "",
@@ -66,9 +67,10 @@ export default function CourseEditModal({
         items: data.rewards?.items?.join(",") || "",
       });
     }
+    });
+    return () => cancelAnimationFrame(frame);
   }, [data, isOpen]);
 
-  // 3. HELPER FUNCTIONS
   const openSelector = (type: "HANDBOOK" | "ITEM") => {
     setSelectorType(type);
     setSelectorOpen(true);
@@ -85,13 +87,13 @@ export default function CourseEditModal({
 
   if (!isOpen) return null;
 
-  const handleUpload = async (e: any) => {
-    const file = e.target.files[0];
+  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement & HTMLSelectElement & HTMLTextAreaElement>) => {
+    const file = e.target.files?.[0];
     if (!file) return;
     try {
       setUploading(true);
-      const res: any = await courseService.uploadFile(file);
-      setFormData({ ...formData, thumbnail: res.url || res });
+      const res = await courseService.uploadFile(file);
+      setFormData({ ...formData, thumbnail: res.url });
     } catch (err) {
       alert("Lỗi upload ảnh");
     } finally {
@@ -123,7 +125,7 @@ export default function CourseEditModal({
           items: cleanItemIds, // Gửi mảng
         },
       };
-      await courseService.updateCourse(data._id, payload);
+      await courseService.updateCourse(data._id || "", payload);
       onSave();
       onClose();
     } catch (err) {

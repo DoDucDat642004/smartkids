@@ -237,7 +237,7 @@ export default function CommunityPage() {
               </div>
 
               <p className="text-slate-600 italic flex-1 leading-relaxed">
-                "{review.content}"
+                &quot;{review.content}&quot;
               </p>
 
               <div className="mt-6 pt-4 border-t border-slate-50 flex justify-between items-center text-xs font-medium">

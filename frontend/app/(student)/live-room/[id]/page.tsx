@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord, getApiErrorMessage } from "@/types/domain";
 
 import { useEffect, useState, use } from "react";
 import {
@@ -25,12 +26,10 @@ export default function LiveRoomPage({ params }: PageProps) {
   const [error, setError] = useState("");
   const [loadingToken, setLoadingToken] = useState(true);
 
-  // 🔥 State cho màn hình Pre-Join
   const [preJoinChoices, setPreJoinChoices] = useState<
     LocalUserChoices | undefined
   >(undefined);
 
-  // 1. Fetch Token khi vào trang
   useEffect(() => {
     const fetchToken = async () => {
       if (!roomID) return;
@@ -39,8 +38,8 @@ export default function LiveRoomPage({ params }: PageProps) {
         setError("");
 
         // Gọi API Backend lấy vé vào cửa
-        const res: any = await liveClassService.joinRoom(roomID);
-        const payload = res.data ? res.data : res;
+        const res = await liveClassService.joinRoom(roomID);
+        const payload = res;
 
 
         if (payload && payload.token) {
@@ -48,9 +47,9 @@ export default function LiveRoomPage({ params }: PageProps) {
         } else {
           throw new Error("Không nhận được token hợp lệ.");
         }
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error("Lỗi vào phòng:", err);
-        const msg = err.response?.data?.message || "Không thể kết nối máy chủ.";
+        const msg = getApiErrorMessage(err) || "Không thể kết nối máy chủ.";
         setError(msg);
       } finally {
         setLoadingToken(false);
@@ -140,7 +139,6 @@ export default function LiveRoomPage({ params }: PageProps) {
         token={token}
         serverUrl={process.env.NEXT_PUBLIC_LIVEKIT_URL}
         connect={true}
-        // 🔥 Truyền cấu hình User vừa chọn ở PreJoin vào đây
         video={preJoinChoices.videoEnabled}
         audio={preJoinChoices.audioEnabled}
         onDisconnected={() => {

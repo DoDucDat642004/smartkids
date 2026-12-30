@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useEffect, useState } from "react";
 import {
@@ -68,8 +69,8 @@ export default function RolesPage() {
   const [loading, setLoading] = useState(false);
 
   // Data State
-  const [roles, setRoles] = useState<any[]>([]);
-  const [admins, setAdmins] = useState<any[]>([]);
+  const [roles, setRoles] = useState<SmartRecord[]>([]);
+  const [admins, setAdmins] = useState<SmartRecord[]>([]);
 
   // Modal & Form State
   const [showRoleModal, setShowRoleModal] = useState(false);
@@ -81,16 +82,16 @@ export default function RolesPage() {
   });
 
   const [showStaffModal, setShowStaffModal] = useState(false);
-  const [editingStaff, setEditingStaff] = useState<any>(null);
+  const [editingStaff, setEditingStaff] = useState<SmartRecord | null>(null);
 
   // Fetch Data
   const fetchData = async () => {
     setLoading(true);
     try {
-      const res: any = await roleService.getRoles();
+      const res = await roleService.getRoles();
       setRoles(res);
       if (activeTab === "ADMINS") {
-        const res: any = await userService.getStaffs();
+        const res = await userService.getStaffs();
         setAdmins(res);
       }
     } catch (e) {
@@ -105,12 +106,12 @@ export default function RolesPage() {
     setShowStaffModal(true);
   };
 
-  const handleEditStaff = (staff: any) => {
+  const handleEditStaff = (staff: SmartRecord) => {
     setEditingStaff(staff);
     setShowStaffModal(true);
   };
 
-  const handleDeleteStaff = async (staff: any) => {
+  const handleDeleteStaff = async (staff: SmartRecord) => {
     const isConfirmed = confirm(
       `⚠️ CẢNH BÁO NGUY HIỂM!\n\nBạn có chắc chắn muốn XÓA VĨNH VIỄN nhân viên "${staff.fullName}" không?\n\nHành động này không thể hoàn tác!`,
     );
@@ -119,7 +120,7 @@ export default function RolesPage() {
 
     try {
       setLoading(true);
-      await userService.deleteUser(staff._id);
+      await userService.deleteUser(staff._id || "");
       alert("Đã xóa nhân viên thành công!");
       fetchData();
     } catch (e) {
@@ -131,10 +132,9 @@ export default function RolesPage() {
   };
 
   useEffect(() => {
-    fetchData();
+    void Promise.resolve().then(() => fetchData());
   }, [activeTab]);
 
-  // 2. Logic Role Form
   const togglePerm = (key: string) => {
     if (roleForm.permissions.includes(key)) {
       setRoleForm({
@@ -167,12 +167,12 @@ export default function RolesPage() {
     }
   };
 
-  const handleEditRole = (role: any) => {
-    setEditingRoleId(role._id);
+  const handleEditRole = (role: SmartRecord) => {
+    setEditingRoleId(role._id ?? null);
     setRoleForm({
-      name: role.name,
+      name: role.name || "",
       description: role.description || "",
-      permissions: role.permissions,
+      permissions: role.permissions || [],
     });
     setShowRoleModal(true);
   };
@@ -270,7 +270,7 @@ export default function RolesPage() {
                               <Edit size={18} />
                             </button>
                             <button
-                              onClick={() => handleDeleteRole(role._id)}
+                              onClick={() => handleDeleteRole(role._id || "")}
                               className="p-2 hover:bg-red-50 rounded-lg text-slate-400 hover:text-red-600 transition"
                             >
                               <Trash2 size={18} />
@@ -291,7 +291,7 @@ export default function RolesPage() {
                           Quyền hạn
                         </span>
                         <div className="flex items-center gap-1.5 text-xs font-bold bg-slate-100 px-3 py-1.5 rounded-lg text-slate-600">
-                          <Key size={14} /> {role.permissions.length}
+                          <Key size={14} /> {(role.permissions || []).length}
                         </div>
                       </div>
                     </div>
@@ -338,7 +338,7 @@ export default function RolesPage() {
                               <div className="w-10 h-10 rounded-full bg-slate-200 border border-slate-300 overflow-hidden">
                                 {/* Avatar placeholder if needed */}
                                 <div className="w-full h-full flex items-center justify-center text-slate-500 font-bold bg-white">
-                                  {admin.fullName.charAt(0)}
+                                  {(admin.fullName || "A").charAt(0)}
                                 </div>
                               </div>
                               <div>

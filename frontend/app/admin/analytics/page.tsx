@@ -207,7 +207,7 @@ export default function AnalyticsPage() {
             <div className="flex justify-between items-center mb-6">
               <h3 className="font-bold text-slate-800 flex items-center gap-2">
                 <AlertCircle size={18} className="text-red-600" /> Top Câu hỏi
-                gây "Mất điểm"
+                gây &quot;Mất điểm&quot;
               </h3>
               <button className="text-xs text-blue-600 font-bold hover:underline">
                 Xem tất cả

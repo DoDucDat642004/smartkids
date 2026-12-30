@@ -1,3 +1,4 @@
+import { type AuthenticatedRequest } from 'src/common/interfaces/authenticated-request.interface';
 import {
   BadRequestException,
   Controller,
@@ -45,7 +46,7 @@ export class FilesController {
       limits: { fileSize: 25 * 1024 * 1024 },
     }),
   )
-  uploadFile(@UploadedFile() file: Express.Multer.File, @Req() req: any) {
+  uploadFile(@UploadedFile() file: Express.Multer.File, @Req() req: AuthenticatedRequest) {
     if (!file) {
       throw new BadRequestException(
         'File không tồn tại hoặc định dạng bị từ chối!',

@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useState, useEffect } from "react";
 import {
@@ -20,22 +21,22 @@ export default function CommunityPage() {
   const [loading, setLoading] = useState(false);
 
   // Data States
-  const [pendingPosts, setPendingPosts] = useState<any[]>([]);
-  const [posts, setPosts] = useState<any[]>([]);
-  const [reports, setReports] = useState<any[]>([]);
+  const [pendingPosts, setPendingPosts] = useState<SmartRecord[]>([]);
+  const [posts, setPosts] = useState<SmartRecord[]>([]);
+  const [reports, setReports] = useState<SmartRecord[]>([]);
 
   // Fetch Data
   const fetchData = async () => {
     setLoading(true);
     try {
       if (activeTab === "MODERATION") {
-        const data: any = await communityService.getPosts("PENDING");
+        const data = await communityService.getPosts("PENDING");
         setPendingPosts(data);
       } else if (activeTab === "FEED") {
-        const data: any = await communityService.getPosts("APPROVED");
+        const data = await communityService.getPosts("APPROVED");
         setPosts(data);
       } else if (activeTab === "REPORTS") {
-        const data: any = await communityService.getReports("OPEN");
+        const data = await communityService.getReports("OPEN");
         setReports(data);
       }
     } catch (error) {
@@ -46,7 +47,7 @@ export default function CommunityPage() {
   };
 
   useEffect(() => {
-    fetchData();
+    void Promise.resolve().then(() => fetchData());
   }, [activeTab]);
 
   // Actions: Post Moderation
@@ -166,10 +167,10 @@ export default function CommunityPage() {
                       </div>
                       <div>
                         <h4 className="font-bold text-slate-800 text-sm">
-                          User ID: {post.userId}
+                          User ID: {typeof post.userId === "object" ? post.userId?._id : post.userId}
                         </h4>
                         <p className="text-xs text-gray-400">
-                          {new Date(post.createdAt).toLocaleString()}
+                          {post.createdAt ? new Date(post.createdAt).toLocaleString() : "—"}
                         </p>
                       </div>
                       <span className="ml-auto bg-yellow-100 text-yellow-700 text-[10px] font-bold px-2 py-1 rounded">
@@ -188,13 +189,13 @@ export default function CommunityPage() {
                     </div>
                     <div className="flex gap-3 mt-auto">
                       <button
-                        onClick={() => handleReject(post._id)}
+                        onClick={() => handleReject(post._id || "")}
                         className="flex-1 py-2 rounded-lg border border-red-200 text-red-600 font-bold text-sm hover:bg-red-50 flex items-center justify-center gap-2"
                       >
                         <XCircle size={16} /> Từ chối
                       </button>
                       <button
-                        onClick={() => handleApprove(post._id)}
+                        onClick={() => handleApprove(post._id || "")}
                         className="flex-1 py-2 rounded-lg bg-green-600 text-white font-bold text-sm hover:bg-green-700 flex items-center justify-center gap-2 shadow-md"
                       >
                         <CheckCircle size={16} /> Duyệt bài
@@ -225,7 +226,7 @@ export default function CommunityPage() {
                             {report.type}
                           </span>
                         </td>
-                        <td className="p-4 font-medium">{report.reporterId}</td>
+                        <td className="p-4 font-medium">{typeof report.reporterId === "object" ? report.reporterId?._id : report.reporterId}</td>
                         <td className="p-4 text-red-500 font-medium">
                           {report.reason}
                         </td>
@@ -233,7 +234,7 @@ export default function CommunityPage() {
                           <div className="flex justify-end gap-2">
                             <button
                               onClick={() =>
-                                handleResolveReport(report._id, "DISMISSED")
+                                handleResolveReport(report._id || "", "DISMISSED")
                               }
                               className="px-3 py-1.5 bg-gray-100 text-gray-600 rounded hover:bg-gray-200 text-xs font-bold"
                             >
@@ -241,7 +242,7 @@ export default function CommunityPage() {
                             </button>
                             <button
                               onClick={() =>
-                                handleResolveReport(report._id, "RESOLVED")
+                                handleResolveReport(report._id || "", "RESOLVED")
                               }
                               className="px-3 py-1.5 bg-red-600 text-white rounded hover:bg-red-700 text-xs font-bold shadow-sm"
                             >
@@ -276,14 +277,14 @@ export default function CommunityPage() {
                     <div className="flex-1">
                       <div className="flex justify-between">
                         <h4 className="font-bold text-sm text-slate-800">
-                          User: {post.userId}{" "}
+                          User: {typeof post.userId === "object" ? post.userId?._id : post.userId}{" "}
                           <span className="text-gray-400 font-normal text-xs">
-                            • {new Date(post.createdAt).toLocaleDateString()}
+                            • {post.createdAt ? new Date(post.createdAt).toLocaleDateString() : "—"}
                           </span>
                         </h4>
                         <div className="flex gap-2">
                           <button
-                            onClick={() => handleFeaturePost(post._id)}
+                            onClick={() => handleFeaturePost(post._id || "")}
                             className={`hover:bg-gray-100 p-1.5 rounded ${
                               post.isFeatured
                                 ? "text-blue-600"
@@ -294,7 +295,7 @@ export default function CommunityPage() {
                             <Pin size={16} />
                           </button>
                           <button
-                            onClick={() => handleDeletePost(post._id)}
+                            onClick={() => handleDeletePost(post._id || "")}
                             className="text-gray-400 hover:text-red-600 hover:bg-red-50 p-1.5 rounded"
                             title="Xóa"
                           >
@@ -305,7 +306,7 @@ export default function CommunityPage() {
                       <p className="text-sm text-gray-600 mt-1">
                         {post.content}
                       </p>
-                      {post.images?.length > 0 && (
+                      {(post.images?.length ?? 0) > 0 && post.images && (
                         <img
                           src={post.images[0]}
                           className="mt-2 h-20 rounded border"

@@ -17,8 +17,8 @@ interface Props {
 export default function MediaUploader({ type, value, onChange }: Props) {
   const [loading, setLoading] = useState(false);
 
-  const handleUpload = async (e: any) => {
-    const file = e.target.files[0];
+  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement & HTMLSelectElement & HTMLTextAreaElement>) => {
+    const file = e.target.files?.[0];
     if (!file) return;
 
     setLoading(true);

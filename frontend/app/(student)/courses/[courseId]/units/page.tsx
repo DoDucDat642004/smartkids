@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
@@ -15,17 +16,16 @@ export default function CourseDetailPage() {
   const courseId = params?.courseId as string;
   const router = useRouter();
 
-  const [zones, setZones] = useState<any[]>([]);
+  const [zones, setZones] = useState<SmartRecord[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedLesson, setSelectedLesson] = useState<any>(null);
+  const [selectedLesson, setSelectedLesson] = useState<SmartRecord | null>(null);
   const [currentPetPosition, setCurrentPetPosition] = useState<string | null>(
     null,
   );
-  const [equippedPetData, setEquippedPetData] = useState<any>(null);
+  const [equippedPetData, setEquippedPetData] = useState<SmartRecord | null>(null);
   const [activeBg, setActiveBg] = useState<string>(DEFAULT_BG);
   const unitRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-  // 1. FETCH DATA & MAP
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
@@ -40,22 +40,20 @@ export default function CourseDetailPage() {
         // B. GET TREE
         const treeData = await courseService.getTree(courseId);
 
-        // 1. Sort Units
         const sortedUnits = (treeData?.units || []).sort(
-          (a: any, b: any) => (a.order || 0) - (b.order || 0),
+          (a: SmartRecord, b: SmartRecord) => (a.order || 0) - (b.order || 0),
         );
 
         let foundActiveLesson = false;
         let petLocationId: string | null = null;
         let lastCompletedLessonId: string | null = null;
 
-        // 2. Map Data
-        const mappedZones = sortedUnits.map((unit: any, uIndex: number) => {
+        const mappedZones = sortedUnits.map((unit: SmartRecord, uIndex: number) => {
           const sortedLessons = (unit.lessons || []).sort(
-            (a: any, b: any) => (a.order || 0) - (b.order || 0),
+            (a: SmartRecord, b: SmartRecord) => (a.order || 0) - (b.order || 0),
           );
 
-          const mappedLessons = sortedLessons.map((lesson: any) => {
+          const mappedLessons = sortedLessons.map((lesson: SmartRecord) => {
             const rawStatus = lesson.status
               ? String(lesson.status).toLowerCase().trim()
               : "locked";
@@ -70,11 +68,11 @@ export default function CourseDetailPage() {
             }
 
             if (status === "completed") {
-              lastCompletedLessonId = lesson._id;
+              lastCompletedLessonId = lesson._id ?? null;
             }
 
             if (status === "unlocked" && !foundActiveLesson) {
-              petLocationId = lesson._id;
+              petLocationId = lesson._id ?? null;
               foundActiveLesson = true;
             }
 
@@ -114,7 +112,6 @@ export default function CourseDetailPage() {
     fetchData();
   }, [courseId]);
 
-  // 2. AUTO SCROLL
   useEffect(() => {
     if (!loading && currentPetPosition) {
       const el = document.getElementById(`lesson-${currentPetPosition}`);
@@ -122,7 +119,6 @@ export default function CourseDetailPage() {
     }
   }, [loading, currentPetPosition]);
 
-  // 3. OBSERVER BACKGROUND
   useEffect(() => {
     if (!zones.length) return;
     const observer = new IntersectionObserver(
@@ -151,7 +147,6 @@ export default function CourseDetailPage() {
     }
   };
 
-  // 4. DRAW PATH SVG
   const renderCurvedPath = (lessonCount: number) => {
     const NODE_HEIGHT = 80;
     const GAP = 40;
@@ -290,9 +285,9 @@ export default function CourseDetailPage() {
 
               {/* Path & Lessons */}
               <div className="relative w-full min-h-[200px] flex flex-col items-center mt-16">
-                {renderCurvedPath(zone.lessons.length)}
+                {renderCurvedPath((zone.lessons || []).length)}
 
-                {zone.lessons.map((lesson: any, lIdx: number) => {
+                {(zone.lessons || []).map((lesson: SmartRecord, lIdx: number) => {
                   const isPetHere = currentPetPosition === lesson.id;
                   const translateX =
                     lIdx % 2 === 0 ? 0 : lIdx % 4 === 1 ? -75 : 75;
@@ -325,7 +320,7 @@ export default function CourseDetailPage() {
                       onClick={() => {
                         if (lesson.status !== "locked") {
                           setSelectedLesson(lesson);
-                          setCurrentPetPosition(lesson.id);
+                          setCurrentPetPosition(lesson.id !== undefined ? String(lesson.id) : null);
                         }
                       }}
                     >

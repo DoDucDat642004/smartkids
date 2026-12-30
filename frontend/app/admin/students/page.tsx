@@ -143,7 +143,7 @@ export default function AdminStudentsPage() {
             {["ALL", "ACTIVE", "BLOCKED"].map((s) => (
               <button
                 key={s}
-                onClick={() => setStatusFilter(s as any)}
+                onClick={() => setStatusFilter(s as typeof statusFilter)}
                 className={`px-4 py-1.5 rounded-md text-xs font-bold transition ${statusFilter === s ? "bg-white text-slate-800 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
               >
                 {s === "ALL"

@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useState, useRef, useEffect } from "react";
 import {
@@ -15,7 +16,7 @@ export default function CategoryModal({
   onClose,
   onSuccess,
   initialData,
-}: any) {
+}: { isOpen: boolean; onClose: () => void; onSuccess: () => void | Promise<void>; initialData?: SmartRecord | null }) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -31,13 +32,15 @@ export default function CategoryModal({
 
   // Load data khi sửa
   useEffect(() => {
+    const frame = requestAnimationFrame(() => {
     if (initialData) {
       setFormData({
-        title: initialData.title,
-        description: initialData.description,
-        type: initialData.type,
-        level: initialData.level,
-        thumbnail: initialData.thumbnail,
+        title: initialData.title || "",
+        description: initialData.description || "",
+        type: initialData.type || "cartoon",
+        level: String(initialData.level ?? "Easy"),
+        thumbnail: initialData.thumbnail || "",
+
       });
     } else {
       // Reset form
@@ -49,6 +52,8 @@ export default function CategoryModal({
         thumbnail: "",
       });
     }
+    });
+    return () => cancelAnimationFrame(frame);
   }, [initialData, isOpen]);
 
   // Xử lý upload ảnh bìa
@@ -60,7 +65,7 @@ export default function CategoryModal({
 
     setUploading(true);
     try {
-      const res: any = await mediaService.uploadFile(file); // Upload lên server
+      const res = await mediaService.uploadFile(file); // Upload lên server
       setFormData({ ...formData, thumbnail: res.url });
     } catch (error) {
       alert("Lỗi upload ảnh!");

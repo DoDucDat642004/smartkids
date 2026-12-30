@@ -9,16 +9,16 @@ export enum MilestoneType {
 @Schema({ timestamps: true })
 export class UserMilestone extends Document {
   @Prop({ required: true })
-  userId: string;
+  userId!: string;
 
   @Prop({ required: true })
-  targetId: string; // ID của Unit hoặc Course đã hoàn thành
+  targetId!: string; // ID của Unit hoặc Course đã hoàn thành
 
   @Prop({ type: String, required: true, enum: MilestoneType })
-  type: MilestoneType; // Loại cột mốc
+  type!: MilestoneType; // Loại cột mốc
 
   @Prop({ default: true })
-  isRewardClaimed: boolean; // Đánh dấu đã nhận thưởng chưa .
+  isRewardClaimed!: boolean; // Đánh dấu đã nhận thưởng chưa .
 }
 
 export const UserMilestoneSchema = SchemaFactory.createForClass(UserMilestone);

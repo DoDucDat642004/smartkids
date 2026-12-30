@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
@@ -15,7 +16,6 @@ import VocabCard from "@/components/student/games/VocabCard";
 import FlashcardGame from "@/components/student/games/FlashcardGame";
 import RewardPopup from "@/components/student/RewardPopup";
 
-// 1. IMPORT PET HELPER
 import PetHelper from "@/components/student/PetHelper";
 
 export default function LessonPage() {
@@ -24,7 +24,7 @@ export default function LessonPage() {
   const lessonId = params?.lessonId as string;
 
   const [loading, setLoading] = useState(true);
-  const [steps, setSteps] = useState<any[]>([]);
+  const [steps, setSteps] = useState<SmartRecord[]>([]);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [bgImage, setBgImage] = useState<string>("");
 
@@ -39,15 +39,14 @@ export default function LessonPage() {
   );
 
   // Logic Queue quà tặng
-  const [rewardQueue, setRewardQueue] = useState<{ type: string; data: any }[]>(
+  const [rewardQueue, setRewardQueue] = useState<{ type: string; data: SmartRecord }[]>(
     [],
   );
   const [currentReward, setCurrentReward] = useState<{
     type: string;
-    data: any;
+    data: SmartRecord;
   } | null>(null);
 
-  // 1. FETCH DATA & MAP
   useEffect(() => {
     const fetchLesson = async () => {
       try {
@@ -59,7 +58,7 @@ export default function LessonPage() {
           setBgImage(apiData.backgroundImage);
         }
 
-        const newSteps: any[] = [];
+        const newSteps: SmartRecord[] = [];
 
         // A. VIDEO
         if (apiData.videoUrl) {
@@ -78,9 +77,9 @@ export default function LessonPage() {
 
         // B. ACTIVITIES
         if (apiData.activities) {
-          apiData.activities.forEach((act: any) => {
-            const type = act.type.toUpperCase();
-            const data = act.data || act.config || {};
+          apiData.activities.forEach((act) => {
+            const type = (act.type || '').toUpperCase();
+            const data: SmartRecord = act.data || act.config || {};
 
             // Map data tương tự code cũ của bạn...
             if (type === "VOCAB") {
@@ -112,7 +111,7 @@ export default function LessonPage() {
               newSteps.push({
                 type: "spelling",
                 title: "Chính tả",
-                correctAnswers: data.correctAnswers || [data.correctAnswer],
+                correctAnswers: data.correctAnswers || (data.correctAnswer !== undefined ? [String(data.correctAnswer)] : []),
                 ...data,
               });
             } else if (type === "MATCHING") {
@@ -145,7 +144,6 @@ export default function LessonPage() {
   const progress =
     steps.length > 0 ? ((currentStepIndex + 1) / steps.length) * 100 : 0;
 
-  // 2. HÀM XỬ LÝ KHI LÀM BÀI
   const handleStepComplete = async (isCorrect: boolean) => {
     // a. Logic cơ bản
     setIsGameDone(true);
@@ -172,11 +170,11 @@ export default function LessonPage() {
       setGameStatus("IDLE"); // Reset pet khi qua bài mới
     } else {
       try {
-        const res: any = await courseService.completeLesson(lessonId);
+        const res = await courseService.completeLesson(lessonId);
         const queue = [];
-        if (res.earned) queue.push({ type: "LESSON", data: res.earned });
-        if (res.unitEarned) queue.push({ type: "UNIT", data: res.unitEarned });
-        if (res.courseEarned)
+        if (res.earned && typeof res.earned === "object") queue.push({ type: "LESSON", data: res.earned });
+        if (res.unitEarned && typeof res.unitEarned === "object") queue.push({ type: "UNIT", data: res.unitEarned });
+        if (res.courseEarned && typeof res.courseEarned === "object")
           queue.push({ type: "COURSE", data: res.courseEarned });
 
         setRewardQueue(queue);
@@ -200,7 +198,7 @@ export default function LessonPage() {
   if (currentReward) {
     return (
       <RewardPopup
-        type={currentReward.type as any}
+        type={currentReward.type as "LESSON" | "UNIT" | "COURSE"}
         data={currentReward.data}
         onClose={handleCloseReward}
       />
@@ -306,17 +304,17 @@ export default function LessonPage() {
           <ListeningGame data={currentData} onFinish={handleStepComplete} />
         )}
         {currentData.type === "spelling" && (
-          <SpellingGame data={currentData} onFinish={handleStepComplete} />
+          <SpellingGame data={{ question: currentData.question || "", correctAnswers: currentData.correctAnswers || [], image: currentData.image, audio: currentData.audio, hint: currentData.hint }} onFinish={handleStepComplete} />
         )}
         {currentData.type === "matching" && (
           <MatchingGame
-            data={currentData.pairs}
+            data={{ pairs: currentData.pairs || [] }}
             onFinish={() => handleStepComplete(true)}
           />
         )}
         {currentData.type === "speaking" && (
           <PronounceGame
-            data={currentData}
+            data={{ word: currentData.word || "", audio: currentData.audio, video: currentData.video, phonetic: currentData.phonetic }}
             onSuccess={() => handleStepComplete(true)}
           />
         )}

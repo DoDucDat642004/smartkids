@@ -14,13 +14,13 @@ export enum BadgeCriteriaType {
 @Schema({ timestamps: true })
 export class Achievement {
   @Prop({ required: true })
-  name: string; // Tên: "Ong chăm chỉ"
+  name!: string; // Tên: "Ong chăm chỉ"
 
   @Prop()
-  description: string; // Mô tả: "Học liên tiếp 7 ngày không nghỉ"
+  description!: string; // Mô tả: "Học liên tiếp 7 ngày không nghỉ"
 
   @Prop()
-  imageUrl: string; // Link ảnh huy hiệu
+  imageUrl!: string; // Link ảnh huy hiệu
 
   @Prop({
     required: true,
@@ -28,11 +28,11 @@ export class Achievement {
     enum: ['Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond'],
     default: 'Bronze',
   })
-  tier: string; // Hạng huy hiệu
+  tier!: string; // Hạng huy hiệu
 
   // Điều kiện để đạt được
   @Prop({ type: Object })
-  criteria: {
+  criteria!: {
     type: BadgeCriteriaType;
     value: number;
   };

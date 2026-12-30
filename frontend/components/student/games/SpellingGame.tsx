@@ -25,7 +25,6 @@ export default function SpellingGame({ data, onFinish }: Props) {
   const targetWord = (data.correctAnswers?.[0] || "").toUpperCase().trim();
   const audioRef = useRef<HTMLAudioElement>(null);
 
-  // 1. HÀM TẠO DỮ LIỆU (Tách ra để dùng lại)
   const generateGameData = (word: string) => {
     if (!word) return { shuffled: [], selected: [] };
 
@@ -42,7 +41,6 @@ export default function SpellingGame({ data, onFinish }: Props) {
     return { shuffled, selected };
   };
 
-  // 2. KHỞI TẠO STATE NGAY LẬP TỨC (Lazy Init)
   // Giúp render đúng ngay lần đầu, không bị nháy
   const [shuffledChars, setShuffledChars] = useState<CharObj[]>(
     () => generateGameData(targetWord).shuffled,
@@ -57,15 +55,22 @@ export default function SpellingGame({ data, onFinish }: Props) {
   // Ref để theo dõi từ khóa cũ
   const prevWordRef = useRef(targetWord);
 
-  // 3. CHỈ RESET KHI TỪ KHÓA THAY ĐỔI THỰC SỰ
-  useEffect(() => {
-    if (targetWord !== prevWordRef.current) {
-      handleReset(); // Gọi hàm reset nếu sang bài mới
-      prevWordRef.current = targetWord;
-    }
+  // Hàm Reset (Chơi lại hoặc đổi bài)
+  const handleReset = useCallback(() => {
+    const { shuffled, selected } = generateGameData(targetWord);
+    setShuffledChars(shuffled);
+    setSelectedChars(selected);
+    setStatus("playing");
   }, [targetWord]);
 
-  // 4. AUTO PLAY AUDIO (Chạy 1 lần khi mount hoặc đổi bài)
+  useEffect(() => {
+    if (targetWord !== prevWordRef.current) {
+      prevWordRef.current = targetWord;
+      const frame = requestAnimationFrame(() => handleReset());
+      return () => cancelAnimationFrame(frame);
+    }
+  }, [targetWord, handleReset]);
+
   useEffect(() => {
     if (data.audio) {
       const timer = setTimeout(
@@ -76,13 +81,6 @@ export default function SpellingGame({ data, onFinish }: Props) {
     }
   }, [data.audio, targetWord]); // Thêm targetWord để phát lại khi đổi bài
 
-  // Hàm Reset (Chơi lại hoặc đổi bài)
-  const handleReset = useCallback(() => {
-    const { shuffled, selected } = generateGameData(targetWord);
-    setShuffledChars(shuffled);
-    setSelectedChars(selected);
-    setStatus("playing");
-  }, [targetWord]);
 
   const handleSelectChar = (charObj: CharObj) => {
     if (status !== "playing" || charObj.isUsed) return;
@@ -118,18 +116,20 @@ export default function SpellingGame({ data, onFinish }: Props) {
     if (!isFull) return;
 
     const userAnswer = selectedChars.map((c) => c?.char).join("");
-    if (userAnswer === targetWord) {
-      setStatus("correct");
-      setTimeout(() => onFinish(true), 1500);
-    } else {
-      setStatus("wrong");
-      setTimeout(() => {
-        // Reset nhẹ (giữ vị trí shuffle cũ)
-        setShuffledChars((prev) => prev.map((c) => ({ ...c, isUsed: false })));
-        setSelectedChars(new Array(targetWord.length).fill(null));
-        setStatus("playing");
-      }, 1000);
-    }
+    const frame = requestAnimationFrame(() => {
+      if (userAnswer === targetWord) {
+        setStatus("correct");
+        setTimeout(() => onFinish(true), 1500);
+      } else {
+        setStatus("wrong");
+        setTimeout(() => {
+          setShuffledChars((prev) => prev.map((c) => ({ ...c, isUsed: false })));
+          setSelectedChars(Array.from({ length: targetWord.length }, () => null));
+          setStatus("playing");
+        }, 1000);
+      }
+    });
+    return () => cancelAnimationFrame(frame);
   }, [selectedChars, targetWord]); // Thêm targetWord vào dependency
 
   return (

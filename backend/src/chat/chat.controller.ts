@@ -8,7 +8,7 @@ export class ChatController {
   constructor(private readonly chatService: ChatService) {}
 
   @Post('talk')
-  async talk(@Body() body: { message: string; history: any[] }) {
+  async talk(@Body() body: { message: string; history: Record<string, unknown>[] }) {
     return this.chatService.talkToLion(body?.message || '', body?.history || []);
   }
 }

@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useState } from "react";
 import { Bot, Activity, Settings, History } from "lucide-react";
@@ -78,7 +79,7 @@ export default function AIConfigPage() {
   };
 
   // Hàm xử lý cập nhật cấu hình
-  const handleUpdateConfig = (key: string, value: any) => {
+  const handleUpdateConfig = (key: string, value: string | number) => {
     setFeatures((prev) =>
       prev.map((f) =>
         f.id === selectedFeatureId ? { ...f, [key]: value } : f,

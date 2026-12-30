@@ -83,7 +83,6 @@ export default function StudentStream() {
     {},
   );
 
-  // 1. Đăng bài viết mới
   const handleCreatePost = () => {
     if (!newPostContent.trim()) return;
 
@@ -104,7 +103,6 @@ export default function StudentStream() {
     setIsPostModalOpen(false);
   };
 
-  // 2. Thả tim (Like/Unlike)
   const handleLike = (postId: number) => {
     setPosts(
       posts.map((post) => {
@@ -120,7 +118,6 @@ export default function StudentStream() {
     );
   };
 
-  // 3. Mở/Đóng khung bình luận
   const toggleComments = (postId: number) => {
     setPosts(
       posts.map((post) =>
@@ -131,7 +128,6 @@ export default function StudentStream() {
     );
   };
 
-  // 4. Gửi bình luận
   const handleSendComment = (postId: number) => {
     const content = commentInputs[postId];
     if (!content?.trim()) return;

@@ -1,4 +1,8 @@
 import {
+  getActorId,
+  type AuthenticatedRequest,
+} from 'src/common/interfaces/authenticated-request.interface';
+import {
   Controller,
   Get,
   Post,
@@ -18,23 +22,26 @@ export class FriendsController {
   constructor(private readonly friendsService: FriendsService) {}
 
   @Get()
-  getFriends(@Req() req) {
-    return this.friendsService.getFriends(req.user._id);
+  getFriends(@Req() req: AuthenticatedRequest) {
+    return this.friendsService.getFriends(getActorId(req));
   }
 
   @Get('requests')
-  getRequests(@Req() req) {
-    return this.friendsService.getRequests(req.user._id);
+  getRequests(@Req() req: AuthenticatedRequest) {
+    return this.friendsService.getRequests(getActorId(req));
   }
 
   @Post('request')
-  sendRequest(@Req() req, @Body('friendId') friendId: string) {
-    return this.friendsService.sendRequest(req.user._id, friendId);
+  sendRequest(
+    @Req() req: AuthenticatedRequest,
+    @Body('friendId') friendId: string,
+  ) {
+    return this.friendsService.sendRequest(getActorId(req), friendId);
   }
 
   @Patch('accept/:id')
-  acceptRequest(@Req() req, @Param('id') id: string) {
-    return this.friendsService.acceptRequest(id, req.user._id);
+  acceptRequest(@Req() req: AuthenticatedRequest, @Param('id') id: string) {
+    return this.friendsService.acceptRequest(id, getActorId(req));
   }
 
   @Delete('reject/:id')
@@ -43,7 +50,10 @@ export class FriendsController {
   }
 
   @Delete(':friendId')
-  removeFriend(@Req() req, @Param('friendId') friendId: string) {
-    return this.friendsService.removeFriend(req.user._id, friendId);
+  removeFriend(
+    @Req() req: AuthenticatedRequest,
+    @Param('friendId') friendId: string,
+  ) {
+    return this.friendsService.removeFriend(getActorId(req), friendId);
   }
 }

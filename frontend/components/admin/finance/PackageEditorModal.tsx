@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useState, useEffect } from "react";
 import { X, Save, Loader2, Plus, Trash2 } from "lucide-react";
@@ -9,7 +10,7 @@ export default function PackageEditorModal({
   onClose,
   onSuccess,
   initialData,
-}: any) {
+}: { isOpen: boolean; onClose: () => void; onSuccess: () => void | Promise<void>; initialData?: SmartRecord | null }) {
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
@@ -22,15 +23,16 @@ export default function PackageEditorModal({
   });
 
   useEffect(() => {
+    const frame = requestAnimationFrame(() => {
     if (initialData) {
       setFormData({
-        name: initialData.name,
-        price: initialData.price,
+        name: initialData.name || "",
+        price: initialData.price ?? 0,
         originalPrice: initialData.originalPrice || 0,
-        duration: initialData.duration,
+        duration: Number(initialData.duration ?? 30),
         badge: initialData.badge || "",
         benefits: initialData.benefits?.length ? initialData.benefits : [""],
-        isActive: initialData.isActive,
+        isActive: initialData.isActive ?? true,
       });
     } else {
       setFormData({
@@ -43,6 +45,8 @@ export default function PackageEditorModal({
         isActive: true,
       });
     }
+    });
+    return () => cancelAnimationFrame(frame);
   }, [initialData]);
 
   const handleSubmit = async () => {

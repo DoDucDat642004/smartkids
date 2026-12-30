@@ -142,7 +142,7 @@ const TERMS_SECTIONS = [
     icon: ShieldAlert,
     content: (
       <p>
-        SmartKids cung cấp nền tảng học tập "như hiện trạng". Chúng tôi nỗ lực
+        SmartKids cung cấp nền tảng học tập &quot;như hiện trạng&quot;. Chúng tôi nỗ lực
         đảm bảo hệ thống hoạt động ổn định 99.9%, nhưng không chịu trách nhiệm
         cho các gián đoạn do sự cố mạng diện rộng, thiên tai hoặc bảo trì hệ
         thống định kỳ (được thông báo trước).

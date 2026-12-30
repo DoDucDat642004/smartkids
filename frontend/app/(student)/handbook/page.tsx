@@ -24,61 +24,6 @@ interface HandbookItem {
   pronunciation?: string;
 }
 
-const MOCK_ITEMS: HandbookItem[] = [
-  {
-    _id: "1",
-    title: "Astronaut",
-    type: "VOCAB",
-    meaning: "Phi hành gia",
-    image: "🧑‍🚀",
-    pronunciation: "/ˈæstrənɔːt/",
-    example: "I want to be an astronaut.",
-  },
-  {
-    _id: "2",
-    title: "Galaxy",
-    type: "VOCAB",
-    meaning: "Dải ngân hà",
-    image: "🌌",
-    pronunciation: "/ˈɡæləksi/",
-    example: "The galaxy is huge.",
-  },
-  {
-    _id: "3",
-    title: "Present Simple",
-    type: "GRAMMAR",
-    meaning: "Thì hiện tại đơn",
-    image: "clock_icon.png",
-    example: "I go to school every day.",
-  },
-  {
-    _id: "4",
-    title: "Dragon",
-    type: "SPECIAL",
-    meaning: "Rồng lửa",
-    image: "🐉",
-    pronunciation: "/ˈdræɡən/",
-    example: "The dragon breathes fire.",
-  },
-  {
-    _id: "5",
-    title: "Telescope",
-    type: "VOCAB",
-    meaning: "Kính viễn vọng",
-    image: "🔭",
-    pronunciation: "/ˈtelɪskəʊp/",
-    example: "Use a telescope to see stars.",
-  },
-  {
-    _id: "6",
-    title: "Rocket",
-    type: "VOCAB",
-    meaning: "Tên lửa",
-    image: "🚀",
-    pronunciation: "/ˈrɒkɪt/",
-    example: "The rocket flies fast.",
-  },
-];
 
 export default function MyHandbookPage() {
   const [allItems, setAllItems] = useState<HandbookItem[]>([]);
@@ -93,7 +38,7 @@ export default function MyHandbookPage() {
       try {
         setLoading(true);
         setTimeout(() => {
-          setAllItems(MOCK_ITEMS);
+          setAllItems([]);
           setUserItems(["1", "2", "4"]);
           setLoading(false);
         }, 800);
@@ -129,7 +74,7 @@ export default function MyHandbookPage() {
   return (
     <div className="min-h-screen relative font-sans overflow-hidden bg-[#FFF8E1]">
       {" "}
-      {/* 🔥 1. BACKGROUND IMAGE 🔥 */}
+
       <div className="absolute inset-0 z-0">
         <Image
           src="/images/bg-handbook.png"
@@ -365,7 +310,7 @@ export default function MyHandbookPage() {
                       </label>
                       <div className="flex gap-2 items-start">
                         <p className="text-sm text-[#6D4C41] italic">
-                          "{selectedItem.example}"
+                          &quot;{selectedItem.example}&quot;
                         </p>
                         <button
                           onClick={() => playAudio(selectedItem.example!)}

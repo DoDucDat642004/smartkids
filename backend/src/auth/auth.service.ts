@@ -1,3 +1,4 @@
+
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { UsersService } from 'src/users/users.service';
@@ -12,28 +13,25 @@ export class AuthService {
     private gamificationService: GamificationService,
   ) {}
 
-  async login(loginDto: any) {
+  async login(loginDto: { email: string; password: string }) {
     const { email, password } = loginDto;
 
-    // 1. Tìm user trong DB
     const user = await this.usersService.findByEmail(email);
     if (!user) {
       throw new UnauthorizedException('Email không tồn tại');
     }
 
-    // 2. So sánh mật khẩu
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
       throw new UnauthorizedException('Mật khẩu sai');
     }
 
-    // 3. Tạo Token (Payload chứa ID và Email)
     const payload = { sub: user._id, email: user.email, role: user.role };
     const accessToken = await this.jwtService.signAsync(payload);
 
     // Trả về token và thông tin user (để hiển thị frontend)
     // Ẩn password trước khi trả về
-    const { password: p, ...userInfo } = user.toObject();
+    const { password: _p, ...userInfo } = user.toObject();
 
     // Cập nhật tiến trình
     this.gamificationService

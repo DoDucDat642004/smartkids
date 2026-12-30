@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import type { Variants } from "framer-motion";
 import { useEffect, useState, useMemo } from "react";
@@ -64,33 +65,32 @@ interface ScheduleItem {
 }
 
 export default function ClassDetailPage() {
-  // 2. Use the hook instead of props
   const params = useParams();
   const classId = params?.id as string; // Safely get ID
 
   const router = useRouter();
 
   // State
-  const [classData, setClassData] = useState<any>(null);
+  const [classData, setClassData] = useState<SmartRecord | null>(null);
   const [loading, setLoading] = useState(true);
   const [, setIsSyncing] = useState(false);
   const [expandedUnits, setExpandedUnits] = useState<Record<string, boolean>>(
     {},
   );
-  const [activeExam, setActiveExam] = useState<any>(null);
+  const [activeExam, setActiveExam] = useState<SmartRecord | null>(null);
   const [loadingExam, setLoadingExam] = useState(false);
 
   const fetchData = async () => {
     if (!classId) return; // Guard clause
 
     try {
-      const res: any = await liveClassService.getClassDetail(classId);
-      const data = res.data || res;
+      const res = await liveClassService.getClassDetail(classId);
+      const data = res;
       setClassData(data);
 
       if (
         Object.keys(expandedUnits).length === 0 &&
-        data.schedule?.length > 0
+        (data.schedule?.length ?? 0) > 0 && data.schedule
       ) {
         const firstUnitId = data.schedule[0].lessonId?.unitId?._id || "general";
         setExpandedUnits({ [firstUnitId]: true });
@@ -103,7 +103,7 @@ export default function ClassDetailPage() {
   };
 
   useEffect(() => {
-    fetchData();
+    void Promise.resolve().then(() => fetchData());
   }, [classId]);
 
   const handleSyncContent = async () => {
@@ -132,7 +132,7 @@ export default function ClassDetailPage() {
       { id: string; title: string; order: number; lessons: ScheduleItem[] }
     > = {};
 
-    classData.schedule.forEach((item: ScheduleItem) => {
+    (classData.schedule as unknown as ScheduleItem[]).forEach((item) => {
       const u = item.lessonId.unitId;
       const unitId = u?._id || "general";
       const unitTitle = u?.title || "Nội dung chung";
@@ -168,12 +168,12 @@ export default function ClassDetailPage() {
     if (type === "EXAM") {
       try {
         setLoadingExam(true);
-        const res: any = await liveClassService.getLessonDetail(_id);
-        const fullLesson = res.data || res;
+        const res = await liveClassService.getLessonDetail(_id);
+        const fullLesson = res;
 
         if (
           fullLesson.examConfig &&
-          fullLesson.examConfig.questions?.length > 0
+          (fullLesson.examConfig.questions?.length ?? 0) > 0
         ) {
           setActiveExam({
             _id: fullLesson._id,
@@ -387,7 +387,6 @@ function LessonRow({
   const { lessonId, startTime, recordingUrl, isCompleted } = session;
   const { type, title, materials, videoUrl } = lessonId;
 
-  // 1. TÍNH TOÁN TRẠNG THÁI THỜI GIAN (Cho Live Class)
   const now = new Date();
   let liveStatus: "UPCOMING" | "LIVE" | "ENDED" = "UPCOMING";
   let timeLabel = "";
@@ -408,7 +407,6 @@ function LessonRow({
     }
   }
 
-  // 2. CẤU HÌNH GIAO DIỆN THEO TYPE
   const config = {
     LIVE_SESSION: {
       icon: Video,
@@ -578,7 +576,6 @@ const ActionButton = ({
   isCompleted?: boolean;
   onAction: () => void;
 }) => {
-  // 1. LIVE CLASS
   if (type === "LIVE_SESSION") {
     if (liveStatus === "LIVE") {
       return (
@@ -620,7 +617,6 @@ const ActionButton = ({
     );
   }
 
-  // 2. EXAM
   if (type === "EXAM") {
     if (isCompleted) {
       return (
@@ -642,7 +638,6 @@ const ActionButton = ({
     );
   }
 
-  // 3. DEFAULT (Video, Game, Materials)
   return (
     <button
       onClick={onAction}

@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import api from "@/utils/api";
 import {
   Search,
   Send,
@@ -72,50 +73,13 @@ const CONTACTS: TeacherContact[] = [
   },
 ];
 
-const MOCK_MESSAGES: Message[] = [
-  {
-    id: "M1",
-    senderId: "ME",
-    content: "Chào cô, hôm nay bé An có vẻ hơi mệt.",
-    timestamp: "08:00",
-    status: "READ",
-  },
-  {
-    id: "M2",
-    senderId: "TEACHER",
-    content: "Chào chị. Vâng em thấy bé ít phát biểu hơn mọi ngày.",
-    timestamp: "08:15",
-    status: "READ",
-  },
-  {
-    id: "M3",
-    senderId: "ME",
-    content: "Nhờ cô để ý giúp bé nhé. Cảm ơn cô.",
-    timestamp: "08:20",
-    status: "READ",
-  },
-  {
-    id: "M4",
-    senderId: "TEACHER",
-    content: "Dạ chị yên tâm. Cuối giờ em sẽ nhắn lại tình hình ạ.",
-    timestamp: "08:30",
-    status: "READ",
-  },
-  {
-    id: "M5",
-    senderId: "TEACHER",
-    content: "Bé An hôm nay học rất tốt ạ! Em đã cho bé nghỉ sớm 5 phút.",
-    timestamp: "10:30",
-    status: "READ",
-  },
-];
 
 export default function ParentMessagesPage() {
   const [selectedContact, setSelectedContact] = useState<TeacherContact | null>(
     CONTACTS[0],
   );
   const [inputMsg, setInputMsg] = useState("");
-  const [messages, setMessages] = useState(MOCK_MESSAGES);
+  const [messages, setMessages] = useState<Message[]>([]);
 
   const handleSend = () => {
     if (!inputMsg.trim()) return;

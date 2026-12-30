@@ -146,7 +146,7 @@ export default function StudentClassDetailPage({
           ].map((tab) => (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => setActiveTab(tab.id as typeof activeTab)}
               className={`py-4 px-3 text-sm font-bold flex items-center gap-2 border-b-2 transition-all whitespace-nowrap ${
                 activeTab === tab.id
                   ? "border-blue-600 text-blue-700 bg-blue-50/50"

@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useState } from "react";
 import { UploadCloud } from "lucide-react";
@@ -8,7 +9,12 @@ export default function BannerEditorModal({
   onClose,
   initialData,
   type,
-}: any) {
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  initialData?: SmartRecord | null;
+  type?: string;
+}) {
   const [formData, setFormData] = useState({
     title: initialData?.title || "",
     image: initialData?.image || "",

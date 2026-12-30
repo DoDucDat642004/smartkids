@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 import { useState, useEffect, Suspense } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import {
@@ -17,7 +18,6 @@ import ListeningGame from "@/components/student/games/ListeningGame";
 import MatchingGame from "@/components/student/games/MatchingGame";
 import SpellingGame from "@/components/student/games/SpellingGame";
 
-// 1. Cấu hình ảnh nền
 const GAME_DEFAULT_BGS: Record<string, string> = {
   quiz: "https://img.freepik.com/free-vector/jungle-landscape-background_23-2148043750.jpg",
   matching:
@@ -40,7 +40,7 @@ function GamePlayPageContent() {
   const gameType = params.gameId as string;
   const topic = searchParams.get("topic") || "ALL";
 
-  const [questions, setQuestions] = useState<any[]>([]);
+  const [questions, setQuestions] = useState<SmartRecord[]>([]);
   const [loading, setLoading] = useState(true);
 
   // Game State
@@ -58,13 +58,12 @@ function GamePlayPageContent() {
   const [streak, setStreak] = useState(0);
   const [showCombo, setShowCombo] = useState(false);
 
-  // 1. Fetch Game Data
   useEffect(() => {
     const fetchGame = async () => {
       try {
         setLoading(true);
 
-        const res: any = await api.get(
+        const res = await api.get(
           `/practice/play/${gameType}?topic=${topic}`,
         );
 
@@ -88,19 +87,18 @@ function GamePlayPageContent() {
     if (gameType) fetchGame();
   }, [gameType, topic]);
 
-  // 2. Submit Result (Giữ nguyên)
   useEffect(() => {
     if (isFinished) {
       const submitResult = async () => {
         try {
-          const res: any = await api.post(`/practice/complete`, {
+          const res = await api.post(`/practice/complete`, {
             gameType,
             topic,
             score,
             earnedGold: totalGoldEarned,
             earnedXP: totalXPEarned,
           });
-          if (res && res.rewards) setEarnedRewards(res.rewards);
+          if (res && res.rewards) setEarnedRewards({ xp: res.rewards.xp ?? 0, gold: res.rewards.gold ?? 0 });
         } catch (error) {
           console.error("Lỗi lưu kết quả", error);
         }
@@ -172,7 +170,7 @@ function GamePlayPageContent() {
             Chưa có bài tập!
           </h2>
           <p className="text-slate-500 font-medium mb-8 text-lg">
-            Chủ đề <strong>"{topic}"</strong> chưa có câu hỏi nào. <br />
+            Chủ đề <strong>&quot;{topic}&quot;</strong> chưa có câu hỏi nào. <br />
             Bé hãy quay lại chọn chủ đề khác nhé!
           </p>
           <button
@@ -362,7 +360,7 @@ function GamePlayPageContent() {
                   case "spelling":
                     return (
                       <SpellingGame
-                        data={currentData}
+                        data={{ question: currentData.question || "", correctAnswers: currentData.correctAnswers || [], image: currentData.image, audio: currentData.audio, hint: currentData.hint }}
                         onFinish={handleQuestionFinish}
                       />
                     );

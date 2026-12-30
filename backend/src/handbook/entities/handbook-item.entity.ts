@@ -15,34 +15,34 @@ export enum Rarity {
 @Schema({ timestamps: true })
 export class HandbookItem {
   @Prop({ type: String, required: true, enum: HandbookType, default: HandbookType.VOCAB })
-  type: HandbookType; // Loại thẻ
+  type!: HandbookType; // Loại thẻ
 
   @Prop({ type: String, required: true, enum: Rarity, default: Rarity.COMMON })
-  rarity: Rarity;
+  rarity!: Rarity;
 
   @Prop()
-  word: string; // VD: "Apple"
+  word!: string; // VD: "Apple"
 
   @Prop()
-  meaning: string; // VD: "Quả táo"
+  meaning!: string; // VD: "Quả táo"
 
   @Prop()
-  imageUrl: string; // Ảnh minh họa
+  imageUrl!: string; // Ảnh minh họa
 
   @Prop()
-  ruleName: string; // VD: "Thì hiện tại đơn"
+  ruleName!: string; // VD: "Thì hiện tại đơn"
 
   @Prop()
-  explanation: string; // VD: "Diễn tả một chân lý..."
+  explanation!: string; // VD: "Diễn tả một chân lý..."
 
   @Prop()
-  example: string; // VD: "The sun rises in the East."
+  example!: string; // VD: "The sun rises in the East."
 
   @Prop()
-  audioUrl: string; // Link phát âm (Cho thẻ Từ vựng)
+  audioUrl!: string; // Link phát âm (Cho thẻ Từ vựng)
 
   @Prop()
-  videoUrl: string; // Link video minh họa (Cho thẻ Hiếm/Legendary)
+  videoUrl!: string; // Link video minh họa (Cho thẻ Hiếm/Legendary)
 }
 
 export const HandbookItemSchema = SchemaFactory.createForClass(HandbookItem);

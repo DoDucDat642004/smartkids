@@ -1,3 +1,4 @@
+import { getActorId, type AuthenticatedRequest, type PayloadRecord } from 'src/common/interfaces/authenticated-request.interface';
 import {
   Controller,
   Get,
@@ -22,7 +23,7 @@ export class ShopController {
   @Post()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN', 'STAFF')
-  create(@Body() body: any) {
+  create(@Body() body: PayloadRecord) {
     return this.shopService.create(body);
   }
 
@@ -34,7 +35,7 @@ export class ShopController {
   @Put(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN', 'STAFF')
-  update(@Param('id') id: string, @Body() body: any) {
+  update(@Param('id') id: string, @Body() body: PayloadRecord) {
     return this.shopService.update(id, body);
   }
 
@@ -47,13 +48,13 @@ export class ShopController {
 
   @UseGuards(JwtAuthGuard)
   @Post('buy')
-  buy(@Req() req: any, @Body('itemId') itemId: string) {
-    return this.shopService.buyItem(req.user._id, itemId);
+  buy(@Req() req: AuthenticatedRequest, @Body('itemId') itemId: string) {
+    return this.shopService.buyItem(getActorId(req), itemId);
   }
 
   @UseGuards(JwtAuthGuard)
   @Post('equip')
-  equip(@Req() req: any, @Body('itemId') itemId: string) {
-    return this.shopService.equipItem(req.user._id, itemId);
+  equip(@Req() req: AuthenticatedRequest, @Body('itemId') itemId: string) {
+    return this.shopService.equipItem(getActorId(req), itemId);
   }
 }

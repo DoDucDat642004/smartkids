@@ -1,24 +1,24 @@
+import { ApiPayload, SmartRecord } from "@/types/domain";
 import api from "@/utils/api";
 
 export const authService = {
-  register: (data: any) => {
-    return api.post("/users", data);
+  register: (data: ApiPayload) => {
+    return api.post<SmartRecord>("/users", data);
   },
 
-  login: async (data: any) => {
-    const response = await api.post("/auth/login", data);
-    return response;
+  login: async (data: ApiPayload) => {
+    return api.post<SmartRecord>("/auth/login", data);
   },
 
   logout: async () => {
-    return api.post("/auth/logout");
+    return api.post<SmartRecord>("/auth/logout");
   },
 
   getProfile: async () => {
-    return api.get("/auth/profile");
+    return api.get<SmartRecord>("/auth/profile");
   },
 
   forgotPassword: (email: string) => {
-    return api.post("/auth/forgot-password", { email });
+    return api.post<SmartRecord>("/auth/forgot-password", { email });
   },
 };

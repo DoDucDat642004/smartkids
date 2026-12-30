@@ -79,7 +79,7 @@ export default function HomeworkBuilder({
       points: 100,
       allowLate: true,
       attachments: [],
-      questions: [{ ...DEFAULT_QUESTION, id: `q_${Date.now()}` }],
+      questions: [{ ...DEFAULT_QUESTION, id: "q_1" }],
       allowedFileTypes: ["PDF", "DOCX"],
       maxFileSize: 10,
       minDuration: 30,
@@ -92,7 +92,7 @@ export default function HomeworkBuilder({
       ...prev,
       questions: [
         ...prev.questions,
-        { ...DEFAULT_QUESTION, id: `q_${Date.now()}` },
+        { ...DEFAULT_QUESTION, id: "q_1" },
       ],
     }));
   };

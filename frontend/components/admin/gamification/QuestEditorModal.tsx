@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useState, useEffect } from "react";
 import { X, Save, Loader2 } from "lucide-react";
@@ -9,7 +10,7 @@ export default function QuestEditorModal({
   onClose,
   onSuccess,
   initialData,
-}: any) {
+}: { isOpen: boolean; onClose: () => void; onSuccess: () => void | Promise<void>; initialData?: SmartRecord | null }) {
   const [loading, setLoading] = useState(false);
 
   // Form State
@@ -24,14 +25,15 @@ export default function QuestEditorModal({
 
   // Load data khi edit
   useEffect(() => {
+    const frame = requestAnimationFrame(() => {
     if (initialData) {
       setFormData({
-        title: initialData.title,
+        title: initialData.title || "",
         description: initialData.description || "",
-        type: initialData.type,
-        target: initialData.target,
-        rewards: initialData.rewards || { gold: 0, xp: 0 },
-        isActive: initialData.isActive,
+        type: initialData.type || "LOGIN",
+        target: initialData.target ?? 1,
+        rewards: { gold: initialData.rewards?.gold ?? 0, xp: initialData.rewards?.xp ?? 0 },
+        isActive: initialData.isActive ?? true,
       });
     } else {
       // Reset form
@@ -44,6 +46,8 @@ export default function QuestEditorModal({
         isActive: true,
       });
     }
+    });
+    return () => cancelAnimationFrame(frame);
   }, [initialData]);
 
   const handleSubmit = async () => {

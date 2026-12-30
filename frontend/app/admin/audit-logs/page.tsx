@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useEffect, useState } from "react";
 import {
@@ -20,18 +21,18 @@ import { auditService } from "@/services/audit.service";
 
 
 export default function AuditLogPage() {
-  const [logs, setLogs] = useState<any[]>([]);
+  const [logs, setLogs] = useState<SmartRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [filterModule, setFilterModule] = useState("ALL");
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedLog, setSelectedLog] = useState<any>(null);
+  const [selectedLog, setSelectedLog] = useState<SmartRecord | null>(null);
 
   // Fetch Logs
   useEffect(() => {
     const fetchLogs = async () => {
       setLoading(true);
       try {
-        const res: any = await auditService.getLogs({
+        const res = await auditService.getLogs({
           module: filterModule,
           search: searchTerm,
         });
@@ -169,7 +170,7 @@ export default function AuditLogPage() {
                   >
                     <td className="p-4">
                       <div className="font-mono text-xs text-slate-600">
-                        {formatTime(log.createdAt)}
+                        {formatTime(log.createdAt ? String(log.createdAt) : "")}
                       </div>
                       <div className="text-[10px] text-gray-400 flex items-center gap-1 mt-1">
                         <ShieldAlert size={10} /> IP: {log.ip || "Unknown"}
@@ -181,7 +182,7 @@ export default function AuditLogPage() {
                       </div>
                     </td>
                     <td className="p-4">
-                      {getActionBadge(log.action)}
+                      {getActionBadge(log.action || "")}
                       <div className="text-[10px] font-bold text-gray-400 mt-1 uppercase tracking-wide">
                         Module: {log.module}
                       </div>
@@ -192,17 +193,17 @@ export default function AuditLogPage() {
                       </div>
                       <div
                         className="text-xs text-blue-600 truncate max-w-[200px]"
-                        title={log.target}
+                        title={log.target !== undefined ? String(log.target) : undefined}
                       >
                         Target: {log.target}
                       </div>
                     </td>
                     <td className="p-4 text-right">
-                      {log.detail &&
+                      {Boolean(log.detail &&
                         (log.detail.old ||
                           log.detail.new ||
                           log.detail.input ||
-                          log.detail.output) && (
+                          log.detail.output)) && (
                           <button
                             onClick={() => setSelectedLog(log)}
                             className="p-2 bg-gray-100 text-gray-500 rounded-lg hover:bg-blue-50 hover:text-blue-600 transition"
@@ -249,14 +250,14 @@ export default function AuditLogPage() {
                 {/* CỘT TRÁI: Dữ liệu Cũ hoặc Input đầu vào */}
                 <div className="bg-red-50 p-4 rounded-xl border border-red-100">
                   <h4 className="text-xs font-bold text-red-500 uppercase mb-2">
-                    {selectedLog.detail.old
+                    {selectedLog.detail?.old
                       ? "Dữ liệu cũ (Before)"
                       : "Dữ liệu gửi lên (Input)"}
                   </h4>
                   <pre className="text-xs font-mono text-red-800 whitespace-pre-wrap overflow-auto max-h-60">
                     {JSON.stringify(
-                      selectedLog.detail.old ||
-                        selectedLog.detail.input ||
+                      selectedLog.detail?.old ||
+                        selectedLog.detail?.input ||
                         "Không có dữ liệu",
                       null,
                       2,
@@ -267,14 +268,14 @@ export default function AuditLogPage() {
                 {/* CỘT PHẢI: Kết quả trả về */}
                 <div className="bg-green-50 p-4 rounded-xl border border-green-100">
                   <h4 className="text-xs font-bold text-green-600 uppercase mb-2">
-                    {selectedLog.detail.new
+                    {selectedLog.detail?.new
                       ? "Dữ liệu mới (After)"
                       : "Kết quả trả về (Output)"}
                   </h4>
                   <pre className="text-xs font-mono text-green-800 whitespace-pre-wrap overflow-auto max-h-60">
                     {JSON.stringify(
-                      selectedLog.detail.new ||
-                        selectedLog.detail.output ||
+                      selectedLog.detail?.new ||
+                        selectedLog.detail?.output ||
                         "Không có dữ liệu",
                       null,
                       2,

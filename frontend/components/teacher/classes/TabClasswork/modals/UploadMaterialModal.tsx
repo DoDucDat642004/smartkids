@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 import { Material } from "../ts/types";
 import { Upload, X } from "lucide-react";
 
@@ -6,9 +7,12 @@ export default function UploadMaterialModal({
   isOpen,
   onClose,
   onSubmit,
-}: any) {
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  onSubmit: (doc: Material) => void;
+}) {
   if (!isOpen) return null;
-  // Giả lập upload
   const handleUpload = () => {
     const newDoc: Material = {
       id: `mat${Date.now()}`,

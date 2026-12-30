@@ -136,7 +136,6 @@ export default function TabStream() {
   const [menuOpenId, setMenuOpenId] = useState<number | null>(null);
   const [newPostContent, setNewPostContent] = useState("");
 
-  // 1. Đăng bài mới (Giáo viên đăng luôn được duyệt)
   const handleCreatePost = () => {
     if (!newPostContent.trim()) return;
     const newPost: Post = {
@@ -158,7 +157,6 @@ export default function TabStream() {
     setNewPostContent("");
   };
 
-  // 2. Duyệt / Từ chối bài viết
   const handlePostApproval = (postId: number, isApproved: boolean) => {
     if (isApproved) {
       setPosts(
@@ -171,7 +169,6 @@ export default function TabStream() {
     }
   };
 
-  // 3. Duyệt / Xóa bình luận
   const handleCommentAction = (
     postId: number,
     commentId: number,
@@ -199,7 +196,6 @@ export default function TabStream() {
     );
   };
 
-  // 4. Ghim bài
   const togglePin = (postId: number) => {
     setPosts(
       posts.map((p) => (p.id === postId ? { ...p, isPinned: !p.isPinned } : p)),
@@ -207,7 +203,6 @@ export default function TabStream() {
     setMenuOpenId(null);
   };
 
-  // 5. Các actions khác
   const handleDeletePost = (postId: number) => {
     if (confirm("Xóa bài viết này?"))
       setPosts(posts.filter((p) => p.id !== postId));

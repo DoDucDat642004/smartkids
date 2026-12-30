@@ -14,7 +14,7 @@ import {
 // Mock Data
 const QUESTIONS = Array.from({ length: 15 }).map((_, i) => ({
   id: i + 1,
-  q: `Câu hỏi số ${i + 1}: Đây là nội dung câu hỏi giả lập để test giao diện. Con mèo trong tiếng Anh là gì?`,
+  q: `Câu hỏi số ${i + 1}: Chọn đáp án tiếng Anh chính xác cho câu hỏi sau. Con mèo trong tiếng Anh là gì?`,
   options: ["Cat", "Dog", "Fish", "Bird"],
   ans: "Cat",
 }));
@@ -30,13 +30,23 @@ export default function ExamPage({ params }: { params: { id: string } }) {
 
   // Timer logic
   useEffect(() => {
-    if (timeLeft > 0 && !isSubmitted) {
-      const timer = setInterval(() => setTimeLeft((prev) => prev - 1), 1000);
-      return () => clearInterval(timer);
-    } else if (timeLeft === 0) {
-      handleSubmit();
-    }
-  }, [timeLeft, isSubmitted]);
+    if (isSubmitted || timeLeft <= 0) return;
+    const timer = setInterval(() => {
+      setTimeLeft((prev) => {
+        if (prev <= 1) {
+          clearInterval(timer);
+          setIsSubmitted(true);
+          setTimeout(() => {
+            alert("Hết giờ! Hệ thống đã tự động nộp bài.");
+            router.back();
+          }, 1500);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [timeLeft, isSubmitted, router]);
 
   const formatTime = (s: number) => {
     const min = Math.floor(s / 60);

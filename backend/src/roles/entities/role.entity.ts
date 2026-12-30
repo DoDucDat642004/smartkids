@@ -6,16 +6,16 @@ export type RoleDocument = Role & Document;
 @Schema({ timestamps: true })
 export class Role {
   @Prop({ required: true, unique: true })
-  name: string; // VD: Content Editor
+  name!: string; // VD: Content Editor
 
   @Prop()
-  description: string;
+  description!: string;
 
   @Prop([String])
-  permissions: string[]; // VD: ['COURSE_VIEW', 'COURSE_CREATE']
+  permissions!: string[]; // VD: ['COURSE_VIEW', 'COURSE_CREATE']
 
   @Prop({ default: false })
-  isSystem: boolean;
+  isSystem!: boolean;
 }
 
 export const RoleSchema = SchemaFactory.createForClass(Role);

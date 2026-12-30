@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -23,14 +24,14 @@ export default function CourseStructurePage() {
   const params = useParams();
   const id = params?.id as string;
 
-  const [course, setCourse] = useState<any>(null);
+  const [course, setCourse] = useState<SmartRecord | null>(null);
   const [loading, setLoading] = useState(true);
 
   // State Modal Edit
   const [editModal, setEditModal] = useState<{
     isOpen: boolean;
     type: "unit" | "lesson";
-    data: any;
+    data: SmartRecord;
   } | null>(null);
 
   const fetchCourse = async () => {
@@ -47,10 +48,10 @@ export default function CourseStructurePage() {
   };
 
   useEffect(() => {
-    fetchCourse();
+    void Promise.resolve().then(() => fetchCourse());
   }, [id]);
 
-  const handleOpenSettings = (type: "unit" | "lesson", item: any) => {
+  const handleOpenSettings = (type: "unit" | "lesson", item: SmartRecord) => {
     setEditModal({ isOpen: true, type, data: item });
   };
 
@@ -138,7 +139,7 @@ export default function CourseStructurePage() {
       </div>
 
       <div className="space-y-6">
-        {course.units?.map((unit: any) => (
+        {course.units?.map((unit: SmartRecord) => (
           <div
             key={unit._id}
             className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm"
@@ -183,7 +184,7 @@ export default function CourseStructurePage() {
                 </button>
 
                 <button
-                  onClick={() => handleDeleteUnit(unit._id)}
+                  onClick={() => handleDeleteUnit(unit._id || "")}
                   className="text-xs font-bold p-1.5 rounded transition opacity-0 group-hover/header:opacity-100 text-gray-400 hover:text-red-500 hover:bg-red-50"
                   title="Xóa Unit"
                 >
@@ -193,7 +194,7 @@ export default function CourseStructurePage() {
                 <div className="w-px h-6 bg-gray-300 mx-2"></div>
 
                 <button
-                  onClick={() => handleAddLesson(unit._id)}
+                  onClick={() => handleAddLesson(unit._id || "")}
                   className="text-xs font-bold text-white bg-blue-600 px-3 py-1.5 rounded hover:bg-blue-700 shadow-md shadow-blue-100 flex items-center gap-1"
                 >
                   <Plus size={14} /> Thêm bài học
@@ -203,7 +204,7 @@ export default function CourseStructurePage() {
 
             {/* --- DANH SÁCH LESSON --- */}
             <div className="divide-y divide-gray-100">
-              {unit.lessons?.map((lesson: any) => (
+              {unit.lessons?.map((lesson: SmartRecord) => (
                 <div
                   key={lesson._id}
                   className="p-4 flex justify-between items-center hover:bg-slate-50 transition group"
@@ -211,7 +212,7 @@ export default function CourseStructurePage() {
                   <div className="flex items-center gap-4">
                     {/* ICON TYPE */}
                     <div className="w-10 h-10 rounded-lg bg-white border border-slate-200 flex items-center justify-center shadow-sm shrink-0">
-                      {getLessonIcon(lesson.type)}
+                      {getLessonIcon(lesson.type || "")}
                     </div>
 
                     <div>
@@ -284,7 +285,7 @@ export default function CourseStructurePage() {
                     )}
 
                     <button
-                      onClick={() => handleDeleteLesson(lesson._id)}
+                      onClick={() => handleDeleteLesson(lesson._id || "")}
                       className="p-1.5 rounded bg-white border border-transparent text-slate-400 hover:border-red-200 hover:text-red-500 hover:bg-red-50 transition"
                       title="Xóa bài học"
                     >

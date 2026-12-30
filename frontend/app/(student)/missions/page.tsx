@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord, getApiErrorMessage } from "@/types/domain";
 
 import type { Variants } from "framer-motion";
 import { useState, useEffect } from "react";
@@ -69,12 +70,12 @@ export default function MissionsPage() {
     const fetchMissions = async () => {
       try {
         setLoading(true);
-        const data: any = await gamificationService.getMyQuests();
+        const data = await gamificationService.getMyQuests();
 
-        const mappedMissions = data.map((item: any) => {
+        const mappedMissions = data.map((item: SmartRecord) => {
           let status: "inprogress" | "claimable" | "claimed" = "inprogress";
           if (item.isClaimed) status = "claimed";
-          else if (item.progress >= item.target) status = "claimable";
+          else if ((item.progress ?? 0) >= (item.target ?? 1)) status = "claimable";
 
           let icon = Target;
           let link = "/courses";
@@ -104,10 +105,10 @@ export default function MissionsPage() {
           }
 
           return {
-            id: item._id,
-            title: item.title,
+            id: item._id || "",
+            title: item.title || "",
             icon: icon,
-            target: item.target,
+            target: item.target ?? 1,
             progress: item.progress || 0,
             reward: item.rewards?.gold || 0,
             status: status,
@@ -148,7 +149,7 @@ export default function MissionsPage() {
 
     try {
       await gamificationService.claimReward(id);
-    } catch (error: any) {
+    } catch (error: unknown) {
       setMissions(previousMissions);
       alert("Ui da, có lỗi rồi! Bé thử lại sau nhé.");
     }

@@ -185,7 +185,7 @@ export default function AdminRequestsPage() {
             {["ALL", "PENDING", "APPROVED", "REJECTED"].map((tab) => (
               <button
                 key={tab}
-                onClick={() => setActiveTab(tab as any)}
+                onClick={() => setActiveTab(tab as typeof activeTab)}
                 className={`px-4 py-2 rounded-lg text-xs font-bold transition ${activeTab === tab ? "bg-slate-800 text-white shadow-md" : "text-slate-500 hover:bg-white hover:shadow-sm"}`}
               >
                 {tab === "ALL"

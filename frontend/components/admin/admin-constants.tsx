@@ -28,7 +28,6 @@ import {
 } from "lucide-react";
 
 export const ADMIN_MENU = [
-  // 1. TỔNG QUAN
   {
     group: "TỔNG QUAN",
     items: [
@@ -45,7 +44,6 @@ export const ADMIN_MENU = [
     ],
   },
 
-  // 2. QUẢN LÝ ĐÀO TẠO (Content & Classes)
   {
     group: "QUẢN LÝ ĐÀO TẠO",
     items: [
@@ -72,7 +70,6 @@ export const ADMIN_MENU = [
     ],
   },
 
-  // 3. NGƯỜI DÙNG (Users)
   {
     group: "NGƯỜI DÙNG",
     items: [
@@ -89,7 +86,6 @@ export const ADMIN_MENU = [
     ],
   },
 
-  // 4. ĐỐI TÁC & GIÁO VIÊN (Teachers)
   {
     group: "ĐỐI TÁC & GIÁO VIÊN",
     items: [
@@ -116,7 +112,6 @@ export const ADMIN_MENU = [
     ],
   },
 
-  // 5. KINH DOANH (Business)
   {
     group: "KINH DOANH",
     items: [
@@ -138,7 +133,6 @@ export const ADMIN_MENU = [
     ],
   },
 
-  // 6. MARKETING & TRUYỀN THÔNG
   {
     group: "MARKETING & TRUYỀN THÔNG",
     items: [
@@ -165,7 +159,6 @@ export const ADMIN_MENU = [
     ],
   },
 
-  // 7. GAMIFICATION & CỘNG ĐỒNG
   {
     group: "GAMIFICATION",
     items: [
@@ -187,7 +180,6 @@ export const ADMIN_MENU = [
     ],
   },
 
-  // 8. HỖ TRỢ & HỆ THỐNG
   {
     group: "HỆ THỐNG & HỖ TRỢ",
     items: [

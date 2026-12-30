@@ -1,6 +1,7 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
-import { useState, useEffect } from "react";
+import { useMemo } from "react";
 import { useRouter } from "next/navigation";
 import {
   ChevronLeft,
@@ -117,13 +118,7 @@ export default function CompetitionLeaderboardPage({
   params: { id: string };
 }) {
   const router = useRouter();
-  const [data, setData] = useState<any>(null);
-
-  useEffect(() => {
-    // Giả lập loading
-    const loadedData = getMockData(params.id);
-    setData(loadedData);
-  }, [params.id]);
+  const data = useMemo(() => getMockData(params.id), [params.id]);
 
   if (!data)
     return (

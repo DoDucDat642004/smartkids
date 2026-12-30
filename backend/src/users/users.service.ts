@@ -1,3 +1,4 @@
+import { type QueryParams, type PayloadRecord } from 'src/common/interfaces/authenticated-request.interface';
 import { escapeRegex } from 'src/common/utils/regex.util';
 import {
   BadRequestException,
@@ -62,22 +63,19 @@ export class UsersService {
     return createdUser.save();
   }
 
-  async createTutor(data: any) {
-    // 1. Kiểm tra email trùng
-    const existingUser = await this.userModel.findOne({ email: data.email });
+  async createTutor(data: PayloadRecord) {
+    const existingUser = await this.userModel.findOne({ email: String(data.email ?? '') });
     if (existingUser) {
       throw new BadRequestException('Email này đã được sử dụng!');
     }
 
-    // 2. Hash mật khẩu (QUAN TRỌNG)
     const salt = await bcrypt.genSalt();
-    const hashedPassword = await bcrypt.hash(data.password, salt);
+    const hashedPassword = await bcrypt.hash(String(data.password ?? ''), salt);
 
-    // 3. Tạo User với role cứng là TUTOR
     const newTutor = new this.userModel({
       ...data,
       password: hashedPassword,
-      role: 'TUTOR', // 👈 Ép cứng role ở đây, không tin tưởng data từ client
+      role: 'TUTOR',
       isActive: true,
       // Có thể thêm các chỉ số mặc định khác nếu cần
       stats: { level: 1, gold: 0 },
@@ -109,10 +107,9 @@ export class UsersService {
     return user.save();
   }
 
-  // 1. Lấy danh sách học viên (Có phân trang, search, filter)
-  async findAll(query: any) {
+  async findAll(query: QueryParams) {
     const { search, role, page = 1, limit = 10 } = query;
-    const filter: any = {};
+    const filter: Record<string, unknown> = {};
 
     if (role) filter.role = role; // Lọc theo role (STUDENT, ADMIN...)
 
@@ -125,7 +122,7 @@ export class UsersService {
       ];
     }
 
-    const skip = (page - 1) * limit;
+    const skip = (Number(page) - 1) * Number(limit);
 
     const [data, total] = await Promise.all([
       this.userModel
@@ -140,7 +137,6 @@ export class UsersService {
     return { data, total, page, limit };
   }
 
-  // 2. Cập nhật trạng thái (Khóa/Mở khóa)
   async updateStatus(id: string, isActive: boolean) {
     const user = await this.userModel.findByIdAndUpdate(
       id,
@@ -151,7 +147,6 @@ export class UsersService {
     return user;
   }
 
-  // 3. Tặng quà (Cộng vàng/kim cương)
   async addGift(id: string, rewards: { gold?: number; diamond?: number }) {
     const user = await this.userModel.findById(id);
     if (!user) throw new NotFoundException('User not found');
@@ -163,14 +158,13 @@ export class UsersService {
     return user.save();
   }
 
-  // 1. Tạo nhân viên mới (Chỉ Admin mới được gọi)
-  async createStaff(dto: any) {
+  async createStaff(dto: PayloadRecord) {
     // Kiểm tra email
-    const exist = await this.userModel.findOne({ email: dto.email });
+    const exist = await this.userModel.findOne({ email: String(dto.email ?? '') });
     if (exist) throw new BadRequestException('Email đã tồn tại');
 
     // Hash mật khẩu
-    const hashedPassword = await bcrypt.hash(dto.password, 10);
+    const hashedPassword = await bcrypt.hash(String(dto.password ?? ''), 10);
 
     const staffId = 'S' + this.generateId();
 
@@ -184,7 +178,6 @@ export class UsersService {
     }).save();
   }
 
-  // 2. Lấy danh sách nhân viên (Những user có Role)
   async getStaffs() {
     // Tìm user mà trường role KHÁC null
     return this.userModel
@@ -194,17 +187,13 @@ export class UsersService {
       .exec();
   }
 
-  // 3. Cập nhật Role cho user
   async updateRole(userId: string, roleId: string) {
-    // 1. Lấy dữ liệu CŨ
     const oldData = await this.userModel.findById(userId).lean();
 
-    // 2. Update và lấy dữ liệu MỚI
     const newData = await this.userModel
       .findByIdAndUpdate(userId, { role: roleId }, { new: true })
       .lean();
 
-    // 3. Trả về gói dữ liệu đặc biệt
     return {
       oldData,
       newData,
@@ -220,7 +209,6 @@ export class UsersService {
     return this.userModel.findById(id).exec();
   }
 
-  // 🔥 HÀM MỚI: Tự động Log điểm danh hôm nay
   async logAttendance(userId: string) {
     const today = new Date().toISOString().split('T')[0]; // "2024-01-15"
 
@@ -231,13 +219,11 @@ export class UsersService {
     }
   }
 
-  // 🔥 HÀM GET PROFILE FULL DATABASE
   async getProfile(userId: string) {
-    // 1. Tìm User
     const user = await this.userModel
       .findById(userId)
-      .populate('inventory') // 🔥 Quan trọng: Lấy chi tiết đồ trong kho
-      .populate('equippedPet') // 🔥 Quan trọng: Lấy chi tiết Pet đang mặc
+      .populate('inventory')
+      .populate('equippedPet')
       .exec();
 
     if (!user) throw new NotFoundException('User not found');
@@ -248,12 +234,10 @@ export class UsersService {
     // Tự động điểm danh khi gọi profile (hoặc gọi ở Login)
     await this.logAttendance(userId);
 
-    // 2. Tính toán Level
     const currentXP = user.stats?.currentXP || 0;
     const level = user.stats?.level || 1;
     const nextLevelXp = user.stats?.nextLevelXP || 100;
 
-    // 3. Lấy Badge từ Database
     // (Nếu chưa có badge nào thì có thể trả về mảng rỗng hoặc list badge mặc định chưa unlock)
     const userBadges = await this.badgeModel.find({ userId }).exec();
 
@@ -266,7 +250,6 @@ export class UsersService {
       unlocked: true,
     }));
 
-    // 4. Lấy danh sách ngày đã học trong tháng này
     const today = new Date();
     const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1)
       .toISOString()
@@ -285,7 +268,6 @@ export class UsersService {
     // Chuyển đổi thành mảng ngày: [1, 5, 12...]
     const attendance = logs.map((log) => new Date(log.date).getDate());
 
-    // 5. Trả về kết quả
     return {
       id: user.studentId || user._id, // Ưu tiên mã học viên
       name: user.fullName,
@@ -321,16 +303,18 @@ export class UsersService {
     // Map ra danh sách bạn bè
     const friends = friendships.map((f) => {
       // Nếu mình là requester thì bạn là recipient và ngược lại
-      const friendInfo: any =
-        (f.requester as any)._id.toString() === userId
-          ? f.recipient
-          : f.requester;
+      const reqUser = f.requester as unknown as Record<string, unknown> & { _id: { toString(): string } };
+      const recUser = f.recipient as unknown as Record<string, unknown> & { _id: { toString(): string } };
+      const friendInfo =
+        reqUser._id.toString() === userId
+          ? recUser
+          : reqUser;
 
       return {
         id: friendInfo._id,
         name: friendInfo.fullName,
         avatar: friendInfo.avatar || '👶',
-        level: friendInfo.stats?.level || 1,
+        level: (friendInfo.stats as { level?: number } | undefined)?.level || 1,
       };
     });
 
@@ -352,7 +336,7 @@ export class UsersService {
     userId: string,
     amount: { gold?: number; diamond?: number },
   ) {
-    const updateQuery: any = {};
+    const updateQuery: Record<string, unknown> = {};
 
     if (amount.gold) updateQuery['stats.gold'] = amount.gold;
     if (amount.diamond) updateQuery['stats.diamond'] = amount.diamond;
@@ -377,54 +361,46 @@ export class UsersService {
     return this.itemModel.find({ _id: { $in: itemIds } }).exec();
   }
 
-  // 🔥 SỬA HÀM NÀY ĐỂ TRÁNH LỖI 400
   async equipItem(userId: string, itemId: string) {
-    // 1. Tìm User
     const user = await this.userModel.findById(userId);
     if (!user) throw new NotFoundException('User not found');
 
-    // 2. Tìm Item để biết loại (Pet, Skin, Hat...)
     const item = await this.itemModel.findById(itemId);
     if (!item) throw new NotFoundException('Item not found');
 
-    // 3. Kiểm tra sở hữu (Dùng .some() và .toString() để so sánh chính xác)
     // Lưu ý: inventory trong DB có thể là mảng ObjectId hoặc String, cách này cân được hết
     const isOwned = user.inventory.some((id) => id.toString() === itemId);
 
     if (!isOwned) {
-      // ⚠️ ĐÂY LÀ NGUYÊN NHÂN GÂY LỖI 400 CỦA BẠN
       throw new BadRequestException(
         'Bạn chưa sở hữu vật phẩm này! Hãy mua trước.',
       );
     }
 
-    // 4. Xác định slot và cập nhật
     const slot = item.type.toLowerCase(); // 'pet', 'skin', 'hat'...
 
     // Logic Toggle: Nếu đang mặc đúng món đó thì tháo ra, chưa thì mặc vào
     if (user.equipped && user.equipped[slot] === itemId) {
       if (user.equipped) user.equipped[slot] = null;
     } else {
-      if (!user.equipped) user.equipped = {} as any;
+      if (!user.equipped) user.equipped = {};
       user.equipped[slot] = itemId;
     }
 
-    // 5. Cập nhật trường equippedPet ở root (để tiện populate)
     if (item.type === 'PET') {
       const currentPetId = user.equippedPet
         ? user.equippedPet.toString()
         : null;
 
       if (currentPetId === itemId) {
-        user.equippedPet = null as any; // Tháo Pet
+        user.equippedPet = null; // Tháo Pet
       } else {
-        user.equippedPet = new Types.ObjectId(itemId) as any; // Mặc Pet
+        user.equippedPet = new Types.ObjectId(itemId); // Mặc Pet
       }
     }
 
     await user.save();
 
-    // 6. Trả về kết quả đầy đủ (Populate để Frontend hiển thị ngay)
     const updatedUser = await this.userModel
       .findById(userId)
       .populate('equippedPet');

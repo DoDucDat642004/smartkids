@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import type { Variants } from "framer-motion";
 import { useEffect, useState } from "react";
@@ -30,7 +31,7 @@ interface ClassItem {
   name: string;
   baseCourseId: { title: string; thumbnail?: string };
   tutorId: { fullName: string; avatar?: string };
-  students: any[];
+  students: SmartRecord[];
   schedule: Session[];
 }
 
@@ -62,8 +63,8 @@ export default function MyClassesPage() {
   useEffect(() => {
     const fetchClasses = async () => {
       try {
-        const res: any = await liveClassService.getMyClasses();
-        setClasses(res.data || res);
+        const res = await liveClassService.getMyClasses();
+        setClasses((Array.isArray(res) ? res : []) as unknown as ClassItem[]);
       } catch (error) {
         console.error("Lỗi tải danh sách lớp:", error);
       } finally {

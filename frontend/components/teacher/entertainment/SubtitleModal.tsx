@@ -1,9 +1,10 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { X } from "lucide-react";
 import TranscriptEditor from "./TranscriptEditor";
 
-export default function SubtitleModal({ isOpen, onClose, video }: any) {
+export default function SubtitleModal({ isOpen, onClose, video }: { isOpen: boolean; onClose: () => void; video: SmartRecord | null }) {
   if (!isOpen || !video) return null;
 
   return (

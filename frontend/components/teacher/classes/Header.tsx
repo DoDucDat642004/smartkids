@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 import { useRouter } from "next/navigation";
 import {
   Calendar,
@@ -12,11 +13,11 @@ import {
   Share2,
 } from "lucide-react";
 
-export default function Header({ classData }: { classData: any }) {
+export default function Header({ classData }: { classData: { id?: string; name?: string; code?: string; schedule?: string | SmartRecord[]; scheduleDescription?: string } }) {
   const router = useRouter();
 
   const handleCopyCode = () => {
-    navigator.clipboard.writeText(classData.code);
+    navigator.clipboard.writeText(classData.code || "");
     alert(`Đã sao chép mã lớp: ${classData.code}`);
   };
 
@@ -92,7 +93,7 @@ export default function Header({ classData }: { classData: any }) {
               <div className="flex flex-wrap items-center gap-y-2 text-sm text-slate-300 font-medium">
                 <div className="flex items-center gap-2">
                   <Calendar size={16} className="text-blue-400" />
-                  <span>{classData.schedule}</span>
+                  <span>{typeof classData.schedule === "string" ? classData.schedule : (classData.scheduleDescription || "")}</span>
                 </div>
                 <span className="mx-3 text-slate-600 hidden sm:block">•</span>
                 <div className="flex items-center gap-2">

@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useState } from "react";
 import {
@@ -54,7 +55,7 @@ const mockBanners = [
 export default function BannerPage() {
   const [activeTab, setActiveTab] = useState("HOME_SLIDER");
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingBanner, setEditingBanner] = useState<any>(null);
+  const [editingBanner, setEditingBanner] = useState<SmartRecord | null>(null);
 
   const handleCreate = () => {
     setEditingBanner(null);

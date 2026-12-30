@@ -55,7 +55,6 @@ export default function ActivationPage() {
 
     setStatus("LOADING");
 
-    // Giả lập gọi API
     setTimeout(() => {
       if (code.toUpperCase() === "SMARTKIDS2024") {
         setStatus("SUCCESS");

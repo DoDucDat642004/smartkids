@@ -158,7 +158,7 @@ export default function ResourceLibraryPage() {
           ].map((type) => (
             <button
               key={type.id}
-              onClick={() => setSelectedType(type.id as any)}
+              onClick={() => setSelectedType(type.id as typeof selectedType)}
               className={`px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2 whitespace-nowrap transition ${selectedType === type.id ? "bg-slate-900 text-white" : "bg-slate-50 text-slate-500 hover:bg-slate-100"}`}
             >
               {type.icon && <type.icon size={14} />} {type.label}

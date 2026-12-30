@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import api from "@/utils/api";
 import {
   Search,
   FileText,
@@ -40,70 +41,37 @@ interface Payroll {
   paidDate?: string;
 }
 
-const MOCK_CONTRACTS: Contract[] = [
-  {
-    id: "HD001",
-    teacherName: "Cô Minh Anh",
-    avatar: "https://i.pravatar.cc/150?img=9",
-    type: "FULL_TIME",
-    startDate: "01/01/2023",
-    baseRate: 15000000, // 15tr/tháng
-    status: "ACTIVE",
-    fileUrl: "#",
-  },
-  {
-    id: "HD002",
-    teacherName: "Thầy John Doe",
-    avatar: "https://i.pravatar.cc/150?img=11",
-    type: "PART_TIME",
-    startDate: "15/03/2023",
-    endDate: "15/03/2024",
-    baseRate: 250000, // 250k/giờ
-    status: "ACTIVE",
-    fileUrl: "#",
-  },
-  {
-    id: "HD003",
-    teacherName: "Cô Lan Hương",
-    avatar: "https://i.pravatar.cc/150?img=5",
-    type: "PART_TIME",
-    startDate: "01/06/2022",
-    endDate: "01/06/2023",
-    baseRate: 200000,
-    status: "EXPIRED",
-    fileUrl: "#",
-  },
-];
 
-const MOCK_PAYROLL: Payroll[] = [
-  {
-    id: "PR001",
-    teacherName: "Cô Minh Anh",
-    avatar: "https://i.pravatar.cc/150?img=9",
-    month: "10/2023",
-    totalClasses: 40,
-    totalHours: 60,
-    bonus: 500000,
-    totalAmount: 15500000,
-    status: "PAID",
-    paidDate: "05/11/2023",
-  },
-  {
-    id: "PR002",
-    teacherName: "Thầy John Doe",
-    avatar: "https://i.pravatar.cc/150?img=11",
-    month: "10/2023",
-    totalClasses: 12,
-    totalHours: 18,
-    bonus: 0,
-    totalAmount: 4500000,
-    status: "PENDING",
-  },
-];
 
 export default function ContractsAndSalaryPage() {
   const [activeTab, setActiveTab] = useState<TabType>("CONTRACTS");
   const [searchTerm, setSearchTerm] = useState("");
+  const [contracts, setContracts] = useState<Contract[]>([]);
+  const [payrolls, setPayrolls] = useState<Payroll[]>([]);
+
+  useEffect(() => {
+    api.get("/users?role=TUTOR").then((res) => {
+      const list = Array.isArray(res) ? res : (res?.data ?? []);
+      if (Array.isArray(list)) {
+        setContracts(
+          list.map((u, idx: number): Contract => ({
+            id: String(u._id ?? idx),
+            teacherName: String(u.fullName ?? u.email ?? "Tutor"),
+            avatar: String(u.avatar ?? ""),
+            type: "PART_TIME",
+            startDate: String(u.createdAt ?? "").slice(0, 10),
+            endDate: "",
+            status: u.isActive === false ? "EXPIRED" : "ACTIVE",
+            baseRate: 150000,
+            fileUrl: "",
+          })),
+        );
+      }
+    }).catch(() => {
+      setContracts([]);
+      setPayrolls([]);
+    });
+  }, []);
 
   const handlePay = (id: string) => {
     if (confirm("Xác nhận đã thanh toán lương cho giảng viên này?")) {
@@ -188,7 +156,7 @@ export default function ContractsAndSalaryPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-sm">
-              {MOCK_CONTRACTS.map((contract) => (
+              {contracts.map((contract) => (
                 <tr
                   key={contract.id}
                   className="hover:bg-slate-50/50 transition"
@@ -274,7 +242,7 @@ export default function ContractsAndSalaryPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-sm">
-              {MOCK_PAYROLL.map((payroll) => (
+              {payrolls.map((payroll) => (
                 <tr
                   key={payroll.id}
                   className="hover:bg-slate-50/50 transition"

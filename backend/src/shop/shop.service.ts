@@ -1,3 +1,4 @@
+import { type PayloadRecord } from 'src/common/interfaces/authenticated-request.interface';
 import {
   BadRequestException,
   Injectable,
@@ -15,7 +16,7 @@ export class ShopService {
     @InjectModel(User.name) private userModel: Model<UserDocument>,
   ) {}
 
-  async create(data: any): Promise<Item> {
+  async create(data: PayloadRecord): Promise<Item> {
     const newItem = new this.itemModel(data);
     return newItem.save();
   }
@@ -29,7 +30,7 @@ export class ShopService {
     return this.itemModel.find(filter).sort({ createdAt: -1 }).exec();
   }
 
-  async update(id: string, data: any): Promise<Item> {
+  async update(id: string, data: PayloadRecord): Promise<Item> {
     const updatedItem = await this.itemModel
       .findByIdAndUpdate(id, data, { new: true })
       .exec();
@@ -37,7 +38,7 @@ export class ShopService {
     return updatedItem;
   }
 
-  async remove(id: string): Promise<any> {
+  async remove(id: string): Promise<unknown> {
     return this.itemModel.findByIdAndDelete(id).exec();
   }
 
@@ -110,7 +111,7 @@ export class ShopService {
         : null;
       user.equippedPet = (
         currentPetId === itemId ? null : new Types.ObjectId(itemId)
-      ) as any;
+      ) as unknown as Item;
     }
 
     await user.save();

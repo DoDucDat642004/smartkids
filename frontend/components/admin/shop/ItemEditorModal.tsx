@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useState, useEffect } from "react";
 import {
@@ -19,7 +20,7 @@ export default function ItemEditorModal({
   onClose,
   onSuccess,
   initialData,
-}: any) {
+}: { isOpen: boolean; onClose: () => void; onSuccess: () => void | Promise<void>; initialData?: SmartRecord | null }) {
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
 
@@ -36,7 +37,6 @@ export default function ItemEditorModal({
     isActive: true,
   });
 
-  // 🔥 STATE CHO THUMBNAIL UPLOAD
   const [thumbTab, setThumbTab] = useState<"LINK" | "UPLOAD">("LINK");
   const [thumbFile, setThumbFile] = useState<File | null>(null);
 
@@ -53,17 +53,18 @@ export default function ItemEditorModal({
 
   // Load Data
   useEffect(() => {
+    const frame = requestAnimationFrame(() => {
     if (initialData) {
       setFormData({
-        name: initialData.name,
+        name: initialData.name || "",
         description: initialData.description || "",
-        type: initialData.type,
-        price: initialData.price,
-        currency: initialData.currency,
+        type: initialData.type || "SKIN",
+        price: initialData.price ?? 1000,
+        currency: initialData.currency || "GOLD",
         thumbnail: initialData.thumbnail || "",
         lottieUrl: initialData.lottieUrl || "",
         config: initialData.config || {},
-        isActive: initialData.isActive,
+        isActive: initialData.isActive ?? true,
       });
 
       // Reset Tabs
@@ -93,6 +94,8 @@ export default function ItemEditorModal({
       setLottieTab("LINK");
       setLottieFile(null);
     }
+    });
+    return () => cancelAnimationFrame(frame);
   }, [initialData]);
 
   const handleSubmit = async () => {
@@ -104,19 +107,17 @@ export default function ItemEditorModal({
       let finalThumbnail = formData.thumbnail;
       let finalLottieUrl = formData.lottieUrl;
 
-      // 1. Upload Thumbnail (Nếu có file)
       if (thumbTab === "UPLOAD" && thumbFile) {
-        const res: any = await courseService.uploadFile(thumbFile);
-        finalThumbnail = res.url || res;
+        const res = await courseService.uploadFile(thumbFile);
+        finalThumbnail = res.url;
       }
 
-      // 2. Upload Lottie (Nếu có file)
       if (formData.type === "PET" && lottieTab === "UPLOAD" && lottieFile) {
-        const res: any = await courseService.uploadFile(lottieFile);
-        finalLottieUrl = res.url || res;
+        const res = await courseService.uploadFile(lottieFile);
+        finalLottieUrl = res.url;
       }
 
-      const payload: any = {
+      const payload: SmartRecord = {
         ...formData,
         thumbnail: finalThumbnail,
         lottieUrl: finalLottieUrl,
@@ -219,7 +220,7 @@ export default function ItemEditorModal({
             />
           </div>
 
-          {/* 🔥 THUMBNAIL INPUT */}
+
           <div className="bg-gray-50 p-4 rounded-xl border border-gray-200">
             <label className="block text-xs font-bold text-gray-700 mb-2 flex items-center gap-2">
               <ImageIcon size={14} /> Ảnh hiển thị (Thumbnail)

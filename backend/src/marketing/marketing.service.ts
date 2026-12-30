@@ -4,7 +4,7 @@ import { UpdateMarketingDto } from './dto/update-marketing.dto';
 
 @Injectable()
 export class MarketingService {
-  create(createMarketingDto: CreateMarketingDto) {
+  create(_createMarketingDto: CreateMarketingDto) {
     return 'This action adds a new marketing';
   }
 
@@ -16,7 +16,7 @@ export class MarketingService {
     return `This action returns a #${id} marketing`;
   }
 
-  update(id: number, updateMarketingDto: UpdateMarketingDto) {
+  update(id: number, _updateMarketingDto: UpdateMarketingDto) {
     return `This action updates a #${id} marketing`;
   }
 

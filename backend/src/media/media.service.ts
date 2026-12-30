@@ -1,3 +1,4 @@
+import { type QueryParams, type PayloadRecord } from 'src/common/interfaces/authenticated-request.interface';
 import { escapeRegex } from 'src/common/utils/regex.util';
 import { Injectable } from '@nestjs/common';
 import { CreateMediaDto } from './dto/create-media.dto';
@@ -13,9 +14,8 @@ export class MediaService {
     return newMedia.save();
   }
 
-  // 2. Lấy danh sách
-  async findAll(query: any): Promise<Media[]> {
-    const filter: any = {};
+  async findAll(query: QueryParams): Promise<Media[]> {
+    const filter: Record<string, unknown> = {};
 
     if (query.type && query.type !== 'ALL') {
       filter.type = query.type;
@@ -28,7 +28,7 @@ export class MediaService {
     return this.mediaModel.find(filter).sort({ createdAt: -1 }).exec();
   }
 
-  async update(id: string, updateMediaDto: any) {
+  async update(id: string, updateMediaDto: PayloadRecord) {
     return this.mediaModel
       .findByIdAndUpdate(id, updateMediaDto, { new: true })
       .exec();

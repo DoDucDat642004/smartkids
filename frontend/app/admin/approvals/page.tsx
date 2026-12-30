@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 import { useState } from "react";
 import {
   XCircle,
@@ -10,7 +11,7 @@ export default function ContentApprovalPage() {
   const [activeTab, setActiveTab] = useState<
     "PENDING" | "APPROVED" | "REJECTED"
   >("PENDING");
-  const [selectedItem, setSelectedItem] = useState<any>(null); // Modal state
+  const [selectedItem, setSelectedItem] = useState<(typeof requests)[number] | null>(null); // Modal state
   const [rejectReason, setRejectReason] = useState("");
 
   // Mock Data
@@ -62,7 +63,7 @@ export default function ContentApprovalPage() {
           {["PENDING", "APPROVED", "REJECTED"].map((tab) => (
             <button
               key={tab}
-              onClick={() => setActiveTab(tab as any)}
+              onClick={() => setActiveTab(tab as typeof activeTab)}
               className={`px-4 py-2 text-xs font-bold rounded-md transition ${
                 activeTab === tab
                   ? "bg-slate-900 text-white"

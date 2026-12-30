@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord, getApiErrorMessage } from "@/types/domain";
 
 import { useState, useEffect } from "react";
 import { X, Save, Loader2, User, Mail, Lock, Shield } from "lucide-react";
@@ -10,9 +11,9 @@ export default function StaffEditorModal({
   onClose,
   onSuccess,
   initialData,
-}: any) {
+}: { isOpen: boolean; onClose: () => void; onSuccess: () => void | Promise<void>; initialData?: SmartRecord | null; roles?: SmartRecord[] }) {
   const [loading, setLoading] = useState(false);
-  const [roles, setRoles] = useState<any[]>([]); // Danh sách Role để chọn
+  const [roles, setRoles] = useState<SmartRecord[]>([]); // Danh sách Role để chọn
 
   const [formData, setFormData] = useState({
     fullName: "",
@@ -21,12 +22,11 @@ export default function StaffEditorModal({
     roleId: "",
   });
 
-  // 1. Load danh sách Roles khi mở modal
   useEffect(() => {
     if (isOpen) {
       const fetchRoles = async () => {
         try {
-          const res: any = await roleService.getRoles();
+          const res = await roleService.getRoles();
           setRoles(res); // Lưu vào state roles để map trong select
         } catch (e) {
           console.error("Lỗi load roles:", e);
@@ -36,8 +36,8 @@ export default function StaffEditorModal({
     }
   }, [isOpen]);
 
-  // 2. Load data user để Edit (Khi initialData thay đổi)
   useEffect(() => {
+    const frame = requestAnimationFrame(() => {
     if (initialData) {
       // Logic xử lý roleId an toàn
       let roleIdValue = "";
@@ -51,8 +51,8 @@ export default function StaffEditorModal({
       }
 
       setFormData({
-        fullName: initialData.fullName,
-        email: initialData.email,
+        fullName: initialData.fullName || "",
+        email: initialData.email || "",
         password: "",
         roleId: roleIdValue,
       });
@@ -60,6 +60,8 @@ export default function StaffEditorModal({
       // Reset form khi tạo mới
       setFormData({ fullName: "", email: "", password: "", roleId: "" });
     }
+    });
+    return () => cancelAnimationFrame(frame);
   }, [initialData, isOpen]); // Thêm isOpen để reset khi mở modal tạo mới
 
   const handleSubmit = async () => {
@@ -70,15 +72,15 @@ export default function StaffEditorModal({
     try {
       if (initialData) {
         // Edit logic
-        await userService.updateUserRole(initialData._id, formData.roleId);
+        await userService.updateUserRole(initialData._id || "", formData.roleId);
       } else {
         // Create Logic
         await userService.createStaff(formData);
       }
       onSuccess();
       onClose();
-    } catch (e: any) {
-      alert(e.response?.data?.message || "Lỗi xử lý nhân viên");
+    } catch (e: unknown) {
+      alert(getApiErrorMessage(e) || "Lỗi xử lý nhân viên");
     } finally {
       setLoading(false);
     }

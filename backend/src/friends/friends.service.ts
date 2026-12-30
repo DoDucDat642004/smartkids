@@ -18,7 +18,6 @@ export class FriendsService {
     private friendModel: Model<FriendshipDocument>,
   ) {}
 
-  // 1. Lấy danh sách bạn bè
   async getFriends(userId: string) {
     const friendships = await this.friendModel
       .find({
@@ -28,21 +27,29 @@ export class FriendsService {
       .populate('requester recipient', 'fullName avatar stats');
 
     // Map lại dữ liệu để FE dễ dùng
+    type PopulatedFriend = {
+      _id?: { toString(): string };
+      fullName?: string;
+      avatar?: string;
+      stats?: { level?: number };
+      isActive?: boolean;
+      studentId?: string;
+    };
     return friendships.map((f) => {
-      const friend: any =
-        f.requester['_id'].toString() === userId ? f.recipient : f.requester;
+      const reqObj = f.requester as unknown as PopulatedFriend;
+      const recObj = f.recipient as unknown as PopulatedFriend;
+      const friend = reqObj?._id?.toString() === userId ? recObj : reqObj;
       return {
         id: friend._id,
         name: friend.fullName,
         avatar: friend.avatar || '👶',
         level: friend.stats?.level || 1,
-        status: friend.isActive ? 'online' : 'offline', // Giả lập status dựa trên isActive
+        status: friend.isActive ? 'online' : 'offline',
         bio: friend.studentId,
       };
     });
   }
 
-  // 2. Lấy danh sách lời mời kết bạn (Pending)
   async getRequests(userId: string) {
     const requests = await this.friendModel
       .find({
@@ -51,17 +58,25 @@ export class FriendsService {
       })
       .populate('requester', 'fullName avatar stats createdAt');
 
-    return requests.map((r: any) => ({
-      id: r._id, // ID của request (dùng để Accept/Reject)
-      requesterId: r.requester._id,
-      name: r.requester.fullName,
-      avatar: r.requester.avatar || '👶',
-      level: r.requester.stats?.level || 1,
-      time: r.createdAt,
-    }));
+    return requests.map((r) => {
+      const reqUser = r.requester as unknown as {
+        _id?: unknown;
+        fullName?: string;
+        avatar?: string;
+        stats?: { level?: number };
+      };
+      const reqDoc = r as unknown as { _id?: unknown; createdAt?: unknown };
+      return {
+        id: reqDoc._id,
+        requesterId: reqUser?._id,
+        name: reqUser?.fullName,
+        avatar: reqUser?.avatar || '👶',
+        level: reqUser?.stats?.level || 1,
+        time: reqDoc.createdAt,
+      };
+    });
   }
 
-  // 3. Gửi lời mời kết bạn
   async sendRequest(userId: string, friendId: string) {
     if (userId === friendId)
       throw new BadRequestException('Không thể kết bạn với chính mình');
@@ -82,7 +97,6 @@ export class FriendsService {
     }).save();
   }
 
-  // 4. Đồng ý kết bạn
   async acceptRequest(requestId: string, userId: string) {
     const request = await this.friendModel.findOne({
       _id: requestId,
@@ -94,7 +108,6 @@ export class FriendsService {
     return request.save();
   }
 
-  // 5. Hủy kết bạn / Từ chối
   async removeFriend(userId: string, friendId: string) {
     // Xóa record bất kể ai là người gửi
     return this.friendModel.findOneAndDelete({
@@ -105,7 +118,6 @@ export class FriendsService {
     });
   }
 
-  // 6. Từ chối lời mời (Dựa trên Request ID)
   async rejectRequest(requestId: string) {
     return this.friendModel.findByIdAndDelete(requestId);
   }

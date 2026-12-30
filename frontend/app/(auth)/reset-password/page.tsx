@@ -1,4 +1,5 @@
 "use client";
+import { getApiErrorMessage } from "@/types/domain";
 
 import { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
@@ -21,20 +22,13 @@ function ResetPasswordPageContent() {
 
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(() => (!token ? "Đường dẫn không hợp lệ hoặc đã hết hạn." : ""));
 
   // Password State
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
-
-  // Validate Token khi vừa vào trang (Optional)
-  useEffect(() => {
-    if (!token) {
-      setError("Đường dẫn không hợp lệ hoặc đã hết hạn.");
-    }
-  }, [token]);
 
   const handleReset = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -53,13 +47,12 @@ function ResetPasswordPageContent() {
     try {
       setLoading(true);
 
-      // Giả lập API delay
       await new Promise((resolve) => setTimeout(resolve, 1500));
 
       setSuccess(true);
 
-    } catch (err: any) {
-      setError(err.message || "Đã xảy ra lỗi. Vui lòng thử lại.");
+    } catch (err: unknown) {
+      setError(getApiErrorMessage(err) || "Đã xảy ra lỗi. Vui lòng thử lại.");
     } finally {
       setLoading(false);
     }

@@ -16,33 +16,33 @@ export enum GameType {
 export class PracticeQuestion {
   // Validate dữ liệu đầu vào phải nằm trong danh sách GameType
   @Prop({ type: String, required: true, enum: GameType })
-  type: string;
+  type!: string;
 
   @Prop({ default: 'General' })
-  topic: string;
+  topic!: string;
 
   @Prop()
-  topicImage: string;
+  topicImage!: string;
 
   @Prop({ default: 1 })
-  level: number;
+  level!: number;
 
   @Prop({ required: true })
-  content: string;
+  content!: string;
 
   @Prop([String])
-  options: string[];
+  options!: string[];
 
   @Prop()
-  correctAnswer: string;
+  correctAnswer!: string;
 
   @Prop()
-  mediaUrl: string;
+  mediaUrl!: string;
 
   @Prop({ type: [{ left: String, right: String }] })
-  pairs: { left: string; right: string }[];
-  @Prop({ default: 0 }) rewardGold: number;
-  @Prop({ default: 0 }) rewardXP: number;
+  pairs!: { left: string; right: string }[];
+  @Prop({ default: 0 }) rewardGold!: number;
+  @Prop({ default: 0 }) rewardXP!: number;
 }
 
 export const PracticeQuestionSchema =

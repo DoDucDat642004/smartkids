@@ -4,7 +4,7 @@ import { UpdateQuizDto } from './dto/update-quiz.dto';
 
 @Injectable()
 export class QuizService {
-  create(createQuizDto: CreateQuizDto) {
+  create(_createQuizDto: CreateQuizDto) {
     return 'This action adds a new quiz';
   }
 
@@ -16,7 +16,7 @@ export class QuizService {
     return `This action returns a #${id} quiz`;
   }
 
-  update(id: number, updateQuizDto: UpdateQuizDto) {
+  update(id: number, _updateQuizDto: UpdateQuizDto) {
     return `This action updates a #${id} quiz`;
   }
 

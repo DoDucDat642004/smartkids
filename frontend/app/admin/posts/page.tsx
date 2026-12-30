@@ -1,4 +1,6 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
+import { DEFAULT_AVATAR, DEFAULT_DOC_PREVIEW, DEFAULT_THUMBNAIL } from "@/lib/placeholders";
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import {
@@ -20,7 +22,7 @@ const ReactQuill = dynamic(() => import("react-quill-new"), { ssr: false });
 import "react-quill-new/dist/quill.snow.css";
 
 export default function ManagePostsPage() {
-  const [posts, setPosts] = useState<any[]>([]);
+  const [posts, setPosts] = useState<SmartRecord[]>([]);
   const [, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
 
@@ -42,8 +44,8 @@ export default function ManagePostsPage() {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const res: any = await postService.getAllAdmin();
-      setPosts(res.data || res);
+      const res = await postService.getAllAdmin();
+      setPosts(Array.isArray(res) ? res : (res.data ?? []));
     } catch (error) {
       console.error(error);
     } finally {
@@ -52,19 +54,19 @@ export default function ManagePostsPage() {
   };
 
   useEffect(() => {
-    fetchData();
+    void Promise.resolve().then(() => fetchData());
   }, []);
 
-  const handleOpenModal = (post?: any) => {
+  const handleOpenModal = (post?: SmartRecord) => {
     if (post) {
-      setEditingId(post._id);
+      setEditingId(post._id ?? null);
       setFormData({
-        title: post.title,
-        category: post.category,
-        content: post.content,
-        thumbnail: post.thumbnail,
-        excerpt: post.excerpt,
-        isPublished: post.isPublished,
+        title: post.title || "",
+        category: post.category || "NEWS",
+        content: post.content || "",
+        thumbnail: post.thumbnail || "",
+        excerpt: post.excerpt || "",
+        isPublished: post.isPublished ?? true,
       });
     } else {
       setEditingId(null);
@@ -86,11 +88,11 @@ export default function ManagePostsPage() {
     setPosts((prev) => prev.filter((p) => p._id !== id));
   };
 
-  const handleUploadThumb = async (e: any) => {
-    const file = e.target.files[0];
+  const handleUploadThumb = async (e: React.ChangeEvent<HTMLInputElement & HTMLSelectElement & HTMLTextAreaElement>) => {
+    const file = e.target.files?.[0];
     if (file) {
-      const res: any = await courseService.uploadFile(file); // Tận dụng service upload cũ
-      setFormData({ ...formData, thumbnail: res.url || res });
+      const res = await courseService.uploadFile(file); // Tận dụng service upload cũ
+      setFormData({ ...formData, thumbnail: res.url });
     }
   };
 
@@ -115,7 +117,7 @@ export default function ManagePostsPage() {
   };
 
   const filteredPosts = posts.filter((p) =>
-    p.title.toLowerCase().includes(searchTerm.toLowerCase()),
+    (p.title || '').toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
   return (
@@ -172,7 +174,7 @@ export default function ManagePostsPage() {
                 <td className="p-4">
                   <div className="flex items-center gap-3">
                     <img
-                      src={post.thumbnail || "https://via.placeholder.com/50"}
+                      src={post.thumbnail || DEFAULT_AVATAR}
                       className="w-12 h-12 rounded-lg object-cover bg-slate-200"
                     />
                     <div>
@@ -219,7 +221,7 @@ export default function ManagePostsPage() {
                       <Edit size={18} />
                     </button>
                     <button
-                      onClick={() => handleDelete(post._id)}
+                      onClick={() => handleDelete(post._id || "")}
                       className="p-2 hover:bg-red-50 text-red-600 rounded-lg transition"
                     >
                       <Trash2 size={18} />

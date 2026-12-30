@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useState } from "react";
 import {
@@ -8,7 +9,7 @@ import {
   Link as LinkIcon,
 } from "lucide-react";
 
-export default function PushComposerModal({ isOpen, onClose }: any) {
+export default function PushComposerModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const [formData, setFormData] = useState({
     title: "",
     body: "",

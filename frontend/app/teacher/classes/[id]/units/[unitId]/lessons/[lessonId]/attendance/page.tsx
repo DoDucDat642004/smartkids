@@ -1,6 +1,7 @@
 "use client";
+import { useEffect, useState, use } from "react";
+import api from "@/utils/api";
 
-import { useState, use } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
@@ -16,26 +17,6 @@ import {
 } from "lucide-react";
 
 // Dữ liệu giả lập
-const MOCK_STUDENTS = [
-  { id: 1, name: "Nguyễn Văn An", code: "HS001", status: "PRESENT", note: "" },
-  {
-    id: 2,
-    name: "Trần Thị Bình",
-    code: "HS002",
-    status: "ABSENT",
-    note: "Báo ốm",
-  },
-  {
-    id: 3,
-    name: "Lê Văn Cường",
-    code: "HS003",
-    status: "LATE",
-    note: "Xe hỏng",
-  },
-  { id: 4, name: "Phạm Thu Hà", code: "HS004", status: "PRESENT", note: "" },
-  { id: 5, name: "Hoàng Minh Đức", code: "HS005", status: "", note: "" },
-  { id: 6, name: "Đỗ Ngọc Ánh", code: "HS006", status: "PRESENT", note: "" },
-];
 
 interface PageProps {
   params: Promise<{
@@ -49,16 +30,16 @@ export default function AttendancePage({ params }: PageProps) {
   const { id, unitId, lessonId } = use(params);
   const router = useRouter();
 
-  const [students, setStudents] = useState(MOCK_STUDENTS);
+  const [students, setStudents] = useState<Array<{ id: string; code?: string; name: string; avatar: string; status: "PRESENT" | "ABSENT" | "LATE"; note: string }>>([]);
   const [searchTerm, setSearchTerm] = useState("");
 
-  const updateStatus = (studentId: number, status: string) => {
+  const updateStatus = (studentId: string, status: "PRESENT" | "ABSENT" | "LATE") => {
     setStudents(
       students.map((s) => (s.id === studentId ? { ...s, status } : s)),
     );
   };
 
-  const updateNote = (studentId: number, note: string) => {
+  const updateNote = (studentId: string, note: string) => {
     setStudents(students.map((s) => (s.id === studentId ? { ...s, note } : s)));
   };
 
@@ -78,7 +59,7 @@ export default function AttendancePage({ params }: PageProps) {
   const filteredStudents = students.filter(
     (s) =>
       s.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      s.code.toLowerCase().includes(searchTerm.toLowerCase()),
+      (s.code || s.id).toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
   return (
@@ -225,7 +206,7 @@ export default function AttendancePage({ params }: PageProps) {
                             {st.name}
                           </p>
                           <p className="text-xs text-slate-400 font-medium">
-                            {st.code}
+                            {st.code || st.id}
                           </p>
                         </div>
                       </div>

@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -20,8 +21,7 @@ interface TopicData {
   count: number;
 }
 
-// 1. Cấu hình Theme
-const GAME_THEMES: any = {
+const GAME_THEMES: Record<string, { title: string; color: string; icon?: string; bgIcon: string; desc?: string }> = {
   quiz: {
     title: "Đường Đua Tri Thức",
     color: "from-violet-500 to-purple-600",
@@ -87,7 +87,7 @@ export default function TopicSelectionPage() {
   useEffect(() => {
     const fetchTopics = async () => {
       try {
-        const res: any = await api.get(`/practice/topics/${gameId}`);
+        const res = await api.get<TopicData[]>(`/practice/topics/${gameId}`);
         // API trả về: [{ topic: "Animals", image: "url...", count: 10 }, ...]
         setTopics(res);
       } catch (e) {
@@ -202,7 +202,6 @@ export default function TopicSelectionPage() {
 
           {/* LIST TOPICS */}
           {topics.map((item, index) => {
-            // BƯỚC 1: Lấy dữ liệu an toàn từ Object item
             // Đảm bảo topicName luôn là chuỗi (String)
             const topicName =
               typeof item.topic === "string" ? item.topic : "Unknown";
@@ -210,9 +209,8 @@ export default function TopicSelectionPage() {
             const questionCount = item.count || 0;
 
             const colorClass = TOPIC_COLORS[index % TOPIC_COLORS.length];
-            const stars = Math.floor(Math.random() * 4);
+            const stars = (index % 3) + 1;
 
-            // BƯỚC 2: Lấy chữ cái đầu an toàn
             const firstChar = topicName.charAt(0).toUpperCase();
 
             return (

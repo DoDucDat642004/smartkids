@@ -32,65 +32,12 @@ interface AILog {
   errorDetails?: string; 
 }
 
-const MOCK_LOGS: AILog[] = [
-  {
-    id: "req_123456789",
-    feature: "Chatbot",
-    user: "Nguyễn Văn A",
-    model: "gpt-3.5-turbo",
-    tokens: 450,
-    cost: 0.0006,
-    time: "2023-10-25 10:30:21",
-    status: "SUCCESS",
-    prompt: "Giải thích định luật Newton thứ 2 cho học sinh lớp 5.",
-    response:
-      "Chào em! Định luật 2 Newton giống như việc đẩy một chiếc xe đẩy...",
-  },
-  {
-    id: "req_987654321",
-    feature: "Chấm điểm",
-    user: "Trần Thị B",
-    model: "gpt-4-turbo",
-    tokens: 2100,
-    cost: 0.03,
-    time: "2023-10-25 10:28:15",
-    status: "SUCCESS",
-    prompt: "Chấm điểm bài luận sau: 'In my opinion, pollution is...'",
-    response:
-      "Điểm: 7.5/10. \nNhận xét: Cấu trúc tốt, nhưng cần đa dạng từ vựng hơn.",
-  },
-  {
-    id: "req_error_001",
-    feature: "Tạo bài tập",
-    user: "Admin System",
-    model: "gemini-pro",
-    tokens: 0,
-    cost: 0,
-    time: "2023-10-25 10:15:00",
-    status: "ERROR",
-    prompt: "Tạo 50 câu hỏi trắc nghiệm toán...",
-    response: "",
-    errorDetails: "Rate limit exceeded (429). Please try again later.",
-  },
-  ...Array.from({ length: 12 }).map((_, i) => ({
-    id: `req_mock_${i}`,
-    feature: i % 2 === 0 ? "Chatbot" : "Tạo nội dung",
-    user: `User ${i}`,
-    model: "gpt-3.5-turbo",
-    tokens: 150 + i * 10,
-    cost: 0.0002,
-    time: `2023-10-24 09:${i < 10 ? "0" + i : i}:00`,
-    status: "SUCCESS" as const,
-    prompt: "Test prompt...",
-    response: "Test response...",
-  })),
-];
 
 interface LogsViewProps {
   logs?: AILog[]; // Make optional to use internal mock if needed
 }
 
-export default function LogsView({ logs = MOCK_LOGS }: LogsViewProps) {
+export default function LogsView({ logs = [] }: LogsViewProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"ALL" | "SUCCESS" | "ERROR">(
     "ALL",
@@ -99,7 +46,6 @@ export default function LogsView({ logs = MOCK_LOGS }: LogsViewProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
-  // 1. FILTER LOGIC
   const filteredLogs = logs.filter((log) => {
     const matchesSearch =
       log.user.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -111,7 +57,6 @@ export default function LogsView({ logs = MOCK_LOGS }: LogsViewProps) {
     return matchesSearch && matchesStatus;
   });
 
-  // 2. PAGINATION LOGIC
   const totalPages = Math.ceil(filteredLogs.length / itemsPerPage);
   const paginatedLogs = filteredLogs.slice(
     (currentPage - 1) * itemsPerPage,
@@ -143,7 +88,7 @@ export default function LogsView({ logs = MOCK_LOGS }: LogsViewProps) {
               <select
                 className="appearance-none pl-4 pr-10 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-600 focus:border-indigo-500 outline-none cursor-pointer"
                 value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value as any)}
+                onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
               >
                 <option value="ALL">Tất cả trạng thái</option>
                 <option value="SUCCESS">Thành công</option>

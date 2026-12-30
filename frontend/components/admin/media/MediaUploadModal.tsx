@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useState, useEffect, useRef } from "react";
 import {
@@ -20,7 +21,13 @@ export default function MediaUploadModal({
   onSuccess,
   initialData,
   isEmbedded = false,
-}: any) {
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  onSuccess: (result?: SmartRecord) => void | Promise<void>;
+  initialData?: SmartRecord | null;
+  isEmbedded?: boolean;
+}) {
   const [tab, setTab] = useState<"YOUTUBE" | "UPLOAD">("YOUTUBE");
   const [loading, setLoading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -33,10 +40,22 @@ export default function MediaUploadModal({
   const [provider, setProvider] = useState("YOUTUBE");
 
   // Preview State
-  const [youtubePreview, setYoutubePreview] = useState<any>(null);
-  const [localPreview, setLocalPreview] = useState<any>(null);
+  const [youtubePreview, setYoutubePreview] = useState<SmartRecord | null>(null);
+  const [localPreview, setLocalPreview] = useState<SmartRecord | null>(null);
+
+  const resetForm = () => {
+    setTitle("");
+    setUrl("");
+    setTags("");
+    setYoutubePreview(null);
+    setLocalPreview(null);
+    setTab("YOUTUBE");
+    setProvider("YOUTUBE");
+    setMediaType("VIDEO");
+  };
 
   useEffect(() => {
+    const frame = requestAnimationFrame(() => {
     if (initialData) {
       setTitle(initialData.title || "");
       setUrl(initialData.url || "");
@@ -57,18 +76,10 @@ export default function MediaUploadModal({
     } else {
       resetForm();
     }
+    });
+    return () => cancelAnimationFrame(frame);
   }, [initialData]);
 
-  const resetForm = () => {
-    setTitle("");
-    setUrl("");
-    setTags("");
-    setYoutubePreview(null);
-    setLocalPreview(null);
-    setTab("YOUTUBE");
-    setProvider("YOUTUBE");
-    setMediaType("VIDEO");
-  };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -76,7 +87,7 @@ export default function MediaUploadModal({
 
     setLoading(true);
     try {
-      const res: any = await mediaService.uploadFile(file);
+      const res = await mediaService.uploadFile(file);
       setUrl(res.url);
       setProvider("LOCAL");
 

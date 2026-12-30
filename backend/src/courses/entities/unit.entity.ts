@@ -6,17 +6,17 @@ import { Item } from 'src/shop/entities/item.entity';
 import { HandbookItem } from 'src/handbook/entities/handbook-item.entity';
 
 class RewardConfig {
-  @Prop({ default: 0 }) gold: number; // Thưởng vàng
-  @Prop({ default: 0 }) diamond: number;
-  @Prop({ default: 0 }) xp: number; // Thưởng kinh nghiệm
+  @Prop({ default: 0 }) gold!: number; // Thưởng vàng
+  @Prop({ default: 0 }) diamond!: number;
+  @Prop({ default: 0 }) xp!: number; // Thưởng kinh nghiệm
 
   @Prop({ type: [{ type: MongooseSchema.Types.ObjectId, ref: 'Item' }] })
-  items: Item[]; // Vật phẩm (Skin, Pet...)
+  items!: Item[]; // Vật phẩm (Skin, Pet...)
 
   @Prop({
     type: [{ type: MongooseSchema.Types.ObjectId, ref: 'HandbookItem' }],
   })
-  handbookItems: HandbookItem[]; // Thẻ bài từ vựng
+  handbookItems!: HandbookItem[]; // Thẻ bài từ vựng
 }
 
 @Schema({
@@ -25,22 +25,22 @@ class RewardConfig {
   toObject: { virtuals: true },
 })
 export class Unit extends Document {
-  @Prop({ required: true }) title: string;
+  @Prop({ required: true }) title!: string;
 
   @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Course', required: true })
-  courseId: Course;
+  courseId!: Course;
 
-  @Prop({ default: 1 }) order: number;
+  @Prop({ default: 1 }) order!: number;
 
-  @Prop() backgroundImage: string;
+  @Prop() backgroundImage!: string;
 
-  @Prop() videoUrl: string; // Video giới thiệu Unit
+  @Prop() videoUrl!: string; // Video giới thiệu Unit
 
   @Prop({
     type: RewardConfig,
     default: () => ({ gold: 10, xp: 10, items: [], handbookItems: [] }),
   })
-  rewards: RewardConfig;
+  rewards!: RewardConfig;
 }
 
 export const UnitSchema = SchemaFactory.createForClass(Unit);

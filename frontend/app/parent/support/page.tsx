@@ -107,10 +107,11 @@ export default function ParentSupportPage() {
   const [isCreating, setIsCreating] = useState(false);
 
   const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null);
+  const [tickets, setTickets] = useState<Ticket[]>(MY_TICKETS);
   const [replyInput, setReplyInput] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  const selectedTicket = MY_TICKETS.find((t) => t.id === selectedTicketId);
+  const selectedTicket = tickets.find((t) => t.id === selectedTicketId);
 
   // Auto scroll khi mở ticket hoặc có tin nhắn mới
   useEffect(() => {
@@ -121,12 +122,18 @@ export default function ParentSupportPage() {
     if (!replyInput.trim() || !selectedTicket) return;
     // Mock gửi tin nhắn (Trong thực tế sẽ gọi API)
     const newMessage: Message = {
-      id: Date.now().toString(),
+      id: `msg_${selectedTicket.messages.length + 1}`,
       sender: "ME",
       content: replyInput,
       timestamp: "Vừa xong",
     };
-    selectedTicket.messages.push(newMessage);
+    setTickets((prev) =>
+      prev.map((t) =>
+        t.id === selectedTicket.id
+          ? { ...t, messages: [...t.messages, newMessage] }
+          : t,
+      ),
+    );
     setReplyInput("");
   };
 
@@ -200,7 +207,7 @@ export default function ParentSupportPage() {
           <div className="bg-white rounded-2xl border border-slate-200 shadow-sm flex-1 overflow-hidden flex flex-col">
             {activeTab === "TICKETS" ? (
               <div className="flex-1 overflow-y-auto">
-                {MY_TICKETS.map((ticket) => (
+                {tickets.map((ticket) => (
                   <div
                     key={ticket.id}
                     onClick={() => setSelectedTicketId(ticket.id)}

@@ -1,3 +1,4 @@
+import { getActorId, type AuthenticatedRequest, type PayloadRecord } from 'src/common/interfaces/authenticated-request.interface';
 import {
   Controller,
   Get,
@@ -22,8 +23,8 @@ export class PostsController {
   @Post()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN', 'STAFF')
-  create(@Body() body: any, @Req() req: any) {
-    return this.postsService.create(body, req.user._id);
+  create(@Body() body: PayloadRecord, @Req() req: AuthenticatedRequest) {
+    return this.postsService.create(body, getActorId(req));
   }
 
   @Get()
@@ -46,7 +47,7 @@ export class PostsController {
   @Put(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN', 'STAFF')
-  update(@Param('id') id: string, @Body() body: any) {
+  update(@Param('id') id: string, @Body() body: PayloadRecord) {
     return this.postsService.update(id, body);
   }
 

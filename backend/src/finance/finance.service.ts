@@ -1,3 +1,4 @@
+import { type PayloadRecord } from 'src/common/interfaces/authenticated-request.interface';
 import {
   BadRequestException,
   Injectable,
@@ -24,7 +25,7 @@ export class FinanceService {
     private subscriptionModel: Model<SubscriptionDocument>,
   ) {}
 
-  async createPackage(data: any) {
+  async createPackage(data: PayloadRecord) {
     return new this.packageModel(data).save();
   }
 
@@ -33,7 +34,7 @@ export class FinanceService {
     return this.packageModel.find(filter).exec();
   }
 
-  async updatePackage(id: string, data: any) {
+  async updatePackage(id: string, data: PayloadRecord) {
     return this.packageModel.findByIdAndUpdate(id, data, { new: true });
   }
 

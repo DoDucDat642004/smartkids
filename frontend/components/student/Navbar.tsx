@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
@@ -37,33 +38,16 @@ import { userService } from "@/services/user.service";
 import InventoryModal from "@/components/student/course/InventoryModal";
 import AITutorWidget from "./AITutorWidget";
 
-const MOCK_NOTIFICATIONS = [
-  {
-    id: 1,
-    title: "🎉 Khuyến mãi 50% Gói VIP",
-    desc: "Chỉ duy nhất hôm nay! Nâng cấp ngay để mở khóa toàn bộ tính năng.",
-    type: "PROMO",
-    read: false,
-    time: "2 giờ trước",
-  },
-  {
-    id: 2,
-    title: "⏰ Nhắc nhở học tập",
-    desc: "Bé ơi, đã đến giờ học bài rồi. Vào học ngay để giữ chuỗi Streak nhé!",
-    type: "REMINDER",
-    read: false,
-    time: "5 giờ trước",
-  },
-];
 
 export default function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
 
   // STATE
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<SmartRecord | null>(null);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [showNotiMenu, setShowNotiMenu] = useState(false);
+  const [notifications] = useState<Array<{ id: string; type: string; title: string; desc: string; time?: string; read: boolean }>>([]);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
   const [showInventory, setShowInventory] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -201,10 +185,11 @@ export default function Navbar() {
     };
     fetchUser();
 
-    const handleClickOutside = (event: any) => {
-      if (menuRef.current && !menuRef.current.contains(event.target))
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Node | null;
+      if (menuRef.current && !menuRef.current.contains(target))
         setShowUserMenu(false);
-      if (notiRef.current && !notiRef.current.contains(event.target))
+      if (notiRef.current && !notiRef.current.contains(target))
         setShowNotiMenu(false);
     };
 
@@ -372,7 +357,7 @@ export default function Navbar() {
                       </button>
                     </div>
                     <div className="max-h-[300px] overflow-y-auto custom-scrollbar p-2 space-y-1">
-                      {MOCK_NOTIFICATIONS.map((notif) => (
+                      {notifications.map((notif) => (
                         <div
                           key={notif.id}
                           className={`flex gap-3 p-3 rounded-2xl hover:bg-slate-50 cursor-pointer transition-colors group ${!notif.read ? "bg-blue-50/50" : ""}`}
@@ -653,7 +638,7 @@ export default function Navbar() {
       <InventoryModal
         isOpen={showInventory}
         onClose={() => setShowInventory(false)}
-        currentPetId={user?.equippedPet?._id || user?.equippedPet}
+        currentPetId={user?.equippedPet?._id}
         onEquipSuccess={handlePetChange}
       />
       {user && <AITutorWidget />}

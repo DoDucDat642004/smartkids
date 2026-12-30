@@ -1,33 +1,32 @@
+import { ApiPayload, SmartRecord } from "@/types/domain";
 import api from "@/utils/api";
 
 export const gamificationService = {
-  getQuests: async () => api.get("/gamification/quests"),
-  createQuest: async (data: any) => api.post("/gamification/quests", data),
-  updateQuest: async (id: string, data: any) =>
-    api.put(`/gamification/quests/${id}`, data),
-  deleteQuest: async (id: string) => api.delete(`/gamification/quests/${id}`),
+  getQuests: async () => api.get<SmartRecord[]>("/gamification/quests"),
+  createQuest: async (data: ApiPayload) =>
+    api.post<SmartRecord>("/gamification/quests", data),
+  updateQuest: async (id: string, data: ApiPayload) =>
+    api.put<SmartRecord>(`/gamification/quests/${id}`, data),
+  deleteQuest: async (id: string) =>
+    api.delete<SmartRecord>(`/gamification/quests/${id}`),
 
-  getLevels: async () => api.get("/gamification/levels"),
-  createLevel: async (data: any) => api.post("/gamification/levels", data),
-  updateLevel: async (id: string, data: any) =>
-    api.put(`/gamification/levels/${id}`, data),
-  deleteLevel: async (id: string) => api.delete(`/gamification/levels/${id}`),
+  getLevels: async () => api.get<SmartRecord[]>("/gamification/levels"),
+  createLevel: async (data: ApiPayload) =>
+    api.post<SmartRecord>("/gamification/levels", data),
+  updateLevel: async (id: string, data: ApiPayload) =>
+    api.put<SmartRecord>(`/gamification/levels/${id}`, data),
+  deleteLevel: async (id: string) =>
+    api.delete<SmartRecord>(`/gamification/levels/${id}`),
 
-  getBadges: async () => api.get("/gamification/achievements"),
-  createBadge: async (data: any) =>
-    api.post("/gamification/achievements", data),
-  updateBadge: async (id: string, data: any) =>
-    api.put(`/gamification/achievements/${id}`, data),
+  getBadges: async () => api.get<SmartRecord[]>("/gamification/achievements"),
+  createBadge: async (data: ApiPayload) =>
+    api.post<SmartRecord>("/gamification/achievements", data),
+  updateBadge: async (id: string, data: ApiPayload) =>
+    api.put<SmartRecord>(`/gamification/achievements/${id}`, data),
   deleteBadge: async (id: string) =>
-    api.delete(`/gamification/achievements/${id}`),
+    api.delete<SmartRecord>(`/gamification/achievements/${id}`),
 
-  // Lấy danh sách nhiệm vụ kèm tiến độ của User hiện tại
-  getMyQuests: async () => {
-    return api.get("/gamification/quests/me");
-  },
-
-  // Nhận thưởng nhiệm vụ
-  claimReward: async (questId: string) => {
-    return api.post(`/gamification/quests/${questId}/claim`);
-  },
+  getMyQuests: async () => api.get<SmartRecord[]>("/gamification/quests/me"),
+  claimReward: async (questId: string) =>
+    api.post<SmartRecord>(`/gamification/quests/${questId}/claim`),
 };

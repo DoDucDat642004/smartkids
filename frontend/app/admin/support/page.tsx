@@ -1,4 +1,5 @@
 "use client";
+import api from "@/utils/api";
 
 import { useState, useRef, useEffect } from "react";
 import {
@@ -40,74 +41,6 @@ interface Ticket {
   messages: Message[];
 }
 
-const MOCK_TICKETS: Ticket[] = [
-  {
-    id: "REQ-2023-001",
-    parentName: "Phụ huynh Bé Na",
-    studentName: "Nguyễn Thị Na (Lớp 2A)",
-    avatar: "https://i.pravatar.cc/150?img=32",
-    category: "Học vụ",
-    subject: "Xin nghỉ phép cho bé 2 ngày",
-    status: "PENDING",
-    priority: "NORMAL",
-    createdAt: "10:30 AM",
-    messages: [
-      {
-        id: "m1",
-        sender: "PARENT",
-        content:
-          "Chào nhà trường, gia đình có việc bận nên xin phép cho bé Na nghỉ học ngày 25 và 26/10 ạ.",
-        timestamp: "10:30 AM",
-      },
-    ],
-  },
-  {
-    id: "REQ-2023-002",
-    parentName: "Anh Trần Văn Ba",
-    studentName: "Trần Minh Hiếu (Lớp 5B)",
-    avatar: "https://i.pravatar.cc/150?img=11",
-    category: "Kỹ thuật",
-    subject: "Lỗi không vào được bài thi Speaking",
-    status: "PROCESSING",
-    priority: "HIGH",
-    createdAt: "Yesterday",
-    messages: [
-      {
-        id: "m1",
-        sender: "PARENT",
-        content:
-          "Tôi vào phần thi Speaking nhưng micro không nhận. Đã thử đổi máy khác vẫn bị.",
-        timestamp: "Yesterday 14:00",
-      },
-      {
-        id: "m2",
-        sender: "ADMIN",
-        content:
-          "Chào anh, bộ phận kỹ thuật đã nhận được thông tin. Anh vui lòng cho em xin ảnh chụp màn hình lỗi được không ạ?",
-        timestamp: "Yesterday 14:15",
-      },
-    ],
-  },
-  {
-    id: "REQ-2023-003",
-    parentName: "Chị Lê Thu Thảo",
-    studentName: "Lê Gia Hân (Lớp 3C)",
-    avatar: "https://i.pravatar.cc/150?img=5",
-    category: "Học phí",
-    subject: "Thắc mắc về gói học phí tháng 11",
-    status: "RESOLVED",
-    priority: "LOW",
-    createdAt: "2 days ago",
-    messages: [
-      {
-        id: "m1",
-        sender: "PARENT",
-        content: "Gói tháng 11 sao cao hơn tháng trước vậy ạ?",
-        timestamp: "2 days ago",
-      },
-    ],
-  },
-];
 
 const StatusBadge = ({ status }: { status: TicketStatus }) => {
   const styles = {
@@ -134,7 +67,13 @@ const StatusBadge = ({ status }: { status: TicketStatus }) => {
 };
 
 export default function AdminSupportPage() {
-  const [tickets, setTickets] = useState<Ticket[]>(MOCK_TICKETS);
+  const [tickets, setTickets] = useState<Ticket[]>([]);
+  useEffect(() => {
+    api.get("/support").then((res) => {
+      const list = Array.isArray(res) ? res : (res?.data ?? []);
+      if (Array.isArray(list)) setTickets(list as Ticket[]);
+    }).catch(() => setTickets([]));
+  }, []);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [filterStatus, setFilterStatus] = useState<string>("ALL");
   const [replyText, setReplyText] = useState("");

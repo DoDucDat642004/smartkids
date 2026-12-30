@@ -1,3 +1,4 @@
+import { getActorId, type AuthenticatedRequest, type PayloadRecord } from 'src/common/interfaces/authenticated-request.interface';
 import {
   Controller,
   Get,
@@ -22,7 +23,7 @@ export class CoursesController {
   @Post()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN', 'STAFF')
-  createCourse(@Body() body: any) {
+  createCourse(@Body() body: PayloadRecord) {
     return this.coursesService.createCourse(body);
   }
 
@@ -34,7 +35,7 @@ export class CoursesController {
   @Patch(':courseId')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN', 'STAFF')
-  updateCourse(@Param('courseId') courseId: string, @Body() body: any) {
+  updateCourse(@Param('courseId') courseId: string, @Body() body: PayloadRecord) {
     return this.coursesService.updateCourse(courseId, body);
   }
 
@@ -75,14 +76,14 @@ export class CoursesController {
   @Patch('lessons/:lessonId')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN', 'STAFF')
-  updateLesson(@Param('lessonId') lessonId: string, @Body() body: any) {
+  updateLesson(@Param('lessonId') lessonId: string, @Body() body: PayloadRecord) {
     return this.coursesService.updateLessonInfo(lessonId, body);
   }
 
   @Patch('units/:unitId')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN', 'STAFF')
-  updateUnit(@Param('unitId') unitId: string, @Body() body: any) {
+  updateUnit(@Param('unitId') unitId: string, @Body() body: PayloadRecord) {
     return this.coursesService.updateUnit(unitId, body);
   }
 
@@ -98,21 +99,21 @@ export class CoursesController {
   @Roles('ADMIN', 'STAFF')
   updateContent(
     @Param('lessonId') lessonId: string,
-    @Body('activities') activities: any[],
+    @Body('activities') activities: PayloadRecord[],
   ) {
     return this.coursesService.updateLessonContent(lessonId, activities);
   }
 
   @UseGuards(JwtAuthGuard)
   @Get(':id/tree')
-  getCourseTree(@Param('id') id: string, @Req() req: any) {
-    return this.coursesService.getCourseTree(id, req.user._id);
+  getCourseTree(@Param('id') id: string, @Req() req: AuthenticatedRequest) {
+    return this.coursesService.getCourseTree(id, getActorId(req));
   }
 
   @UseGuards(JwtAuthGuard)
   @Post('lessons/:id/complete')
-  completeLesson(@Param('id') lessonId: string, @Req() req: any) {
-    return this.coursesService.completeLesson(req.user._id, lessonId);
+  completeLesson(@Param('id') lessonId: string, @Req() req: AuthenticatedRequest) {
+    return this.coursesService.completeLesson(getActorId(req), lessonId);
   }
 
   @UseGuards(JwtAuthGuard)
@@ -133,10 +134,10 @@ export class CoursesController {
   async submitExam(
     @Param('id') lessonId: string,
     @Body() body: { score: number },
-    @Req() req: any,
+    @Req() req: AuthenticatedRequest,
   ) {
     return this.coursesService.submitExamResult(
-      req.user._id,
+      getActorId(req),
       lessonId,
       body.score,
     );

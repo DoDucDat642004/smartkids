@@ -1,4 +1,6 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
+import { DEFAULT_AVATAR, DEFAULT_DOC_PREVIEW, DEFAULT_THUMBNAIL } from "@/lib/placeholders";
 
 import { useState } from "react";
 import {
@@ -38,7 +40,7 @@ const mockReports = [
     createdAt: "1 giờ trước",
     snapshot: {
       content: "Ảnh này vui không mọi người?",
-      image: "https://via.placeholder.com/150", // Giả lập ảnh
+      image: DEFAULT_AVATAR,
       author: "Nick Ẩn Danh",
       authorId: "U-999",
     },
@@ -61,7 +63,7 @@ const mockReports = [
 
 export default function ReportsPage() {
   const [filter, setFilter] = useState("OPEN"); // OPEN, RESOLVED
-  const [selectedReport, setSelectedReport] = useState<any>(null);
+  const [selectedReport, setSelectedReport] = useState<SmartRecord | null>(null);
 
   // Helper: Icon theo loại đối tượng
   const getTargetIcon = (type: string) => {
@@ -197,7 +199,7 @@ export default function ReportsPage() {
 
                         {/* Hiển thị nội dung bằng chứng */}
                         <p className="text-slate-800 italic">
-                          "{rpt.snapshot.content}"
+                          &quot;{rpt.snapshot.content}&quot;
                         </p>
 
                         {/* Nếu có ảnh */}

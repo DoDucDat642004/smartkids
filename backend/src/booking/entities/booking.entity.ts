@@ -6,24 +6,24 @@ export type BookingDocument = Booking & Document;
 @Schema({ timestamps: true })
 export class Booking {
   @Prop({ required: true })
-  title: string; // Tên buổi học (VD: Tiếng Anh Giao Tiếp K12)
+  title!: string; // Tên buổi học (VD: Tiếng Anh Giao Tiếp K12)
 
   // 1 Gia sư
   @Prop({ type: Types.ObjectId, ref: 'User', required: true })
-  tutor: Types.ObjectId;
+  tutor!: Types.ObjectId;
 
   // Mảng học sinh (Hỗ trợ lớp nhóm)
   @Prop({ type: [{ type: Types.ObjectId, ref: 'User' }] })
-  students: Types.ObjectId[];
+  students!: Types.ObjectId[];
 
   @Prop({ required: true })
-  startTime: Date;
+  startTime!: Date;
 
   @Prop({ required: true })
-  endTime: Date;
+  endTime!: Date;
 
   @Prop({ default: 'PENDING' })
-  status: 'PENDING' | 'ONGOING' | 'COMPLETED' | 'CANCELLED';
+  status!: 'PENDING' | 'ONGOING' | 'COMPLETED' | 'CANCELLED';
 
   // Lưu link video xem lại
   @Prop()

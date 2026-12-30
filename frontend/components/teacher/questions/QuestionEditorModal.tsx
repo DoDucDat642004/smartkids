@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useState, useEffect } from "react";
 import {
@@ -24,14 +25,10 @@ import {
 import { questionService } from "@/services/question.service";
 import { mediaService } from "@/services/media.service";
 
-const MediaPicker = ({ isOpen, onClose, onSelect }: any) => {
-  const [items, setItems] = useState<any[]>([]);
+const MediaPicker = ({ isOpen, onClose, onSelect }: { isOpen: boolean; onClose: () => void; onSelect: (url: string) => void }) => {
+  const [items, setItems] = useState<SmartRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState("");
-
-  useEffect(() => {
-    if (isOpen) fetchData();
-  }, [isOpen, search]);
 
   const fetchData = async () => {
     setLoading(true);
@@ -44,6 +41,10 @@ const MediaPicker = ({ isOpen, onClose, onSelect }: any) => {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (isOpen) void Promise.resolve().then(() => fetchData());
+  }, [isOpen, search]);
 
   if (!isOpen) return null;
 
@@ -78,11 +79,11 @@ const MediaPicker = ({ isOpen, onClose, onSelect }: any) => {
               <Loader2 className="animate-spin inline" />
             </div>
           ) : (
-            items.map((item: any) => (
+            items.map((item: SmartRecord) => (
               <div
                 key={item._id}
                 onClick={() => {
-                  onSelect(item.url);
+                  onSelect(item.url || "");
                   onClose();
                 }}
                 className="aspect-square bg-white border rounded-lg overflow-hidden hover:ring-2 ring-blue-500 cursor-pointer relative group shadow-sm"
@@ -117,7 +118,12 @@ export default function QuestionEditorModal({
   onClose,
   initialData,
   onSuccess,
-}: any) {
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  initialData?: SmartRecord | null;
+  onSuccess: () => void | Promise<void>;
+}) {
   const [loading, setLoading] = useState(false);
 
   const [type, setType] = useState("VOCAB");
@@ -125,7 +131,7 @@ export default function QuestionEditorModal({
   const [difficulty, setDifficulty] = useState("EASY");
   const [tags, setTags] = useState("");
 
-  const [pairs, setPairs] = useState([{ id: Date.now(), a: "", b: "" }]);
+  const [pairs, setPairs] = useState([{ id: 1, a: "", b: "" }]);
 
   // STATE PHẦN THƯỞNG
   const [rewardGold, setRewardGold] = useState(0);
@@ -133,9 +139,9 @@ export default function QuestionEditorModal({
 
   // Quiz Options (Nhiều đáp án)
   const [options, setOptions] = useState([
-    { id: Date.now(), text: "", isCorrect: true },
-    { id: Date.now() + 1, text: "", isCorrect: false },
-    { id: Date.now() + 2, text: "", isCorrect: false },
+    { id: 1, text: "", isCorrect: true },
+    { id: 2, text: "", isCorrect: false },
+    { id: 3, text: "", isCorrect: false },
   ]);
 
   const [fillAnswers, setFillAnswers] = useState("");
@@ -158,10 +164,11 @@ export default function QuestionEditorModal({
   );
 
   useEffect(() => {
+    const frame = requestAnimationFrame(() => {
     if (initialData) {
-      setType(initialData.type);
-      setContent(initialData.content);
-      setDifficulty(initialData.difficulty);
+      setType(initialData.type || "VOCAB");
+      setContent(initialData.content || "");
+      setDifficulty(initialData.difficulty || "EASY");
       setTags(initialData.tags?.join(", ") || "");
 
       setRewardGold(initialData.rewardGold || 0);
@@ -171,22 +178,22 @@ export default function QuestionEditorModal({
 
       if (initialData.type === "MATCHING") {
         const loadedPairs =
-          cfg.pairs?.map((p: any) => ({
-            id: p.id || Date.now(),
-            a: p.contentA,
-            b: p.contentB,
+          cfg.pairs?.map((p: SmartRecord, idx: number) => ({
+            id: idx + 1,
+            a: String(p.contentA ?? p.left ?? ""),
+            b: String(p.contentB ?? p.right ?? ""),
           })) || [];
         setPairs(
-          loadedPairs.length ? loadedPairs : [{ id: Date.now(), a: "", b: "" }],
+          loadedPairs.length ? loadedPairs : [{ id: 1, a: "", b: "" }],
         );
       } else if (initialData.type === "MULTIPLE_CHOICE")
-        setOptions(cfg.options || []);
+        setOptions((cfg.options || []).map((o, idx) => ({ id: Number(o.id ?? idx + 1), text: o.text || "", isCorrect: Boolean(o.isCorrect) })));
       else if (initialData.type === "FILL_IN_BLANK") {
         setFillAnswers(cfg.correctAnswers?.join(", ") || "");
         setFillHint(cfg.hint || "");
       } else if (initialData.type === "VOCAB") {
         setVocabData({
-          word: cfg.word || initialData.content,
+          word: cfg.word || initialData.content || "",
           meaning: cfg.meaning || "",
           partOfSpeech: cfg.partOfSpeech || "noun",
           image: cfg.image || "",
@@ -216,6 +223,8 @@ export default function QuestionEditorModal({
         example: "",
       });
     }
+    });
+    return () => cancelAnimationFrame(frame);
   }, [initialData]);
 
   const handleOpenPicker = (target: "image" | "audio") => {
@@ -667,7 +676,7 @@ export default function QuestionEditorModal({
 
             {/* Cột phải: Settings */}
             <div className="space-y-4">
-              {/* 🔥 5. THÊM UI NHẬP PHẦN THƯỞNG Ở ĐÂY */}
+
               <div className="bg-yellow-50 p-4 rounded-xl border border-yellow-200">
                 <label className="text-xs font-bold text-yellow-800 mb-2 block uppercase flex items-center gap-2">
                   🎁 Phần thưởng

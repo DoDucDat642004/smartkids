@@ -1,4 +1,6 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
+import { DEFAULT_AVATAR, DEFAULT_DOC_PREVIEW, DEFAULT_THUMBNAIL } from "@/lib/placeholders";
 
 import { useState, useEffect } from "react";
 import {
@@ -49,7 +51,7 @@ export interface StudentSubmission {
 }
 
 interface GradingDashboardProps {
-  submission: any;
+  submission?: { id: string | number; assignmentTitle?: string };
   onClose: () => void;
 }
 
@@ -65,7 +67,7 @@ const CLASS_SUBMISSIONS: StudentSubmission[] = [
       type: "ESSAY",
       fileUrl: "writing_task.pdf",
       text: "Em gửi thầy bài làm ạ.",
-      preview: "https://via.placeholder.com/600x800?text=PDF+Preview+Page+1",
+      preview: DEFAULT_DOC_PREVIEW,
     },
   },
   {
@@ -81,7 +83,7 @@ const CLASS_SUBMISSIONS: StudentSubmission[] = [
       type: "VIDEO",
       fileUrl: "intro_video.mp4",
       text: "Video bài tập nói về sở thích.",
-      preview: "https://via.placeholder.com/600x400?text=Video+Thumbnail",
+      preview: DEFAULT_THUMBNAIL,
     },
   },
   // [NEW] Mock bài làm Quiz
@@ -137,7 +139,7 @@ export default function GradingDashboard({
   onClose,
 }: GradingDashboardProps) {
   const initialId = submission?.id || CLASS_SUBMISSIONS[0].id;
-  const [currentId, setCurrentId] = useState<string>(initialId);
+  const [currentId, setCurrentId] = useState<string>(String(initialId));
   const currentSub =
     CLASS_SUBMISSIONS.find((s) => s.id === currentId) || CLASS_SUBMISSIONS[0];
 
@@ -145,6 +147,7 @@ export default function GradingDashboard({
   const [feedback, setFeedback] = useState<string>("");
 
   useEffect(() => {
+    const frame = requestAnimationFrame(() => {
     // Nếu là Quiz chưa chấm -> Tự động tính điểm gợi ý
     if (
       currentSub.content.type === "QUIZ" &&
@@ -161,6 +164,8 @@ export default function GradingDashboard({
       setScore(currentSub.score ? currentSub.score.toString() : "");
     }
     setFeedback(currentSub.feedback || "");
+    });
+    return () => cancelAnimationFrame(frame);
   }, [currentId]);
 
   const handleQuickComment = (comment: string) => {
@@ -292,7 +297,7 @@ export default function GradingDashboard({
                 {currentSub.content.text && (
                   <p className="text-sm text-slate-600 bg-white p-3 rounded-xl border border-slate-200 shadow-sm relative">
                     <span className="absolute -left-2 top-3 w-2 h-2 bg-white border-l border-b border-slate-200 rotate-45"></span>
-                    "{currentSub.content.text}"
+                    &quot;{currentSub.content.text}&quot;
                   </p>
                 )}
               </div>

@@ -1,4 +1,7 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
+import { communityService } from "@/services/community.service";
+import { userService } from "@/services/user.service";
 
 import type { Variants } from "framer-motion";
 import { useState, useEffect } from "react";
@@ -49,67 +52,7 @@ interface Post {
   isFeatured: boolean;
 }
 
-const MOCK_COMMENTS: Comment[] = [
-  {
-    id: "c1",
-    user: "Bảo An",
-    avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=BaoAn",
-    content: "Chúc mừng bạn nhé! Giỏi quá đi 🤩",
-    time: "5 phút trước",
-    isLiked: true,
-  },
-  {
-    id: "c2",
-    user: "Minh Khôi",
-    avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=MinhKhoi",
-    content: "Bạn học bài này trong bao lâu thế? Chỉ mình bí quyết với!",
-    time: "10 phút trước",
-    isLiked: false,
-  },
-];
 
-const MOCK_POSTS: Post[] = [
-  {
-    id: "mock_1",
-    userId: "user_1",
-    user: {
-      name: "Bé Gia Hân",
-      avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=GiaHan",
-      level: 12,
-    },
-    content:
-      "Yeahh! Cuối cùng tớ cũng hoàn thành khóa 'Tiếng Anh Khởi Động' rồi nè các bạn ơi! 🥳 Cảm ơn cô giáo đã giúp đỡ em rất nhiều ạ.",
-    images: [
-      "https://images.unsplash.com/photo-1546410531-bb4caa6b424d?auto=format&fit=crop&w=800&q=80",
-    ],
-    likes: 45,
-    isLiked: true,
-    commentsCount: 2,
-    comments: MOCK_COMMENTS,
-    createdAt: new Date().toISOString(),
-    time: "2 giờ trước",
-    isFeatured: true,
-  },
-  {
-    id: "mock_2",
-    userId: "user_2",
-    user: {
-      name: "Tuấn Tú",
-      avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=TuanTu",
-      level: 5,
-    },
-    content:
-      "Hôm nay mình học được từ mới là 'Astronaut' - Phi hành gia. Có bạn nào muốn làm phi hành gia giống tớ không? 🚀✨",
-    images: [],
-    likes: 8,
-    isLiked: false,
-    commentsCount: 0,
-    comments: [],
-    createdAt: new Date().toISOString(),
-    time: "4 giờ trước",
-    isFeatured: false,
-  },
-];
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -124,7 +67,7 @@ const itemVariants: Variants = {
 export default function CommunityPage() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
-  const [currentUser, setCurrentUser] = useState<any>(null);
+  const [currentUser, setCurrentUser] = useState<SmartRecord | null>(null);
 
   // Create Post States
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -140,21 +83,37 @@ export default function CommunityPage() {
     const fetchData = async () => {
       try {
         setLoading(true);
-        // Mock fetch user profile
-        const userRes = {
-          fullName: "Bạn",
-          avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=Felix",
-          stats: { level: 8 },
-        };
-        setCurrentUser(userRes);
-
-        // Mock fetch posts
-        setTimeout(() => {
-          setPosts(MOCK_POSTS);
-          setLoading(false);
-        }, 1000);
+        const [profileRes, feedRes] = await Promise.all([
+          userService.getProfile().catch(() => null),
+          communityService.getPublicFeed().catch(() => ({ data: [] })),
+        ]);
+        if (profileRes) {
+          setCurrentUser(profileRes);
+        }
+        const rawPosts = Array.isArray(feedRes) ? feedRes : (feedRes?.data ?? []);
+        setPosts(
+          (Array.isArray(rawPosts) ? rawPosts : []).map((p, idx) => ({
+            id: String(p._id ?? p.id ?? idx),
+            userId: String(typeof p.userId === "object" ? p.userId?._id : (p.userId ?? "")),
+            user: {
+              name: p.user?.name || p.author?.fullName || "Học viên",
+              avatar: p.user?.avatar || p.author?.avatar || "",
+              level: Number(p.user?.level ?? 1),
+            },
+            content: p.content || "",
+            images: p.images || [],
+            likes: Array.isArray(p.likes) ? p.likes.length : Number(p.count ?? 0),
+            isLiked: false,
+            commentsCount: p.comments?.length ?? 0,
+            comments: [],
+            createdAt: String(p.createdAt ?? ""),
+            time: p.createdAt ? new Date(p.createdAt).toLocaleDateString("vi-VN") : "Vừa xong",
+            isFeatured: Boolean(p.isFeatured),
+          })),
+        );
       } catch (error) {
         console.error(error);
+      } finally {
         setLoading(false);
       }
     };
@@ -187,7 +146,7 @@ export default function CommunityPage() {
     const newComment: Comment = {
       id: `c_${Date.now()}`,
       user: currentUser?.fullName || "Bạn",
-      avatar: currentUser?.avatar,
+      avatar: currentUser?.avatar || "",
       content: commentInput,
       time: "Vừa xong",
       isLiked: false,
@@ -221,7 +180,7 @@ export default function CommunityPage() {
       userId: "me",
       user: {
         name: currentUser?.fullName || "Bạn",
-        avatar: currentUser?.avatar,
+        avatar: currentUser?.avatar || "",
         level: currentUser?.stats?.level || 1,
       },
       content: newPostContent,

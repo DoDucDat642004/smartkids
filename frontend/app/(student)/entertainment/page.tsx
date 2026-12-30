@@ -1,6 +1,8 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
+import { DEFAULT_AVATAR, DEFAULT_DOC_PREVIEW, DEFAULT_THUMBNAIL } from "@/lib/placeholders";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import {
@@ -39,7 +41,7 @@ const getYouTubeID = (url: string) => {
 
 const BackgroundDecor = ({ type }: { type: string }) => {
   // Mapping loại filter với đường dẫn ảnh
-  const bgImages: any = {
+  const bgImages: Record<string, string> = {
     all: "/images/bg-entertainment.png", // Ảnh rạp phim chung
     cartoon: "/images/bg-cartoon-land.png", // Ảnh công viên hoạt hình
     music: "/images/bg-music-stage.png", // Ảnh sân khấu âm nhạc
@@ -82,19 +84,15 @@ const BackgroundDecor = ({ type }: { type: string }) => {
 export default function EntertainmentPage() {
   const [view, setView] = useState<"TOPICS" | "VIDEOS" | "PLAYER">("TOPICS");
   const [filterType, setFilterType] = useState("all");
-  const [topics, setTopics] = useState<any[]>([]);
-  const [selectedTopic, setSelectedTopic] = useState<any>(null);
-  const [selectedVideo, setSelectedVideo] = useState<any>(null);
+  const [topics, setTopics] = useState<SmartRecord[]>([]);
+  const [selectedTopic, setSelectedTopic] = useState<SmartRecord | null>(null);
+  const [selectedVideo, setSelectedVideo] = useState<SmartRecord | null>(null);
   const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetchTopics();
-  }, [filterType]);
 
   const fetchTopics = async () => {
     setLoading(true);
     try {
-      const res: any = await entertainmentService.getCategories(
+      const res = await entertainmentService.getCategories(
         filterType !== "all" ? filterType : undefined,
       );
       setTopics(res || []);
@@ -105,10 +103,14 @@ export default function EntertainmentPage() {
     }
   };
 
+  useEffect(() => {
+    void Promise.resolve().then(() => fetchTopics());
+  }, [filterType]);
+
   const handleSelectTopic = async (topicId: string) => {
     setLoading(true);
     try {
-      const detail: any = await entertainmentService.getCategoryDetail(topicId);
+      const detail = await entertainmentService.getCategoryDetail(topicId);
       setSelectedTopic(detail);
       setView("VIDEOS");
     } catch (error) {
@@ -222,7 +224,7 @@ export default function EntertainmentPage() {
                     exit={{ opacity: 0, scale: 0.9 }}
                     transition={{ delay: idx * 0.05 }}
                     whileHover={{ y: -8 }}
-                    onClick={() => handleSelectTopic(topic._id)}
+                    onClick={() => topic._id && handleSelectTopic(topic._id)}
                     className="group bg-white/80 backdrop-blur-sm rounded-3xl border border-white/50 shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden flex flex-col h-full"
                   >
                     {/* Image */}
@@ -230,7 +232,7 @@ export default function EntertainmentPage() {
                       <img
                         src={
                           topic.thumbnail ||
-                          "https://via.placeholder.com/400x300"
+                          DEFAULT_AVATAR
                         }
                         alt={topic.title}
                         className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
@@ -320,8 +322,8 @@ export default function EntertainmentPage() {
 
           {/* Video List */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {selectedTopic.videos?.map((video: any, idx: number) => {
-              const ytID = getYouTubeID(video.url);
+            {selectedTopic.videos?.map((video: SmartRecord, idx: number) => {
+              const ytID = getYouTubeID(video.url || "");
 
               return (
                 <div
@@ -351,8 +353,8 @@ export default function EntertainmentPage() {
                     {/* Duration */}
                     {video.duration && (
                       <span className="absolute bottom-2 right-2 bg-black/70 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">
-                        {Math.floor(video.duration / 60)}:
-                        {(video.duration % 60).toString().padStart(2, "0")}
+                        {Math.floor(Number(video.duration) / 60)}:
+                        {(Number(video.duration) % 60).toString().padStart(2, "0")}
                       </span>
                     )}
                   </div>
@@ -378,7 +380,7 @@ export default function EntertainmentPage() {
 
   return (
     <VideoPlayerView
-      video={selectedVideo}
+      video={selectedVideo || {}}
       onBack={() => {
         setSelectedVideo(null);
         setView("VIDEOS");
@@ -391,14 +393,14 @@ function VideoPlayerView({
   video,
   onBack,
 }: {
-  video: any;
+  video: SmartRecord;
   onBack: () => void;
 }) {
   const playerRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const [playedSeconds, setPlayedSeconds] = useState(0);
   const [dualSub, setDualSub] = useState(true);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
   const [, setError] = useState<string | null>(null);
   const [, setIsLoading] = useState(true);
   const [useFallback, setUseFallback] = useState(false);
@@ -406,22 +408,22 @@ function VideoPlayerView({
   const transcript = video.transcript || [];
 
   useEffect(() => {
-    setMounted(true);
-  }, []);
-  useEffect(() => {
-    setPlaying(false);
-    setPlayedSeconds(0);
-    setError(null);
-    setIsLoading(true);
-    setUseFallback(false);
+    const frame = requestAnimationFrame(() => {
+      setPlaying(false);
+      setPlayedSeconds(0);
+      setError(null);
+      setIsLoading(true);
+      setUseFallback(false);
+    });
+    return () => cancelAnimationFrame(frame);
   }, [video._id]);
 
-  const activeLineIndex = transcript.findIndex((line: any, i: number) => {
+  const activeLineIndex = transcript.findIndex((line, i: number) => {
     const next = transcript[i + 1];
     return playedSeconds >= line.start && (!next || playedSeconds < next.start);
   });
 
-  const youtubeId = getYouTubeID(video.url);
+  const youtubeId = getYouTubeID(video.url || "");
 
   if (!mounted) return <div className="h-screen bg-slate-950" />;
 
@@ -511,14 +513,14 @@ function VideoPlayerView({
         </div>
 
         <div className="flex-1 overflow-y-auto p-4 space-y-2 bg-white">
-          {transcript.map((line: any, i: number) => {
+          {transcript.map((line: SmartRecord, i: number) => {
             const isActive = i === activeLineIndex;
             return (
               <div
                 key={i}
                 onClick={() => {
                   if (playerRef.current) {
-                    playerRef.current.currentTime = line.start;
+                    playerRef.current.currentTime = Number(line.start ?? 0);
                     setPlaying(true);
                   }
                 }}

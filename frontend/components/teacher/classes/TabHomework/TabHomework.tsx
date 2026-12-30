@@ -17,35 +17,48 @@ import { motion, AnimatePresence } from "framer-motion";
 // Import Component Form tách riêng
 import HomeworkBuilder, { type HomeworkData } from "./HomeworkBuilder";
 
-const MOCK_ASSIGNMENTS = [
-  {
-    id: 1,
-    title: "Bài tập về thì Hiện tại đơn",
-    desc: "Hoàn thành 20 câu trắc nghiệm trong file đính kèm.",
-    deadline: "2023-11-25T23:59",
-    createdAt: "2023-11-20",
-    submitted: 18,
-    totalStudents: 20,
-    status: "OPEN",
-    type: "QUIZ",
-    points: 10,
-  },
-  {
-    id: 2,
-    title: "Quay video giới thiệu bản thân",
-    desc: "Quay video ngắn 2 phút nói về sở thích của em.",
-    deadline: "2023-11-22T20:00",
-    createdAt: "2023-11-18",
-    submitted: 20,
-    totalStudents: 20,
-    status: "GRADED",
-    type: "VIDEO",
-    points: 100,
-  },
-];
+
+interface HomeworkAssignmentItem {
+  id: number | string;
+  title: string;
+  desc: string;
+  deadline: string;
+  createdAt: string;
+  submitted: number;
+  totalStudents: number;
+  status: string;
+  type: string;
+  points?: number;
+}
+
+function StatCard({
+  icon: Icon,
+  label,
+  value,
+  color,
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: string | number;
+  color: string;
+}) {
+  return (
+    <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-4">
+      <div
+        className={`w-12 h-12 rounded-full flex items-center justify-center ${color}`}
+      >
+        <Icon size={24} />
+      </div>
+      <div>
+        <p className="text-slate-400 text-xs font-bold uppercase">{label}</p>
+        <p className="text-2xl font-black text-slate-800">{value}</p>
+      </div>
+    </div>
+  );
+}
 
 export default function TabHomework() {
-  const [assignments, setAssignments] = useState(MOCK_ASSIGNMENTS);
+  const [assignments, setAssignments] = useState<HomeworkAssignmentItem[]>([]);
   const [showModal, setShowModal] = useState(false);
 
   // Xử lý khi tạo mới thành công
@@ -67,30 +80,7 @@ export default function TabHomework() {
     setShowModal(false);
   };
 
-  // Helper UI Components
-  const StatCard = ({
-    icon: Icon,
-    label,
-    value,
-    color,
-  }: {
-    icon: LucideIcon;
-    label: string;
-    value: string | number;
-    color: string;
-  }) => (
-    <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-4">
-      <div
-        className={`w-12 h-12 rounded-full flex items-center justify-center ${color}`}
-      >
-        <Icon size={24} />
-      </div>
-      <div>
-        <p className="text-slate-400 text-xs font-bold uppercase">{label}</p>
-        <p className="text-2xl font-black text-slate-800">{value}</p>
-      </div>
-    </div>
-  );
+
 
   return (
     <div className="min-h-screen bg-slate-50 p-6 font-sans">

@@ -98,7 +98,6 @@ export default function RecruitmentPage() {
     // Call API update status here
     alert(`Đã cập nhật trạng thái: ${newStatus}`);
 
-    // Giả lập update UI
     if (selectedCandidate) {
       setSelectedCandidate({ ...selectedCandidate, status: newStatus });
     }

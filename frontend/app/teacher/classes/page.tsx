@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -30,7 +31,7 @@ interface TeacherClass {
   description?: string;
   type: "COURSE" | "EXAM_PREP";
   isActive: boolean;
-  students?: any[];
+  students?: SmartRecord[];
   baseCourseId?: { title: string };
   scheduleDescription?: string;
   startDate?: string;
@@ -46,7 +47,7 @@ const ClassModal = ({
 }: {
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (data: any) => void;
+  onSubmit: (data: SmartRecord) => void;
   initialData?: TeacherClass | null;
 }) => {
   const [formData, setFormData] = useState({
@@ -60,6 +61,7 @@ const ClassModal = ({
   });
 
   useEffect(() => {
+    const frame = requestAnimationFrame(() => {
     if (initialData) {
       setFormData({
         name: initialData.name || "",
@@ -85,6 +87,8 @@ const ClassModal = ({
         scheduleDescription: "",
       });
     }
+    });
+    return () => cancelAnimationFrame(frame);
   }, [initialData, isOpen]);
 
   if (!isOpen) return null;
@@ -131,7 +135,7 @@ const ClassModal = ({
                 className="w-full border border-slate-200 p-3 rounded-xl text-sm font-semibold focus:border-blue-500 outline-none bg-white cursor-pointer"
                 value={formData.type}
                 onChange={(e) =>
-                  setFormData({ ...formData, type: e.target.value as any })
+                  setFormData({ ...formData, type: e.target.value as typeof formData.type })
                 }
               >
                 <option value="COURSE">Lớp theo khóa (Course-based)</option>
@@ -307,7 +311,7 @@ export default function TeacherClassesPage() {
   };
 
   useEffect(() => {
-    fetchData();
+    void Promise.resolve().then(() => fetchData());
   }, []);
 
   const openCreateModal = () => {
@@ -321,11 +325,11 @@ export default function TeacherClassesPage() {
     setIsModalOpen(true);
   };
 
-  const handleSubmitClass = (formData: any) => {
+  const handleSubmitClass = (formData: SmartRecord) => {
     if (editingClass) {
       setClasses(
         classes.map((c) =>
-          c._id === editingClass._id ? { ...c, ...formData } : c,
+          c._id === editingClass._id ? ({ ...c, ...formData } as TeacherClass) : c,
         ),
       );
       alert("Đã cập nhật thông tin lớp học!");
@@ -335,9 +339,9 @@ export default function TeacherClassesPage() {
         _id: `new_${Date.now()}`,
         isActive: true,
         students: [],
-        tutorId: { fullName: "Tôi (Admin)" },
+        tutorId: { _id: "me", fullName: "Tôi (Admin)" },
       };
-      setClasses([newClass, ...classes]);
+      setClasses([newClass as TeacherClass, ...classes]);
       alert("Đã tạo lớp học mới thành công!");
     }
     setIsModalOpen(false);

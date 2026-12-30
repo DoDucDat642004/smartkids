@@ -1,42 +1,34 @@
+import { ApiPayload, SmartRecord, TranscriptLine, UploadResult } from "@/types/domain";
 import api from "@/utils/api";
 
-interface MediaItem {
+export interface MediaItem {
   _id: string;
   title?: string;
   name?: string;
   type: string;
   url: string;
+  provider?: string;
   thumbnail?: string;
+  duration?: number;
+  size?: number | string;
+  tags?: string[];
+  transcript?: TranscriptLine[];
+  createdAt?: string | Date;
 }
 
-
 export const mediaService = {
-  // Lấy danh sách
-  getAll: async (params?: { type?: string; search?: string }) => {
-    return api.get<MediaItem[], MediaItem[]>("/media", { params });
-  },
-
-  // Tạo mới
-  create: async (data: any) => {
-    return api.post("/media", data);
-  },
-
-  // Cập nhật
-  update: async (id: string, data: any) => {
-    return api.put(`/media/${id}`, data);
-  },
-
-  // Xóa
-  delete: async (id: string) => {
-    return api.delete(`/media/${id}`);
-  },
-
-  uploadFile: async (file: File) => {
+  getAll: async (params?: { type?: string; search?: string }) =>
+    api.get<MediaItem[], MediaItem[]>("/media", { params }),
+  create: async (data: ApiPayload) => api.post<MediaItem>("/media", data),
+  update: async (id: string, data: ApiPayload) =>
+    api.put<MediaItem>(`/media/${id}`, data),
+  delete: async (id: string) => api.delete<SmartRecord>(`/media/${id}`),
+  uploadFile: async (file: File): Promise<UploadResult> => {
     const formData = new FormData();
     formData.append("file", file);
-
-    return api.post("/files/upload", formData, {
+    const res = await api.post<UploadResult | string>("/files/upload", formData, {
       headers: { "Content-Type": "multipart/form-data" },
     });
+    return typeof res === "string" ? { url: res } : res;
   },
 };

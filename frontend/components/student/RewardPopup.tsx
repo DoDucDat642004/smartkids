@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { motion, AnimatePresence } from "framer-motion";
 import { Star, Gift, ArrowRight } from "lucide-react";
@@ -8,7 +9,7 @@ import { useEffect, useState } from "react";
 interface RewardData {
   gold?: number;
   xp?: number;
-  items?: any[];
+  items?: SmartRecord[];
   bonus?: number;
 }
 
@@ -22,7 +23,14 @@ export default function RewardPopup({ type, data, onClose }: Props) {
   const [windowSize, setWindowSize] = useState({ width: 0, height: 0 });
 
   useEffect(() => {
-    setWindowSize({ width: window.innerWidth, height: window.innerHeight });
+    const updateSize = () =>
+      setWindowSize({ width: window.innerWidth, height: window.innerHeight });
+    const frame = requestAnimationFrame(updateSize);
+    window.addEventListener("resize", updateSize);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", updateSize);
+    };
   }, []);
 
   // Xác định tiêu đề dựa trên loại phần thưởng
@@ -97,7 +105,7 @@ export default function RewardPopup({ type, data, onClose }: Props) {
                   <Gift size={18} /> Quà tặng vật phẩm
                 </p>
                 <div className="flex justify-center gap-3 flex-wrap">
-                  {data.items.map((item: any, index: number) => (
+                  {data.items.map((item: SmartRecord, index: number) => (
                     <div
                       key={index}
                       className="w-16 h-16 bg-white rounded-xl shadow-sm border border-purple-100 p-2 flex items-center justify-center relative group"

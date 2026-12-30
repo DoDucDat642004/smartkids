@@ -1,3 +1,4 @@
+import { type QueryParams, type PayloadRecord } from 'src/common/interfaces/authenticated-request.interface';
 import { escapeRegex } from 'src/common/utils/regex.util';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Question } from './entities/question.entity';
@@ -10,15 +11,13 @@ export class QuestionsService {
     @InjectModel(Question.name) private questionModel: Model<Question>,
   ) {}
 
-  // 1. Tạo mới
-  async create(createQuestionDto: any): Promise<Question> {
+  async create(createQuestionDto: PayloadRecord): Promise<Question> {
     const newQuestion = new this.questionModel(createQuestionDto);
     return newQuestion.save();
   }
 
-  // 2. Lấy danh sách (tìm kiếm & lọc)
-  async findAll(query: any): Promise<Question[]> {
-    const filter: any = {};
+  async findAll(query: QueryParams): Promise<Question[]> {
+    const filter: Record<string, unknown> = {};
 
     if (query.type) filter.type = query.type;
     if (query.difficulty) filter.difficulty = query.difficulty;
@@ -29,22 +28,19 @@ export class QuestionsService {
     return this.questionModel.find(filter).sort({ createdAt: -1 }).exec();
   }
 
-  // 3. Lấy chi tiết 1 câu
   async findOne(id: string): Promise<Question> {
     const question = await this.questionModel.findById(id).exec();
     if (!question) throw new NotFoundException('Question not found');
     return question;
   }
 
-  // 4. Cập nhật
-  async update(id: string, updateQuestionDto: any) {
+  async update(id: string, updateQuestionDto: PayloadRecord) {
     return this.questionModel
       .findByIdAndUpdate(id, updateQuestionDto, { new: true })
       .exec();
   }
 
-  // 5. Xóa
-  async remove(id: string): Promise<any> {
+  async remove(id: string): Promise<unknown> {
     return this.questionModel.findByIdAndDelete(id).exec();
   }
 }

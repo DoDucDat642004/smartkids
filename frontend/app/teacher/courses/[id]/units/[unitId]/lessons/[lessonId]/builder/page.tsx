@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
@@ -27,31 +28,31 @@ import { mediaService } from "@/services/media.service";
 import { practiceService } from "@/services/practice.service";
 import ItemEditModal from "@/components/teacher/course/unit/ItemEditModal";
 
-const ResourcePickerModal = ({ isOpen, onClose, type, onSelect }: any) => {
-  const [items, setItems] = useState<any[]>([]);
+interface BuilderActivity {
+  _id?: string;
+  id?: string | number;
+  name?: string;
+  title?: string;
+  type: string;
+  content?: string;
+  data?: SmartRecord;
+  config?: SmartRecord;
+}
+
+const ResourcePickerModal = ({ isOpen, onClose, type, onSelect }: { isOpen: boolean; onClose: () => void; type: string; onSelect: (item: SmartRecord) => void }) => {
+  const [items, setItems] = useState<SmartRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState("");
   const [source, setSource] = useState<"PRACTICE" | "BANK" | "MEDIA">(
     "PRACTICE",
   );
 
-  useEffect(() => {
-    if (isOpen) {
-      if (type === "MEDIA") setSource("MEDIA");
-      else setSource("PRACTICE");
-      setSearch("");
-    }
-  }, [isOpen, type]);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    fetchData();
-  }, [source, search, isOpen]);
 
   const fetchData = async () => {
     setLoading(true);
     try {
-      let data: any = [];
+      let data: SmartRecord[] = [];
       if (source === "PRACTICE") {
         data = await practiceService.getAll();
       } else if (source === "BANK") {
@@ -62,7 +63,7 @@ const ResourcePickerModal = ({ isOpen, onClose, type, onSelect }: any) => {
 
       if (source === "PRACTICE" && search) {
         data = data.filter(
-          (d: any) =>
+          (d: SmartRecord) =>
             (d.content &&
               d.content.toLowerCase().includes(search.toLowerCase())) ||
             (d.type && d.type.toLowerCase().includes(search.toLowerCase())),
@@ -75,6 +76,20 @@ const ResourcePickerModal = ({ isOpen, onClose, type, onSelect }: any) => {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const frame = requestAnimationFrame(() => {
+      setSource(type === "MEDIA" ? "MEDIA" : "PRACTICE");
+      setSearch("");
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [isOpen, type]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    void Promise.resolve().then(() => fetchData());
+  }, [source, search, isOpen]);
 
   if (!isOpen) return null;
 
@@ -133,7 +148,7 @@ const ResourcePickerModal = ({ isOpen, onClose, type, onSelect }: any) => {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {items.map((item: any) => (
+              {items.map((item: SmartRecord) => (
                 <div
                   key={item._id}
                   className="bg-white border p-3 rounded-xl hover:shadow-md cursor-pointer flex gap-3 group"
@@ -177,8 +192,16 @@ const ActivityItem = ({
   onDelete,
   onMove,
   onRequestMedia,
-}: any) => {
-  const handleChange = (field: string, value: any) => {
+}: {
+  index: number;
+  activity: BuilderActivity;
+  total: number;
+  onChange: (index: number, val: BuilderActivity) => void;
+  onDelete: (index: number) => void;
+  onMove: (index: number, dir: number) => void;
+  onRequestMedia: (idx: number, field: string) => void;
+}) => {
+  const handleChange = (field: string, value: unknown) => {
     onChange(index, {
       ...activity,
       data: { ...activity.data, [field]: value },
@@ -187,8 +210,8 @@ const ActivityItem = ({
 
   // Helper cho Quiz
   const handleOptionChange = (i: number, val: string) => {
-    const newOpts = [...(activity.data.options || [])];
-    newOpts[i].text = val;
+    const newOpts = [...(activity.data?.options || [])];
+    newOpts[i] = { ...newOpts[i], text: val };
     handleChange("options", newOpts);
   };
 
@@ -255,14 +278,14 @@ const ActivityItem = ({
             onChange={(e) => handleChange("question", e.target.value)}
             placeholder="Câu hỏi..."
           />
-          {options.map((opt: any, idx: number) => (
+          {options.map((opt: SmartRecord, idx: number) => (
             <div
               key={idx}
               className={`flex gap-2 items-center p-2 rounded border ${opt.isCorrect ? "bg-green-50 border-green-200" : "bg-white"}`}
             >
               <button
                 onClick={() => {
-                  const newOpts = options.map((o: any, i: number) => ({
+                  const newOpts = options.map((o: SmartRecord, i: number) => ({
                     ...o,
                     isCorrect: i === idx,
                   }));
@@ -284,7 +307,7 @@ const ActivityItem = ({
                 onClick={() =>
                   handleChange(
                     "options",
-                    options.filter((_: any, i: number) => i !== idx),
+                    options.filter((_: SmartRecord, i: number) => i !== idx),
                   )
                 }
                 className="text-gray-400 hover:text-red-500"
@@ -374,15 +397,15 @@ export default function LessonBuilderPage() {
   const params = useParams();
   const { lessonId } = params as { lessonId: string };
 
-  const [activities, setActivities] = useState<any[]>([]);
+  const [activities, setActivities] = useState<BuilderActivity[]>([]);
 
-  const [lessonData, setLessonData] = useState<any>(null);
+  const [lessonData, setLessonData] = useState<SmartRecord | import('@/services/course.service').LessonDetail | null>(null);
 
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
 
   // Modal State
-  const [pickerConfig, setPickerConfig] = useState<any>({
+  const [pickerConfig, setPickerConfig] = useState<SmartRecord>({
     isOpen: false,
     type: "QUESTION",
   });
@@ -392,10 +415,10 @@ export default function LessonBuilderPage() {
     if (!lessonId) return;
     const fetchLessonData = async () => {
       try {
-        const lesson: any = await courseService.getLesson(lessonId);
+        const lesson = await courseService.getLesson(lessonId);
         if (lesson) {
           setLessonData(lesson);
-          setActivities(lesson.activities || []);
+          setActivities((lesson.activities || []) as BuilderActivity[]);
         }
       } catch (error) {
         console.error(error);
@@ -408,7 +431,7 @@ export default function LessonBuilderPage() {
 
   // Actions CRUD
   const addActivity = (type: string) => {
-    let initialData = {};
+    let initialData: SmartRecord = {};
     if (type === "quiz")
       initialData = {
         question: "",
@@ -423,7 +446,7 @@ export default function LessonBuilderPage() {
     ]);
   };
 
-  const updateActivity = (index: number, val: any) => {
+  const updateActivity = (index: number, val: BuilderActivity) => {
     const newActs = [...activities];
     newActs[index] = val;
     setActivities(newActs);
@@ -456,7 +479,7 @@ export default function LessonBuilderPage() {
   };
 
   // Modal Handlers
-  const handleResourceSelect = (item: any) => {
+  const handleResourceSelect = (item: SmartRecord) => {
     // Logic map data từ ResourcePicker
     const type = item.type ? item.type.toUpperCase() : "UNKNOWN";
     const newAct = {
@@ -539,7 +562,7 @@ export default function LessonBuilderPage() {
             activity={act}
             onChange={updateActivity}
             onDelete={deleteActivity}
-            onMove={moveActivity} // 🔥 Truyền hàm move
+            onMove={moveActivity}
             onRequestMedia={(idx: number, field: string) =>
               setPickerConfig({
                 isOpen: true,
@@ -590,8 +613,8 @@ export default function LessonBuilderPage() {
 
       {/* RESOURCE PICKER MODAL */}
       <ResourcePickerModal
-        isOpen={pickerConfig.isOpen}
-        type={pickerConfig.type}
+        isOpen={Boolean(pickerConfig.isOpen)}
+        type={pickerConfig.type || "MEDIA"}
         onClose={() => setPickerConfig({ ...pickerConfig, isOpen: false })}
         onSelect={handleResourceSelect}
       />
@@ -601,12 +624,12 @@ export default function LessonBuilderPage() {
         <ItemEditModal
           isOpen={true}
           type="lesson"
-          data={lessonData}
+          data={lessonData as SmartRecord}
           onClose={() => setSettingModalOpen(false)}
           onSave={() => {
             courseService
               .getLesson(lessonId)
-              .then((res: any) => setLessonData(res));
+              .then((res) => setLessonData(res));
           }}
         />
       )}

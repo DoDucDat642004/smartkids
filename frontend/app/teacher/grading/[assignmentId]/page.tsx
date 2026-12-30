@@ -30,41 +30,6 @@ interface Submission {
   feedback?: string;
 }
 
-const MOCK_SUBMISSIONS: Submission[] = [
-  {
-    id: "sub1",
-    studentId: "s1",
-    studentName: "Nguyễn Văn An",
-    avatar: "https://i.pravatar.cc/150?img=11",
-    submittedAt: "10:30 - 20/10/2023",
-    status: "ON_TIME",
-    type: "TEXT",
-    content:
-      "My hobby is playing football. I usually play with my friends on weekends. It helps me stay healthy and make new friends. I also like watching football matches on TV.",
-    grade: 8.5,
-    feedback: "Good vocabulary, but check your grammar.",
-  },
-  {
-    id: "sub2",
-    studentId: "s2",
-    studentName: "Trần Thị Bình",
-    avatar: "https://i.pravatar.cc/150?img=5",
-    submittedAt: "23:59 - 20/10/2023",
-    status: "LATE",
-    type: "FILE",
-    content: "https://example.com/essay.pdf",
-  },
-  {
-    id: "sub3",
-    studentId: "s3",
-    studentName: "Lê Văn Cường",
-    avatar: "https://i.pravatar.cc/150?img=3",
-    submittedAt: "09:15 - 21/10/2023",
-    status: "ON_TIME",
-    type: "AUDIO",
-    content: "audio_sample.mp3",
-  },
-];
 
 export default function GradingInterface() {
   const router = useRouter();
@@ -72,14 +37,29 @@ export default function GradingInterface() {
   const [currentGrade, setCurrentGrade] = useState<string>("");
   const [currentFeedback, setCurrentFeedback] = useState("");
 
-  const student = MOCK_SUBMISSIONS[currentIndex];
-  const totalStudents = MOCK_SUBMISSIONS.length;
+  const [submissions] = useState<Submission[]>([]);
+  const student = submissions[currentIndex];
+  const totalStudents = submissions.length;
 
   // Load data khi chuyển học sinh
   useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+    if (!student) return;
     setCurrentGrade(student.grade ? student.grade.toString() : "");
     setCurrentFeedback(student.feedback || "");
+    });
+    return () => cancelAnimationFrame(frame);
   }, [currentIndex, student]);
+
+  if (!student) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 p-8">
+        <div className="bg-white p-8 rounded-2xl border border-slate-200 text-center text-slate-500">
+          Chưa có bài nộp nào cần chấm cho bài tập này.
+        </div>
+      </div>
+    );
+  }
 
   const handleNext = () => {
     if (currentIndex < totalStudents - 1) setCurrentIndex((prev) => prev + 1);

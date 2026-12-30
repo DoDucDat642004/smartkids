@@ -220,7 +220,7 @@ export default function CoursesPage() {
             ].map((tab) => (
               <button
                 key={tab.id}
-                onClick={() => setFilter(tab.id as any)}
+                onClick={() => setFilter(tab.id as typeof filter)}
                 className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition ${
                   filter === tab.id
                     ? "bg-slate-800 text-white"

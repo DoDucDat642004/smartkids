@@ -1,3 +1,4 @@
+import { type QueryParams, type PayloadRecord } from 'src/common/interfaces/authenticated-request.interface';
 import {
   forwardRef,
   Inject,
@@ -30,16 +31,15 @@ export class PracticeService {
     private gamificationService: GamificationService,
   ) {}
 
-  // 1. ADMIN: QUẢN LÝ CÂU HỎI (CRUD)
-  async create(dto: any) {
+  async create(dto: PayloadRecord) {
     return new this.questionModel(dto).save();
   }
 
-  async findAll(query: any) {
+  async findAll(query: QueryParams) {
     return this.questionModel.find(query).sort({ createdAt: -1 }).exec();
   }
 
-  async update(id: string, dto: any) {
+  async update(id: string, dto: PayloadRecord) {
     return this.questionModel.findByIdAndUpdate(id, dto, { new: true });
   }
 
@@ -47,7 +47,6 @@ export class PracticeService {
     return this.questionModel.findByIdAndDelete(id);
   }
 
-  // 2. CLIENT: CHUẨN BỊ GAME
 
   // Lấy danh sách chủ đề (để hiện ở trang chọn bài)
   async getTopics(type: string) {
@@ -66,7 +65,7 @@ export class PracticeService {
 
   // Lấy danh sách câu hỏi ngẫu nhiên cho 1 lượt chơi
   async getGameQuestions(type: string, topic: string, limit = 10) {
-    const matchQuery: any = { type };
+    const matchQuery: Record<string, unknown> = { type };
 
     if (topic && topic !== 'ALL') {
       matchQuery.topic = topic;
@@ -79,7 +78,6 @@ export class PracticeService {
     ]);
   }
 
-  // 3. CLIENT: KẾT THÚC GAME & THƯỞNG
 
   async completePractice(
     userId: string,
@@ -87,8 +85,8 @@ export class PracticeService {
       gameType: string;
       topic: string;
       score: number;
-      earnedGold;
-      earnedXP;
+      earnedGold?: number;
+      earnedXP?: number;
     },
   ) {
     const { gameType, topic, score, earnedGold, earnedXP } = dto;
@@ -148,11 +146,13 @@ export class PracticeService {
     };
   }
 
-  // 4. CLIENT: THỐNG KÊ & BẢNG XẾP HẠNG
 
   // Lấy điểm cao nhất của User ở từng game
-  async getUserStats(userId: string) {
-    const stats = await this.gameResultModel.aggregate([
+  async getUserStats(userId: string): Promise<Record<string, number>> {
+    const stats = await this.gameResultModel.aggregate<{
+      _id: string;
+      highScore: number;
+    }>([
       { $match: { userId } },
       {
         $group: {
@@ -162,7 +162,7 @@ export class PracticeService {
       },
     ]);
 
-    return stats.reduce((acc, curr) => {
+    return stats.reduce<Record<string, number>>((acc, curr) => {
       acc[curr._id] = curr.highScore;
       return acc;
     }, {});

@@ -4,7 +4,7 @@ import { UpdateSupportDto } from './dto/update-support.dto';
 
 @Injectable()
 export class SupportService {
-  create(createSupportDto: CreateSupportDto) {
+  create(_createSupportDto: CreateSupportDto) {
     return 'This action adds a new support';
   }
 
@@ -16,7 +16,7 @@ export class SupportService {
     return `This action returns a #${id} support`;
   }
 
-  update(id: number, updateSupportDto: UpdateSupportDto) {
+  update(id: number, _updateSupportDto: UpdateSupportDto) {
     return `This action updates a #${id} support`;
   }
 

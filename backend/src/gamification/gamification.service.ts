@@ -1,3 +1,4 @@
+import { type PayloadRecord } from 'src/common/interfaces/authenticated-request.interface';
 import {
   BadRequestException,
   forwardRef,
@@ -45,39 +46,39 @@ export class GamificationService {
     private userProcessModel: Model<UserProcessDocument>,
   ) {}
 
-  async createQuest(data: any) {
+  async createQuest(data: PayloadRecord) {
     return new this.questModel(data).save();
   }
   async getQuests() {
     return this.questModel.find().exec();
   }
-  async updateQuest(id: string, data: any) {
+  async updateQuest(id: string, data: PayloadRecord) {
     return this.questModel.findByIdAndUpdate(id, data, { new: true }).exec();
   }
   async deleteQuest(id: string) {
     return this.questModel.findByIdAndDelete(id).exec();
   }
 
-  async createLevel(data: any) {
+  async createLevel(data: PayloadRecord) {
     return new this.levelModel(data).save();
   }
   async getLevels() {
     return this.levelModel.find().sort({ level: 1 }).exec();
   }
-  async updateLevel(id: string, data: any) {
+  async updateLevel(id: string, data: PayloadRecord) {
     return this.levelModel.findByIdAndUpdate(id, data, { new: true }).exec();
   }
   async deleteLevel(id: string) {
     return this.levelModel.findByIdAndDelete(id).exec();
   }
 
-  async createAchievement(data: any) {
+  async createAchievement(data: PayloadRecord) {
     return new this.achievementModel(data).save();
   }
   async getAchievements() {
     return this.achievementModel.find().exec();
   }
-  async updateAchievement(id: string, data: any) {
+  async updateAchievement(id: string, data: PayloadRecord) {
     return this.achievementModel
       .findByIdAndUpdate(id, data, { new: true })
       .exec();

@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 import { useState, useEffect } from "react";
 import { X, Save, Loader2, Layout } from "lucide-react";
 import { QuestionFormState } from "../types";
@@ -13,7 +14,12 @@ export default function QuestionFormModal({
   onClose,
   onSubmit,
   initialData,
-}: any) {
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  onSubmit: (form: QuestionFormState) => void | Promise<void>;
+  initialData?: QuestionFormState | null;
+}) {
   const [loading, setLoading] = useState(false);
 
   const defaultForm: QuestionFormState = {
@@ -32,9 +38,12 @@ export default function QuestionFormModal({
   const [form, setForm] = useState<QuestionFormState>(defaultForm);
 
   useEffect(() => {
+    const frame = requestAnimationFrame(() => {
     if (isOpen) {
       setForm(initialData || defaultForm);
     }
+    });
+    return () => cancelAnimationFrame(frame);
   }, [isOpen, initialData]);
 
   const handleSubmit = async () => {

@@ -90,16 +90,13 @@ export default function AssignmentsPage() {
   );
 
   const filteredList = ASSIGNMENTS.filter((item) => {
-    // 1. Filter by Tab (Status)
     const isTodo = item.status === "PENDING" || item.status === "LATE";
     if (activeTab === "TODO" && !isTodo) return false;
     if (activeTab === "DONE" && isTodo) return false;
 
-    // 2. Filter by Search Query
     if (!item.title.toLowerCase().includes(searchQuery.toLowerCase()))
       return false;
 
-    // 3. Filter by Source
     if (sourceFilter !== "ALL" && item.source !== sourceFilter) return false;
 
     return true;

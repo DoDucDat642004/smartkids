@@ -22,7 +22,7 @@ export class CommunityService {
       .exec();
   }
 
-  async updatePostLike(id: string, liked: boolean) {
+  async updatePostLike(id: string, _liked: boolean) {
     const post = await this.postModel.findById(id);
     const like = (post ? post.likes : 0) + 1;
     return this.postModel.findByIdAndUpdate(id, { like }, { new: true }).exec();

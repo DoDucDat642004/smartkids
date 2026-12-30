@@ -1,8 +1,8 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import { Unit, Lesson } from "./ts/types";
-import { MOCK_UNITS } from "./ts/mock-data";
 
 // Import components
 import UnitAccordion from "./UnitAccordion";
@@ -11,13 +11,13 @@ import CreateLessonModal from "./modals/CreateLessonModal";
 
 // MAIN COMPONENT
 export default function TabClasswork({
-  units = MOCK_UNITS,
+  units = [],
   classId,
 }: {
-  units?: Unit[] | any;
+  units?: Unit[];
   classId: string;
 }) {
-  const [data, setData] = useState<Unit[]>(units || MOCK_UNITS);
+  const [data, setData] = useState<Unit[]>(units || []);
 
   // Modal States
   const [isUnitModalOpen, setIsUnitModalOpen] = useState(false);
@@ -48,7 +48,7 @@ export default function TabClasswork({
     }
   };
 
-  const handleAddLesson = (lessonData: any) => {
+  const handleAddLesson = (lessonData: { title: string; type: 'LIVE' | 'VIDEO' | 'EXAM'; startTime?: string; duration?: string; meetingLink?: string }) => {
     if (!activeUnitId) return;
     const newLesson: Lesson = {
       id: `L${Date.now()}`,

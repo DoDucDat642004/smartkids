@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord, IconComponent } from "@/types/domain";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -156,7 +157,7 @@ export default function ReviewAssignmentPage({
                     <span className="font-bold block mb-1">
                       Nhận xét của giáo viên:
                     </span>
-                    <p className="leading-relaxed">"{REVIEW_DATA.feedback}"</p>
+                    <p className="leading-relaxed">&quot;{REVIEW_DATA.feedback}&quot;</p>
                   </div>
                 </div>
               )}
@@ -321,7 +322,7 @@ export default function ReviewAssignmentPage({
   );
 }
 
-function StatBox({ label, value, icon: Icon, color, isText = false }: any) {
+function StatBox({ label, value, icon: Icon, color, isText = false }: { label: string; value: React.ReactNode; icon: IconComponent; color: string; isText?: boolean }) {
   return (
     <div className="bg-slate-50 p-3 rounded-2xl border border-slate-100 flex flex-col items-center justify-center text-center">
       <div
@@ -339,7 +340,7 @@ function StatBox({ label, value, icon: Icon, color, isText = false }: any) {
   );
 }
 
-function MessageCircleIcon({ size = 24, ...props }: any) {
+function MessageCircleIcon({ size = 24, ...props }: React.SVGProps<SVGSVGElement> & { size?: number }) {
   return (
     <svg
       width={size}
@@ -358,7 +359,7 @@ function MessageCircleIcon({ size = 24, ...props }: any) {
   );
 }
 
-function FileQuestionIcon({ size = 24, ...props }: any) {
+function FileQuestionIcon({ size = 24, ...props }: React.SVGProps<SVGSVGElement> & { size?: number }) {
   return (
     <svg
       width={size}

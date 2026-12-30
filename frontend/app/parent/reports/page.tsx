@@ -235,8 +235,8 @@ export default function ParentReportsPage() {
               Nhận xét tháng 11
             </h3>
             <p className="text-blue-100 text-sm mb-4 relative z-10 opacity-90 leading-relaxed">
-              "Bé An có tiến bộ vượt bậc ở kỹ năng Nghe. Tuy nhiên cần luyện tập
-              thêm phần Viết để tránh các lỗi ngữ pháp cơ bản."
+              &quot;Bé An có tiến bộ vượt bậc ở kỹ năng Nghe. Tuy nhiên cần luyện tập
+              thêm phần Viết để tránh các lỗi ngữ pháp cơ bản.&quot;
             </p>
             <div className="flex items-center gap-3 relative z-10 border-t border-blue-500 pt-4 mt-2">
               <img
@@ -315,7 +315,7 @@ export default function ParentReportsPage() {
                               <span className="shrink-0 text-blue-500 font-bold">
                                 GV:
                               </span>{" "}
-                              "{row.feedback}"
+                              &quot;{row.feedback}&quot;
                             </p>
                           )}
                         </td>

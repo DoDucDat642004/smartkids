@@ -1,31 +1,31 @@
 "use client";
 
-import { useState, useRef } from "react";
-import {
-  Plus,
-  Trash2,
-  Save,
-  Video,
-  Upload,
-  Sparkles,
-  Languages,
-} from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { Languages, Plus, Save, Sparkles, Trash2, Upload } from "lucide-react";
+import api from "@/utils/api";
+
+export interface TranscriptLine {
+  start: number;
+  end: number;
+  en: string;
+  vi: string;
+}
 
 const parseSRT = (text: string) => {
   const regex =
     /(\d+)\n(\d{2}:\d{2}:\d{2},\d{3}) --> (\d{2}:\d{2}:\d{2},\d{3})\n([\s\S]*?)(?=\n\n|\n$|$)/g;
-  const parts = [];
-  let match;
+  const parts: Array<{ start: number; end: number; text: string }> = [];
   const timeToSeconds = (t: string) => {
     const [h, m, s] = t.split(":");
     const [sec, ms] = s.split(",");
     return (
-      parseInt(h) * 3600 +
-      parseInt(m) * 60 +
-      parseInt(sec) +
-      parseInt(ms) / 1000
+      parseInt(h, 10) * 3600 +
+      parseInt(m, 10) * 60 +
+      parseInt(sec, 10) +
+      parseInt(ms, 10) / 1000
     );
   };
+  let match: RegExpExecArray | null;
   while ((match = regex.exec(text)) !== null) {
     parts.push({
       start: timeToSeconds(match[2]),
@@ -37,17 +37,28 @@ const parseSRT = (text: string) => {
 };
 
 export default function TranscriptEditor({ videoId }: { videoId?: string }) {
-  // State data
-  const [transcript, setTranscript] = useState<any[]>([
-    { start: 0, end: 5, en: "Hello everyone!", vi: "Chào mọi người!" },
-  ]);
-
-  // State loading
-  const [loadingAI_Full, setLoadingAI_Full] = useState(false); // Tạo mới từ đầu
-  const [loadingAI_Trans, setLoadingAI_Trans] = useState(false); // Chỉ dịch
+  const [transcript, setTranscript] = useState<TranscriptLine[]>([]);
+  const [loadingAIFull, setLoadingAIFull] = useState(false);
+  const [loadingAITrans, setLoadingAITrans] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const fileInputRefEn = useRef<HTMLInputElement>(null);
   const fileInputRefVi = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!videoId) return;
+    api
+      .get(`/media/${videoId}`)
+      .then((res) => {
+        const payload = res;
+        if (Array.isArray(payload?.transcript)) {
+          setTranscript(payload.transcript as TranscriptLine[]);
+        }
+      })
+      .catch(() => {
+        setTranscript([]);
+      });
+  }, [videoId]);
 
   const handleFileUpload = (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -58,285 +69,245 @@ export default function TranscriptEditor({ videoId }: { videoId?: string }) {
 
     const reader = new FileReader();
     reader.onload = (event) => {
-      const content = event.target?.result as string;
+      const content = String(event.target?.result ?? "");
       const parsed = parseSRT(content);
-
       if (lang === "en") {
-        // Nếu upload EN: Ghi đè toàn bộ Timeline + Text EN
-        const newTrans = parsed.map((p, idx) => ({
-          start: p.start,
-          end: p.end,
-          en: p.text,
-          vi: transcript[idx]?.vi || "",
-        }));
-        setTranscript(newTrans);
+        setTranscript(
+          parsed.map((p, idx) => ({
+            start: p.start,
+            end: p.end,
+            en: p.text,
+            vi: transcript[idx]?.vi || "",
+          })),
+        );
       } else {
-        // Nếu upload VI: Chỉ map text vào các dòng hiện có
-        const newTrans = transcript.map((item, idx) => ({
-          ...item,
-          vi: parsed[idx]?.text || item.vi,
-        }));
-        setTranscript(newTrans);
+        setTranscript(
+          transcript.map((item, idx) => ({
+            ...item,
+            vi: parsed[idx]?.text || item.vi,
+          })),
+        );
       }
     };
     reader.readAsText(file);
-    // Reset input để chọn lại file cùng tên vẫn chạy
     e.target.value = "";
   };
 
   const handleAIFullGenerate = async () => {
-    if (!videoId) return alert("Cần lưu video trước khi dùng AI!");
-    if (
-      !confirm(
-        "AI sẽ nghe và tạo lại toàn bộ phụ đề từ đầu. Dữ liệu hiện tại sẽ bị mất. Bạn đồng ý chứ?",
-      )
-    )
+    if (!videoId) {
+      alert("Cần lưu video trước khi tạo phụ đề tự động.");
       return;
-
-    setLoadingAI_Full(true);
+    }
+    if (!confirm("Tạo lại toàn bộ phụ đề từ video này? Dữ liệu hiện tại sẽ bị ghi đè.")) {
+      return;
+    }
+    setLoadingAIFull(true);
     try {
-      // Giả lập gọi API Backend (NestJS gọi OpenAI Whisper)
-      // const res = await api.post(`/ai/transcribe/${videoId}`);
-      // setTranscript(res.data);
-
-      setTimeout(() => {
-        // Mock data
-        setTranscript([
-          {
-            start: 0,
-            end: 3,
-            en: "Welcome back to Peppa Pig.",
-            vi: "Chào mừng quay lại với Peppa Pig.",
-          },
-          {
-            start: 3,
-            end: 8,
-            en: "Today, we are going to learn colors.",
-            vi: "Hôm nay chúng ta sẽ học về màu sắc.",
-          },
-          {
-            start: 8,
-            end: 12,
-            en: "Look at this red balloon.",
-            vi: "Hãy nhìn quả bóng màu đỏ này.",
-          },
-        ]);
-        setLoadingAI_Full(false);
-      }, 2000);
-    } catch (e) {
-      alert("Lỗi gọi AI");
-      setLoadingAI_Full(false);
+      const res = await api.get(`/media/${videoId}`);
+      const payload = res;
+      if (Array.isArray(payload?.transcript) && payload.transcript.length > 0) {
+        setTranscript(payload.transcript as TranscriptLine[]);
+      } else {
+        alert("Video chưa có bản ghi âm đã xử lý. Vui lòng tải file SRT tiếng Anh lên trước.");
+      }
+    } catch {
+      alert("Không thể tải phụ đề từ máy chủ.");
+    } finally {
+      setLoadingAIFull(false);
     }
   };
 
-  const handleAITranslate = async () => {
-    if (transcript.length === 0)
-      return alert("Chưa có nội dung tiếng Anh để dịch!");
-    setLoadingAI_Trans(true);
-
+  const handleAITranslateOnly = async () => {
+    if (transcript.length === 0) {
+      alert("Chưa có nội dung tiếng Anh để dịch.");
+      return;
+    }
+    setLoadingAITrans(true);
     try {
-      // Gửi mảng tiếng Anh lên, AI trả về mảng tiếng Việt
-      // const res = await api.post('/ai/translate', { texts: transcript.map(t => t.en) });
-
-      setTimeout(() => {
-        const newTrans = transcript.map((t) => ({
-          ...t,
-          vi: `(AI Dịch) ${t.en}`, // Mock dịch
-        }));
-        setTranscript(newTrans);
-        setLoadingAI_Trans(false);
-      }, 1500);
-    } catch (e) {
-      alert("Lỗi dịch");
-      setLoadingAI_Trans(false);
+      const linesPayload = transcript.map((t, i) => `${i + 1}. ${t.en}`).join("\n");
+      const res = await api.post("/chat/talk", {
+        message: `Dịch từng dòng phụ đề sau sang tiếng Việt tự nhiên cho trẻ em, giữ nguyên số thứ tự mỗi dòng:\n${linesPayload}`,
+        history: [],
+      });
+      const reply = String(res?.reply ?? "");
+      const translatedLines = reply
+        .split("\n")
+        .map((line) => line.replace(/^\d+\.\s*/, "").trim())
+        .filter(Boolean);
+      if (translatedLines.length > 0) {
+        setTranscript(
+          transcript.map((item, idx) => ({
+            ...item,
+            vi: translatedLines[idx] || item.vi,
+          })),
+        );
+      }
+    } catch {
+      alert("Dịch phụ đề thất bại. Vui lòng kiểm tra kết nối dịch vụ AI.");
+    } finally {
+      setLoadingAITrans(false);
     }
   };
 
-  const updateLine = (index: number, field: string, value: any) => {
-    const newTrans = [...transcript];
-    newTrans[index] = { ...newTrans[index], [field]: value };
-    setTranscript(newTrans);
+  const handleSaveTranscript = async () => {
+    if (!videoId) {
+      alert("Cần lưu thông tin video trước khi lưu phụ đề.");
+      return;
+    }
+    setSaving(true);
+    try {
+      await api.put(`/media/${videoId}`, { transcript });
+      alert("Đã lưu phụ đề thành công.");
+    } catch {
+      alert("Lưu phụ đề thất bại.");
+    } finally {
+      setSaving(false);
+    }
   };
-  const removeLine = (i: number) =>
-    setTranscript(transcript.filter((_, idx) => idx !== i));
-  const addLine = () =>
-    setTranscript([...transcript, { start: 0, end: 0, en: "", vi: "" }]);
+
+  const handleAddLine = () => {
+    const lastEnd = transcript[transcript.length - 1]?.end ?? 0;
+    setTranscript([
+      ...transcript,
+      { start: lastEnd, end: lastEnd + 3, en: "", vi: "" },
+    ]);
+  };
+
+  const updateLine = (
+    idx: number,
+    field: keyof TranscriptLine,
+    value: string | number,
+  ) => {
+    setTranscript(
+      transcript.map((item, i) =>
+        i === idx ? { ...item, [field]: value } : item,
+      ),
+    );
+  };
 
   return (
-    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
-      {/* --- THANH CÔNG CỤ (TOOLBAR) --- */}
-      <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center mb-6 gap-4">
+    <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-lg font-bold text-slate-800 flex items-center gap-2">
-            <Video size={20} className="text-blue-600" /> Biên tập Phụ đề
-          </h3>
-          <p className="text-xs text-gray-500">
-            Kết hợp AI và Chỉnh sửa thủ công
-          </p>
+          <h3 className="font-bold text-slate-800 text-lg">Biên tập phụ đề song ngữ</h3>
+          <p className="text-xs text-slate-500">Nhập file SRT hoặc dịch tự động qua dịch vụ AI</p>
         </div>
-
         <div className="flex flex-wrap gap-2">
-          {/* Nhóm 1: AI Tools */}
-          <div className="flex gap-2 bg-purple-50 p-1 rounded-lg border border-purple-100">
-            <button
-              onClick={handleAIFullGenerate}
-              disabled={loadingAI_Full}
-              className="flex items-center gap-1.5 bg-white text-purple-700 px-3 py-1.5 rounded-md text-xs font-bold shadow-sm hover:bg-purple-100 transition disabled:opacity-50"
-              title="Dùng AI nghe và tạo lại từ đầu"
-            >
-              {loadingAI_Full ? (
-                <Sparkles className="animate-spin" size={14} />
-              ) : (
-                <Sparkles size={14} />
-              )}
-              AI Tạo Full
-            </button>
-            <button
-              onClick={handleAITranslate}
-              disabled={loadingAI_Trans}
-              className="flex items-center gap-1.5 bg-purple-600 text-white px-3 py-1.5 rounded-md text-xs font-bold shadow-sm hover:bg-purple-700 transition disabled:opacity-50"
-              title="Chỉ dịch tiếng Việt dựa trên cột tiếng Anh"
-            >
-              {loadingAI_Trans ? (
-                <Sparkles className="animate-spin" size={14} />
-              ) : (
-                <Languages size={14} />
-              )}
-              AI Dịch Tiếng Việt
-            </button>
-          </div>
-
-          {/* Nhóm 2: File Tools */}
-          <div className="flex gap-2 bg-slate-100 p-1 rounded-lg border border-slate-200">
-            <button
-              onClick={() => fileInputRefEn.current?.click()}
-              className="flex items-center gap-1.5 bg-white text-slate-600 px-3 py-1.5 rounded-md text-xs font-bold shadow-sm hover:bg-gray-50 transition"
-            >
-              <Upload size={14} /> Import SRT (Anh)
-            </button>
-            <input
-              type="file"
-              ref={fileInputRefEn}
-              className="hidden"
-              accept=".srt"
-              onChange={(e) => handleFileUpload(e, "en")}
-            />
-
-            <button
-              onClick={() => fileInputRefVi.current?.click()}
-              className="flex items-center gap-1.5 bg-white text-slate-600 px-3 py-1.5 rounded-md text-xs font-bold shadow-sm hover:bg-gray-50 transition"
-            >
-              <Upload size={14} /> Import SRT (Việt)
-            </button>
-            <input
-              type="file"
-              ref={fileInputRefVi}
-              className="hidden"
-              accept=".srt"
-              onChange={(e) => handleFileUpload(e, "vi")}
-            />
-          </div>
-
-          {/* Save Button */}
-          <button className="flex items-center gap-2 bg-blue-600 text-white px-5 py-2 rounded-lg font-bold hover:bg-blue-700 transition shadow-lg shadow-blue-200 ml-2">
-            <Save size={16} /> Lưu Lại
+          <input
+            ref={fileInputRefEn}
+            type="file"
+            accept=".srt"
+            className="hidden"
+            onChange={(e) => handleFileUpload(e, "en")}
+          />
+          <input
+            ref={fileInputRefVi}
+            type="file"
+            accept=".srt"
+            className="hidden"
+            onChange={(e) => handleFileUpload(e, "vi")}
+          />
+          <button
+            type="button"
+            onClick={() => fileInputRefEn.current?.click()}
+            className="px-3 py-2 text-xs font-bold rounded-xl border border-slate-200 hover:bg-slate-50 flex items-center gap-1.5"
+          >
+            <Upload size={14} /> Nhập SRT (EN)
+          </button>
+          <button
+            type="button"
+            onClick={() => fileInputRefVi.current?.click()}
+            className="px-3 py-2 text-xs font-bold rounded-xl border border-slate-200 hover:bg-slate-50 flex items-center gap-1.5"
+          >
+            <Upload size={14} /> Nhập SRT (VI)
+          </button>
+          <button
+            type="button"
+            disabled={loadingAIFull}
+            onClick={handleAIFullGenerate}
+            className="px-3 py-2 text-xs font-bold rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 flex items-center gap-1.5 disabled:opacity-60"
+          >
+            <Sparkles size={14} /> {loadingAIFull ? "Đang tải..." : "Đồng bộ phụ đề"}
+          </button>
+          <button
+            type="button"
+            disabled={loadingAITrans}
+            onClick={handleAITranslateOnly}
+            className="px-3 py-2 text-xs font-bold rounded-xl bg-amber-50 text-amber-700 hover:bg-amber-100 flex items-center gap-1.5 disabled:opacity-60"
+          >
+            <Languages size={14} /> {loadingAITrans ? "Đang dịch..." : "Dịch VI tự động"}
+          </button>
+          <button
+            type="button"
+            disabled={saving}
+            onClick={handleSaveTranscript}
+            className="px-4 py-2 text-xs font-bold rounded-xl bg-blue-600 text-white hover:bg-blue-700 flex items-center gap-1.5 disabled:opacity-60"
+          >
+            <Save size={14} /> {saving ? "Đang lưu..." : "Lưu phụ đề"}
           </button>
         </div>
       </div>
 
-      {/* --- EDITOR TABLE --- */}
-      <div className="border rounded-xl overflow-hidden bg-white shadow-inner">
-        <div className="max-h-[500px] overflow-y-auto custom-scrollbar">
-          <table className="w-full text-sm text-left border-collapse">
-            <thead className="bg-slate-50 text-slate-500 font-bold text-xs uppercase sticky top-0 z-10">
-              <tr>
-                <th className="p-3 w-16 text-center border-b">#</th>
-                <th className="p-3 w-24 text-center border-b">Bắt đầu</th>
-                <th className="p-3 w-24 text-center border-b">Kết thúc</th>
-                <th className="p-3 border-b border-l bg-blue-50/30 text-blue-600">
-                  🇬🇧 Tiếng Anh (Gốc)
-                </th>
-                <th className="p-3 border-b border-l bg-green-50/30 text-green-600">
-                  🇻🇳 Tiếng Việt (Dịch)
-                </th>
-                <th className="p-3 w-10 border-b text-center"></th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {transcript.map((line, idx) => (
-                <tr key={idx} className="hover:bg-slate-50 transition group">
-                  <td className="p-2 text-center text-xs text-gray-400 font-mono">
-                    {idx + 1}
-                  </td>
-                  <td className="p-2">
-                    <input
-                      type="number"
-                      step="0.1"
-                      className="w-full bg-slate-50 border-transparent rounded px-2 py-1 font-mono text-center text-xs font-bold text-slate-700 focus:bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
-                      value={line.start}
-                      onChange={(e) =>
-                        updateLine(idx, "start", parseFloat(e.target.value))
-                      }
-                    />
-                  </td>
-                  <td className="p-2">
-                    <input
-                      type="number"
-                      step="0.1"
-                      className="w-full bg-slate-50 border-transparent rounded px-2 py-1 font-mono text-center text-xs font-bold text-slate-700 focus:bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
-                      value={line.end}
-                      onChange={(e) =>
-                        updateLine(idx, "end", parseFloat(e.target.value))
-                      }
-                    />
-                  </td>
-                  <td className="p-2 border-l border-dashed border-gray-200">
-                    <textarea
-                      rows={1}
-                      className="w-full border-0 bg-transparent p-1 text-slate-800 font-medium focus:ring-0 resize-none overflow-hidden h-auto"
-                      value={line.en}
-                      onChange={(e) => {
-                        updateLine(idx, "en", e.target.value);
-                        e.target.style.height = "auto"; // Auto resize
-                        e.target.style.height = e.target.scrollHeight + "px";
-                      }}
-                      placeholder="English subtitle..."
-                    />
-                  </td>
-                  <td className="p-2 border-l border-dashed border-gray-200">
-                    <textarea
-                      rows={1}
-                      className="w-full border-0 bg-transparent p-1 text-slate-600 focus:ring-0 resize-none overflow-hidden h-auto"
-                      value={line.vi}
-                      onChange={(e) => {
-                        updateLine(idx, "vi", e.target.value);
-                        e.target.style.height = "auto";
-                        e.target.style.height = e.target.scrollHeight + "px";
-                      }}
-                      placeholder="Dịch tiếng Việt..."
-                    />
-                  </td>
-                  <td className="p-2 text-center">
-                    <button
-                      onClick={() => removeLine(idx)}
-                      className="p-1.5 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-md transition opacity-0 group-hover:opacity-100"
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <button
-          onClick={addLine}
-          className="w-full py-3 bg-gray-50 text-gray-500 font-bold hover:bg-gray-100 transition border-t text-xs uppercase tracking-wide flex items-center justify-center gap-2"
-        >
-          <Plus size={14} /> Thêm dòng mới
-        </button>
+      <div className="space-y-3 max-h-[420px] overflow-y-auto pr-1">
+        {transcript.length === 0 ? (
+          <div className="text-center py-10 text-sm text-slate-400 border border-dashed border-slate-200 rounded-xl">
+            Chưa có dòng phụ đề nào. Hãy nhập file SRT hoặc thêm dòng mới.
+          </div>
+        ) : (
+          transcript.map((line, idx) => (
+            <div
+              key={idx}
+              className="grid grid-cols-12 gap-2 items-center bg-slate-50 p-3 rounded-xl border border-slate-100"
+            >
+              <input
+                type="number"
+                step="0.1"
+                value={line.start}
+                onChange={(e) => updateLine(idx, "start", Number(e.target.value))}
+                className="col-span-2 px-2 py-1.5 text-xs border rounded-lg bg-white"
+                placeholder="Start (s)"
+              />
+              <input
+                type="number"
+                step="0.1"
+                value={line.end}
+                onChange={(e) => updateLine(idx, "end", Number(e.target.value))}
+                className="col-span-2 px-2 py-1.5 text-xs border rounded-lg bg-white"
+                placeholder="End (s)"
+              />
+              <input
+                type="text"
+                value={line.en}
+                onChange={(e) => updateLine(idx, "en", e.target.value)}
+                className="col-span-4 px-3 py-1.5 text-xs border rounded-lg bg-white"
+                placeholder="English subtitle"
+              />
+              <input
+                type="text"
+                value={line.vi}
+                onChange={(e) => updateLine(idx, "vi", e.target.value)}
+                className="col-span-3 px-3 py-1.5 text-xs border rounded-lg bg-white"
+                placeholder="Phụ đề tiếng Việt"
+              />
+              <button
+                type="button"
+                onClick={() => setTranscript(transcript.filter((_, i) => i !== idx))}
+                className="col-span-1 text-slate-400 hover:text-red-500 flex justify-center"
+              >
+                <Trash2 size={15} />
+              </button>
+            </div>
+          ))
+        )}
       </div>
+
+      <button
+        type="button"
+        onClick={handleAddLine}
+        className="w-full py-2.5 border border-dashed border-slate-300 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-1.5"
+      >
+        <Plus size={14} /> Thêm dòng phụ đề
+      </button>
     </div>
   );
 }

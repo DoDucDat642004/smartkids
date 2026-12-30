@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord, IconComponent } from "@/types/domain";
 
 import { useState } from "react";
 import {
@@ -315,7 +316,15 @@ const StatCard = ({
   isPositive,
   icon: Icon,
   color,
-}: any) => (
+}: {
+  label: string;
+  value: string | number;
+  subValue?: string;
+  trend?: string;
+  isPositive?: boolean;
+  icon: IconComponent;
+  color: string;
+}) => (
   <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-start justify-between hover:shadow-md transition">
     <div>
       <p className="text-xs font-bold text-slate-400 uppercase mb-1">{label}</p>

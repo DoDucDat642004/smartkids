@@ -1,3 +1,4 @@
+import { getActorId, type AuthenticatedRequest, type PayloadRecord } from 'src/common/interfaces/authenticated-request.interface';
 import {
   Controller,
   Get,
@@ -20,7 +21,7 @@ export class HandbookController {
   @Post('items')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN', 'STAFF')
-  create(@Body() body: any) {
+  create(@Body() body: PayloadRecord) {
     return this.handbookService.createItem(body);
   }
 
@@ -38,13 +39,13 @@ export class HandbookController {
 
   @UseGuards(JwtAuthGuard)
   @Get('my-collection')
-  getMyCollection(@Req() req: any) {
-    return this.handbookService.getMyCollection(req.user._id);
+  getMyCollection(@Req() req: AuthenticatedRequest) {
+    return this.handbookService.getMyCollection(getActorId(req));
   }
 
   @UseGuards(JwtAuthGuard)
   @Post('open-box')
-  openBox(@Req() req: any) {
-    return this.handbookService.openMysteryBox(req.user._id);
+  openBox(@Req() req: AuthenticatedRequest) {
+    return this.handbookService.openMysteryBox(getActorId(req));
   }
 }

@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import type { Variants } from "framer-motion";
 import { useState, useEffect } from "react";
@@ -38,90 +39,27 @@ interface UserRank {
   isMe?: boolean;
 }
 
-const MOCK_LEADERBOARD = [
-  {
-    _id: "1",
-    fullName: "Siêu Nhân Gao",
-    avatar: "https://i.pravatar.cc/150?img=11",
-    stats: { currentXP: 9800, level: 12 },
-    equippedPet: { image: "🐉" },
-  },
-  {
-    _id: "2",
-    fullName: "Công Chúa Elsa",
-    avatar: "https://i.pravatar.cc/150?img=5",
-    stats: { currentXP: 8500, level: 10 },
-    equippedPet: { image: "🦄" },
-  },
-  {
-    _id: "3",
-    fullName: "Doremon",
-    avatar: "https://i.pravatar.cc/150?img=3",
-    stats: { currentXP: 7200, level: 9 },
-    equippedPet: { image: "🐱" },
-  },
-  {
-    _id: "4",
-    fullName: "Nobita",
-    avatar: "https://i.pravatar.cc/150?img=8",
-    stats: { currentXP: 6500, level: 8 },
-    equippedPet: { image: "🐕" },
-  },
-  {
-    _id: "5",
-    fullName: "Shizuka",
-    avatar: "https://i.pravatar.cc/150?img=9",
-    stats: { currentXP: 5000, level: 7 },
-    equippedPet: null,
-  },
-  {
-    _id: "6",
-    fullName: "Suneo",
-    avatar: "https://i.pravatar.cc/150?img=12",
-    stats: { currentXP: 4200, level: 6 },
-    equippedPet: null,
-  },
-  {
-    _id: "7",
-    fullName: "Jaian",
-    avatar: "https://i.pravatar.cc/150?img=13",
-    stats: { currentXP: 3800, level: 5 },
-    equippedPet: null,
-  },
-];
 
-const MOCK_CURRENT_USER = {
-  _id: "me_123",
-  fullName: "Bé Bi (Tôi)",
-  avatar: "https://i.pravatar.cc/150?img=60",
-  stats: { currentXP: 4500, nextLevelXP: 6000, level: 6 },
-  equippedPet: { image: "🦊" },
-};
 
 export default function LeaderboardPage() {
   const [leaderboard, setLeaderboard] = useState<UserRank[]>([]);
-  const [currentUser, setCurrentUser] = useState<any>(null);
+  const [currentUser, setCurrentUser] = useState<SmartRecord | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
         setLoading(true);
-        let [lbData, profileData]: [any, any] = await Promise.all([
+        const [rawLbData, profileData] = await Promise.all([
           userService.getLeaderboard().catch(() => null),
           userService.getProfile().catch(() => null),
         ]);
 
-        if (!lbData || lbData.length === 0) {
-          lbData = [...MOCK_LEADERBOARD, MOCK_CURRENT_USER].sort(
-            (a: any, b: any) => b.stats.currentXP - a.stats.currentXP,
-          );
-        }
-        if (!profileData) profileData = MOCK_CURRENT_USER;
+        const lbData = Array.isArray(rawLbData) ? rawLbData : [];
 
         const myId = profileData?._id || profileData?.id;
-        const formattedLb = lbData.map((u: any) => ({
-          id: u._id,
+        const formattedLb = lbData.map((u: SmartRecord) => ({
+          id: String(u._id ?? u.id ?? ""),
           name: u.fullName || "Ẩn danh",
           avatar: u.avatar || `https://ui-avatars.com/api/?name=${u.fullName}`,
           points: u.stats?.currentXP || 0,

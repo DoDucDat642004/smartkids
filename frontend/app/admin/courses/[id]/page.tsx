@@ -34,7 +34,6 @@ export default function CourseDetailPage({
     "CURRICULUM" | "STUDENTS" | "SETTINGS" | "ANALYTICS"
   >("CURRICULUM");
 
-  // State quản lý trạng thái khóa học (Giả lập ban đầu là PENDING - Chờ duyệt)
   const [status, setStatus] = useState<CourseStatus>("PENDING");
 
   const handleApprove = () => {
@@ -189,7 +188,7 @@ export default function CourseDetailPage({
           ].map((tab) => (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => setActiveTab(tab.id as typeof activeTab)}
               className={`flex items-center gap-2 px-6 py-4 border-b-2 text-sm font-bold transition ${
                 activeTab === tab.id
                   ? "border-indigo-600 text-indigo-600 bg-indigo-50/50"

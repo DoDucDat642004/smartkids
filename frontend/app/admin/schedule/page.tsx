@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useEffect, useState } from "react";
 import {
@@ -60,53 +61,6 @@ interface CalendarEvent {
   resource: { className: string; lessonName: string; liveRoomId?: string };
 }
 
-const MOCK_EVENTS: CalendarEvent[] = [
-  {
-    _id: "mock_1",
-    title: "Tiếng Anh K12 - Buổi 1",
-    start: new Date(new Date().setHours(9, 0, 0, 0)), // 9:00 AM hôm nay
-    end: new Date(new Date().setHours(10, 30, 0, 0)), // 10:30 AM hôm nay
-    tutor: {
-      fullName: "Ms. Lan Anh",
-      avatar: "https://i.pravatar.cc/150?img=5",
-    },
-    resource: {
-      className: "Tiếng Anh K12",
-      lessonName: "Unit 1: Hello Friends!",
-      liveRoomId: "room_123",
-    },
-  },
-  {
-    _id: "mock_2",
-    title: "Toán Tư Duy - Buổi 5",
-    start: new Date(new Date().setHours(14, 0, 0, 0)), // 2:00 PM hôm nay
-    end: new Date(new Date().setHours(15, 30, 0, 0)), // 3:30 PM hôm nay
-    tutor: { fullName: "Mr. Tuan", avatar: "https://i.pravatar.cc/150?img=12" },
-    resource: {
-      className: "Toán Tư Duy Lớp 3",
-      lessonName: "Phép nhân và phép chia",
-      liveRoomId: "room_456",
-    },
-  },
-  {
-    _id: "mock_3",
-    title: "Luyện Viết - Buổi 2",
-    start: new Date(new Date().setDate(new Date().getDate() + 1)), // Ngày mai
-    end: new Date(new Date().setDate(new Date().getDate() + 1)), // Ngày mai
-    tutor: { fullName: "Cô Mai", avatar: "https://i.pravatar.cc/150?img=9" },
-    resource: {
-      className: "Luyện chữ đẹp",
-      lessonName: "Nét thanh nét đậm",
-      liveRoomId: "room_789",
-    },
-  },
-].map((ev) => ({
-  ...ev,
-  // Cập nhật lại giờ cho event ngày mai (do setDate làm mất giờ)
-  start:
-    ev._id === "mock_3" ? new Date(ev.start.setHours(10, 0, 0, 0)) : ev.start,
-  end: ev._id === "mock_3" ? new Date(ev.end.setHours(11, 30, 0, 0)) : ev.end,
-}));
 
 const CustomToolbar = (toolbar: ToolbarProps<CalendarEvent, object>) => {
   const goToBack = () => toolbar.onNavigate("PREV");
@@ -157,7 +111,7 @@ const CustomToolbar = (toolbar: ToolbarProps<CalendarEvent, object>) => {
         {["month", "week", "day"].map((view) => (
           <button
             key={view}
-            onClick={() => toolbar.onView(view as any)}
+            onClick={() => toolbar.onView(view as Parameters<typeof toolbar.onView>[0])}
             className={`px-4 py-1.5 text-xs font-bold rounded-lg capitalize transition-all ${
               toolbar.view === view
                 ? "bg-slate-900 text-white shadow-md"
@@ -207,28 +161,20 @@ export default function AdminSchedulePage() {
   useEffect(() => {
     const fetchSchedule = async () => {
       try {
-        const res: any = await liveClassService.getAdminCalendar();
+        const res = await liveClassService.getAdminCalendar();
 
-        let parsedEvents = [];
-        // Kiểm tra nếu API trả về mảng rỗng hoặc null thì dùng Mock Data
-        if (
-          !res ||
-          (res.data && res.data.length === 0) ||
-          (Array.isArray(res) && res.length === 0)
-        ) {
-          parsedEvents = MOCK_EVENTS;
-        } else {
-          parsedEvents = (res.data || res).map((ev: any) => ({
-            ...ev,
-            start: new Date(ev.start),
-            end: new Date(ev.end),
-          }));
-        }
-
+        const rawList = Array.isArray(res) ? res : (res?.data ?? []);
+        const parsedEvents = Array.isArray(rawList)
+          ? (rawList as unknown as CalendarEvent[]).map((ev) => ({
+              ...ev,
+              start: new Date(ev.start),
+              end: new Date(ev.end),
+            }))
+          : [];
         setEvents(parsedEvents);
       } catch (error) {
         console.error("Error fetching schedule, using mock data", error);
-        setEvents(MOCK_EVENTS); // Fallback to mock data on error
+        setEvents([]); // Fallback to mock data on error
       } finally {
         setLoading(false);
       }

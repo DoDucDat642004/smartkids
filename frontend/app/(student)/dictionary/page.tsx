@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useState, useRef } from "react";
 import {
@@ -49,7 +50,6 @@ export default function DictionaryPage() {
     setResult(null); // Reset kết quả cũ để hiện loading
 
     try {
-      // BƯỚC 1: Lấy Audio & Phiên âm từ Free Dictionary API
       let phonetic = "";
       let audioSrc = "";
       try {
@@ -60,18 +60,17 @@ export default function DictionaryPage() {
 
         // Logic tìm phiên âm ưu tiên text có sẵn
         phonetic =
-          data.phonetic || data.phonetics.find((p: any) => p.text)?.text || "";
+          data.phonetic || data.phonetics.find((p: SmartRecord) => p.text)?.text || "";
 
         // Logic tìm file audio: Lấy file đầu tiên không rỗng
         audioSrc =
-          data.phonetics.find((p: any) => p.audio && p.audio !== "")?.audio ||
+          data.phonetics.find((p: SmartRecord) => p.audio && p.audio !== "")?.audio ||
           "";
       } catch {
         phonetic = "";
         audioSrc = "";
       }
 
-      // BƯỚC 2: Gọi AI để lấy Nghĩa & Ví dụ (Thông minh hơn API thường)
       // Prompt được tinh chỉnh để trả về JSON thuần túy
       const prompt = `
         Đóng vai một từ điển Anh-Việt cao cấp.
@@ -92,13 +91,13 @@ export default function DictionaryPage() {
         }
       `;
 
-      const aiRes: any = await api.post("/chat/talk", { message: prompt });
+      const aiRes = await api.post("/chat/talk", { message: prompt });
 
       // Xử lý dữ liệu trả về từ AI (Clean JSON string)
       let aiData: { definitions: Definition[] } = { definitions: [] };
       try {
         // Loại bỏ các ký tự markdown thừa nếu AI lỡ thêm vào (VD: ```json ... ```)
-        const cleanJson = aiRes.reply.replace(/```json|```/g, "").trim();
+        const cleanJson = (aiRes.reply || "").replace(/```json|```/g, "").trim();
         aiData = JSON.parse(cleanJson);
       } catch (parseError) {
         console.error("Lỗi parse JSON từ AI:", parseError);

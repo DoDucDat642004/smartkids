@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useState, useEffect } from "react";
 import {
@@ -15,19 +16,18 @@ import QuestionFormModal from "@/components/teacher/practice/forms/QuestionFormM
 import { practiceService } from "@/services/practice.service";
 
 export default function QuestionManager() {
-  const [questions, setQuestions] = useState<any[]>([]);
+  const [questions, setQuestions] = useState<SmartRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
-  const [editingQuestion, setEditingQuestion] = useState(null);
+  const [editingQuestion, setEditingQuestion] = useState<SmartRecord | null>(null);
 
   // State tìm kiếm
   const [searchTerm, setSearchTerm] = useState("");
 
-  // 1. Fetch dữ liệu
   const fetchQuestions = async () => {
     setLoading(true);
     try {
-      const res: any = await api.get("/practice/questions");
+      const res = await api.get<SmartRecord[]>("/practice/questions");
       setQuestions(res);
     } catch (e) {
       console.error("Lỗi tải câu hỏi:", e);
@@ -37,17 +37,16 @@ export default function QuestionManager() {
   };
 
   useEffect(() => {
-    fetchQuestions();
+    void Promise.resolve().then(() => fetchQuestions());
   }, []);
 
   // Filter client-side
   const filteredQuestions = questions.filter(
     (q) =>
-      q.content.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      q.type.toLowerCase().includes(searchTerm.toLowerCase()),
+      (q.content || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (q.type || '').toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
-  // 2. Xóa câu hỏi
   const handleDelete = async (id: string) => {
     if (confirm("Bạn có chắc chắn muốn xóa câu hỏi này?")) {
       try {
@@ -59,23 +58,22 @@ export default function QuestionManager() {
     }
   };
 
-  // 3. Handlers
   const handleCreate = () => {
     setEditingQuestion(null);
     setShowModal(true);
   };
 
-  const handleEdit = (question: any) => {
+  const handleEdit = (question: SmartRecord) => {
     setEditingQuestion(question);
     setShowModal(true);
   };
 
-  const handleSubmit = async (formData: any) => {
+  const handleSubmit = async (formData: Parameters<Parameters<typeof QuestionFormModal>[0]['onSubmit']>[0]) => {
     try {
       if (editingQuestion) {
-        await practiceService.update(formData._id, formData);
+        await practiceService.update(String(editingQuestion._id || ""), formData as unknown as SmartRecord);
       } else {
-        await practiceService.create(formData);
+        await practiceService.create(formData as unknown as SmartRecord);
       }
       setShowModal(false);
       fetchQuestions();
@@ -165,7 +163,7 @@ export default function QuestionManager() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {filteredQuestions.map((q: any) => (
+                  {filteredQuestions.map((q: SmartRecord) => (
                     <tr
                       key={q._id}
                       className="hover:bg-blue-50/30 transition-colors group"
@@ -173,7 +171,7 @@ export default function QuestionManager() {
                       {/* Cột 1: Loại */}
                       <td className="p-5 pl-6 align-top">
                         <span
-                          className={`inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-black uppercase tracking-wide border ${getTypeBadgeStyle(q.type)}`}
+                          className={`inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-black uppercase tracking-wide border ${getTypeBadgeStyle(q.type || "")}`}
                         >
                           {q.type}
                         </span>
@@ -219,7 +217,7 @@ export default function QuestionManager() {
                             <span className="text-xs font-bold text-slate-400 uppercase">
                               Mẫu câu:
                             </span>
-                            <span className="italic">"{q.correctAnswer}"</span>
+                            <span className="italic">&quot;{q.correctAnswer}&quot;</span>
                           </div>
                         )}
                       </td>
@@ -235,7 +233,7 @@ export default function QuestionManager() {
                             <Edit size={18} />
                           </button>
                           <button
-                            onClick={() => handleDelete(q._id)}
+                            onClick={() => handleDelete(q._id || "")}
                             className="p-2 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
                             title="Xóa"
                           >
@@ -272,7 +270,7 @@ export default function QuestionManager() {
         <QuestionFormModal
           isOpen={showModal}
           onClose={() => setShowModal(false)}
-          initialData={editingQuestion}
+          initialData={editingQuestion as unknown as Parameters<typeof QuestionFormModal>[0]['initialData']}
           onSubmit={handleSubmit}
         />
       )}

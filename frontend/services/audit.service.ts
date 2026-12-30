@@ -1,4 +1,12 @@
+import { SmartRecord } from "@/types/domain";
 import api from "@/utils/api";
+
+export interface PaginatedAuditLogs {
+  data: SmartRecord[];
+  total?: number;
+  page?: number;
+  lastPage?: number;
+}
 
 export const auditService = {
   getLogs: async (params: {
@@ -7,6 +15,6 @@ export const auditService = {
     module?: string;
     search?: string;
   }) => {
-    return api.get("/audit", { params });
+    return api.get<PaginatedAuditLogs>("/audit", { params });
   },
 };

@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 import { sanitizeRichHtml } from "@/utils/sanitize-html";
 
 import { useEffect, useState, use } from "react";
@@ -23,7 +24,6 @@ import {
   AnimatePresence,
 } from "framer-motion";
 
-// 1. Interface
 interface BlogPost {
   _id: string;
   title: string;
@@ -70,8 +70,8 @@ export default function BlogPostDetail({
     const fetchPost = async () => {
       try {
         setLoading(true);
-        const res: any = await postService.getBySlug(slug);
-        setPost(res.data || res);
+        const res = await postService.getBySlug<BlogPost>(slug);
+        setPost(res);
       } catch (error) {
         console.error("Lỗi tải bài viết:", error);
       } finally {
@@ -84,7 +84,6 @@ export default function BlogPostDetail({
   useEffect(() => {
     if (!post) return;
 
-    // 1. Tạo mục lục tự động từ content HTML
     const article = document.querySelector("article");
     if (article) {
       const elements = Array.from(article.querySelectorAll("h2, h3"));
@@ -97,10 +96,9 @@ export default function BlogPostDetail({
           level: Number(elem.tagName.substring(1)),
         };
       });
-      setHeadings(headingData);
+      requestAnimationFrame(() => setHeadings(headingData));
     }
 
-    // 2. Xử lý Scroll
     const handleScroll = () => {
       // Tính % đọc
       const totalHeight =
@@ -274,7 +272,7 @@ export default function BlogPostDetail({
               <div className="flex items-center justify-between border-b border-slate-100 pb-6 mb-8">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-slate-200 overflow-hidden border border-white shadow-sm">
-                    {/* Giả lập avatar nếu không có */}
+
                     {post.author?.avatar ? (
                       <img
                         src={post.author.avatar}

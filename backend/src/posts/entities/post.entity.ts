@@ -11,35 +11,35 @@ export enum PostCategory {
 @Schema({ timestamps: true })
 export class BlogPost extends Document {
   @Prop({ required: true })
-  title: string;
+  title!: string;
 
   @Prop({ required: true, unique: true })
-  slug: string; // URL thân thiện (vd: bi-quyet-hoc-tieng-anh)
+  slug!: string; // URL thân thiện (vd: bi-quyet-hoc-tieng-anh)
 
   @Prop()
-  thumbnail: string;
+  thumbnail!: string;
 
   @Prop({ required: true })
-  content: string; // Lưu dạng HTML (Rich Text)
+  content!: string; // Lưu dạng HTML (Rich Text)
 
   @Prop({ default: '' })
-  excerpt: string; // Mô tả ngắn
+  excerpt!: string; // Mô tả ngắn
 
   @Prop({ type: String, enum: PostCategory, default: PostCategory.NEWS })
-  category: PostCategory;
+  category!: PostCategory;
 
   @Prop({
     type: MongooseSchema.Types.ObjectId,
     ref: 'User',
     required: false,
   })
-  author: User;
+  author!: User;
 
   @Prop({ default: true })
-  isPublished: boolean;
+  isPublished!: boolean;
 
   @Prop({ default: 0 })
-  views: number; // Đếm lượt xem
+  views!: number; // Đếm lượt xem
 }
 
 export const BlogPostSchema = SchemaFactory.createForClass(BlogPost);

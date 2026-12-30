@@ -1,4 +1,6 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
+import { DEFAULT_AVATAR, DEFAULT_DOC_PREVIEW, DEFAULT_THUMBNAIL } from "@/lib/placeholders";
 
 import { useEffect, useState } from "react";
 import {
@@ -17,7 +19,7 @@ import { userService } from "@/services/user.service";
 
 export default function UserManagementPage() {
   // State
-  const [users, setUsers] = useState<any[]>([]);
+  const [users, setUsers] = useState<SmartRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [, setTotal] = useState(0);
 
@@ -26,17 +28,16 @@ export default function UserManagementPage() {
   const [page, setPage] = useState(1);
   const [filter, setFilter] = useState("STUDENT");
 
-  // 1. Fetch Users
   const fetchUsers = async () => {
     setLoading(true);
     try {
-      const res: any = await userService.getUsers({
+      const res = await userService.getUsers({
         search: searchTerm,
         page,
         role: filter === "ALL" ? undefined : filter,
       });
       setUsers(res.data);
-      setTotal(res.total);
+      setTotal(res.total ?? 0);
     } catch (error) {
       console.error("Lỗi tải danh sách:", error);
     } finally {
@@ -52,7 +53,6 @@ export default function UserManagementPage() {
     return () => clearTimeout(timer);
   }, [searchTerm, page, filter]);
 
-  // 2. Actions
   const handleToggleStatus = async (id: string, currentStatus: boolean) => {
     if (
       !confirm(
@@ -175,7 +175,7 @@ export default function UserManagementPage() {
                     <td className="p-4">
                       <div className="flex items-center gap-3">
                         <img
-                          src={user.avatar || "https://via.placeholder.com/40"}
+                          src={user.avatar || DEFAULT_AVATAR}
                           className="w-10 h-10 rounded-full bg-gray-100 object-cover"
                         />
                         <div>
@@ -183,7 +183,7 @@ export default function UserManagementPage() {
                             {user.fullName}
                           </div>
                           <div className="text-xs text-gray-500">
-                            ID: {user.studentId} • {user.role}
+                            ID: {typeof user.studentId === "object" ? user.studentId?._id : user.studentId} • {typeof user.role === "object" ? user.role?.name : user.role}
                           </div>
                         </div>
                       </div>
@@ -224,7 +224,7 @@ export default function UserManagementPage() {
                     <td className="p-4 text-right">
                       <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition">
                         <button
-                          onClick={() => handleGift(user._id)}
+                          onClick={() => handleGift(user._id || "")}
                           className="p-2 bg-yellow-50 text-yellow-600 rounded-lg hover:bg-yellow-100"
                           title="Tặng quà"
                         >
@@ -232,7 +232,7 @@ export default function UserManagementPage() {
                         </button>
                         <button
                           onClick={() =>
-                            handleToggleStatus(user._id, user.isActive)
+                            handleToggleStatus(user._id || "", Boolean(user.isActive))
                           }
                           className={`p-2 rounded-lg ${
                             user.isActive

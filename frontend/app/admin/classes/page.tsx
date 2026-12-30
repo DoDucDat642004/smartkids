@@ -186,7 +186,7 @@ export default function AdminClassesPage() {
             {["ALL", "ONGOING", "UPCOMING", "FINISHED"].map((tab) => (
               <button
                 key={tab}
-                onClick={() => setActiveTab(tab as any)}
+                onClick={() => setActiveTab(tab as typeof activeTab)}
                 className={`px-4 py-1.5 rounded-md text-xs font-bold transition ${activeTab === tab ? "bg-white text-slate-800 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
               >
                 {tab === "ALL"

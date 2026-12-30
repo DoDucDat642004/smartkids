@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import type { Variants } from "framer-motion";
 import { useEffect, useState } from "react";
@@ -33,7 +34,7 @@ const itemVariants: Variants = {
 };
 
 export default function BlogPage() {
-  const [posts, setPosts] = useState([]);
+  const [posts, setPosts] = useState<SmartRecord[]>([]);
   const [activeTab, setActiveTab] = useState("ALL");
   const [loading, setLoading] = useState(true); // Thêm state loading
 
@@ -41,10 +42,10 @@ export default function BlogPage() {
     const fetchData = async () => {
       setLoading(true);
       try {
-        const res: any = await postService.getAll(
+        const res = await postService.getAll(
           activeTab === "ALL" ? "" : activeTab,
         );
-        setPosts(res.data || res);
+        setPosts(Array.isArray(res) ? res : (res.data ?? []));
       } catch (error) {
         console.error("Failed to fetch posts", error);
       } finally {
@@ -128,7 +129,7 @@ export default function BlogPage() {
               className="grid grid-cols-1 md:grid-cols-3 gap-8"
             >
               {posts.length > 0 ? (
-                posts.map((post: any) => (
+                posts.map((post: SmartRecord) => (
                   <motion.div
                     key={post._id}
                     variants={itemVariants}
@@ -162,7 +163,7 @@ export default function BlogPage() {
                     <div className="p-6 flex flex-col flex-1">
                       <div className="flex items-center gap-2 text-xs font-bold text-slate-400 mb-3 uppercase tracking-wide">
                         <Calendar size={12} />{" "}
-                        {new Date(post.createdAt).toLocaleDateString("vi-VN")}
+                        {post.createdAt ? new Date(post.createdAt).toLocaleDateString("vi-VN") : "—"}
                       </div>
 
                       <h3 className="text-xl font-bold text-slate-800 mb-3 line-clamp-2 group-hover:text-blue-600 transition-colors">

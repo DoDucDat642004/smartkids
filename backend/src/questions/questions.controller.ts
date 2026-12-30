@@ -1,3 +1,4 @@
+import { type QueryParams, type PayloadRecord } from 'src/common/interfaces/authenticated-request.interface';
 import {
   Controller,
   Get,
@@ -21,12 +22,12 @@ export class QuestionsController {
   constructor(private readonly questionsService: QuestionsService) {}
 
   @Post()
-  create(@Body() createQuestionDto: any) {
+  create(@Body() createQuestionDto: PayloadRecord) {
     return this.questionsService.create(createQuestionDto);
   }
 
   @Get()
-  findAll(@Query() query: any) {
+  findAll(@Query() query: QueryParams) {
     return this.questionsService.findAll(query);
   }
 
@@ -36,7 +37,7 @@ export class QuestionsController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() updateQuestionDto: any) {
+  update(@Param('id') id: string, @Body() updateQuestionDto: PayloadRecord) {
     return this.questionsService.update(id, updateQuestionDto);
   }
 

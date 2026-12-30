@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import type { Variants } from "framer-motion";
 import { useState, useEffect } from "react";
@@ -37,8 +38,8 @@ const itemVariants: Variants = {
 };
 
 export default function ProfilePage() {
-  const [user, setUser] = useState<any>(null);
-  const [friends, setFriends] = useState<any[]>([]);
+  const [user, setUser] = useState<SmartRecord | null>(null);
+  const [friends, setFriends] = useState<SmartRecord[]>([]);
   const [loading, setLoading] = useState(true);
 
   const today = new Date();
@@ -69,7 +70,7 @@ export default function ProfilePage() {
         ]);
 
         setUser(profileRes);
-        setFriends((friendsRes as any) || []);
+        setFriends(Array.isArray(friendsRes) ? friendsRes : (friendsRes?.data ?? []));
       } catch (e) {
         console.error("Lỗi tải profile:", e);
       } finally {
@@ -121,7 +122,7 @@ export default function ProfilePage() {
             <div className="px-6 pb-8 text-center -mt-16 relative z-10">
               <div className="relative inline-block group cursor-pointer">
                 <div className="w-32 h-32 rounded-full border-4 border-white shadow-md bg-white overflow-hidden flex items-center justify-center">
-                  {user.avatar.startsWith("http") ? (
+                  {(user.avatar || "").startsWith("http") ? (
                     <img
                       src={user.avatar}
                       alt={user.name}
@@ -148,14 +149,14 @@ export default function ProfilePage() {
                 <div className="flex justify-between text-xs font-bold text-slate-500 mb-1.5">
                   <span>Level {user.level}</span>
                   <span>
-                    {Math.floor(user.xp)}/{user.nextLevelXp} XP
+                    {Math.floor(user.xp ?? 0)}/{user.nextLevelXp} XP
                   </span>
                 </div>
                 <div className="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
                   <div
                     className="bg-green-500 h-full rounded-full transition-all duration-700 ease-out"
                     style={{
-                      width: `${(user.xp / user.nextLevelXp) * 100}%`,
+                      width: `${((user.xp ?? 0) / (user.nextLevelXp || 100)) * 100}%`,
                     }}
                   ></div>
                 </div>
@@ -224,7 +225,7 @@ export default function ProfilePage() {
                   Quét mã để kết bạn với tớ nhé!
                 </p>
                 <div className="bg-white/10 px-3 py-1 rounded text-xs font-mono tracking-wider inline-block border border-white/20">
-                  ID: {user.id.substring(0, 8).toUpperCase()}
+                  ID: {String(user.id ?? '').substring(0, 8).toUpperCase()}
                 </div>
               </div>
             </div>
@@ -364,7 +365,7 @@ export default function ProfilePage() {
               </div>
 
               <div className="grid grid-cols-3 gap-3">
-                {user.badges?.slice(0, 6).map((badge: any, i: number) => (
+                {user.badges?.slice(0, 6).map((badge: SmartRecord, i: number) => (
                   <div
                     key={i}
                     className={`aspect-square rounded-2xl flex items-center justify-center text-3xl border-2 transition-all ${
@@ -374,7 +375,7 @@ export default function ProfilePage() {
                     }`}
                     title={badge.name}
                   >
-                    {badge.icon}
+                    {typeof badge.icon === "string" ? badge.icon : null}
                   </div>
                 ))}
                 {/* Placeholder badges nếu ít */}

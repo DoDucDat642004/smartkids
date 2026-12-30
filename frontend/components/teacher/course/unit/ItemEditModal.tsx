@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useState, useEffect, useRef } from "react";
 import {
@@ -32,7 +33,7 @@ interface Props {
   isOpen: boolean;
   onClose: () => void;
   type: "unit" | "lesson";
-  data: any;
+  data: SmartRecord;
   onSave: () => void;
 }
 
@@ -83,9 +84,10 @@ export default function ItemEditModal({
 
   // State Exam
   const [showExamCreator, setShowExamCreator] = useState(false);
-  const [examData, setExamData] = useState<any>(null); // Lưu cấu trúc đề thi
+  const [examData, setExamData] = useState<SmartRecord | null>(null); // Lưu cấu trúc đề thi
 
   useEffect(() => {
+    const frame = requestAnimationFrame(() => {
     if (data && isOpen) {
       setTitle(data.title || "");
       setLessonType(data.type || "GAME");
@@ -94,7 +96,7 @@ export default function ItemEditModal({
       // Load Live Config (Nếu có trong DB, nếu không dùng default)
       if (data.liveConfig) {
         setLiveConfig({
-          duration: data.liveConfig.duration || 90,
+          duration: Number(data.liveConfig.duration ?? 90),
           autoRecord: data.liveConfig.autoRecord ?? true,
           allowMic: data.liveConfig.allowMic ?? true,
         });
@@ -107,7 +109,7 @@ export default function ItemEditModal({
       const loadedMaterials = (data.materials || []).map((url: string) => ({
         name: url.split("/").pop() || "Tài liệu",
         url: url,
-        type: url.startsWith("http") ? "LINK" : "FILE",
+        type: (url.startsWith("http") ? "LINK" : "FILE") as "LINK" | "FILE",
       }));
       setMaterials(loadedMaterials);
 
@@ -124,14 +126,16 @@ export default function ItemEditModal({
         setExamData(data.examConfig);
       }
     }
+    });
+    return () => cancelAnimationFrame(frame);
   }, [data, isOpen]);
 
   const handleUploadFile = async (file: File) => {
     setIsUploading(true);
     try {
-      const res: any = await courseService.uploadFile(file);
+      const res = await courseService.uploadFile(file);
       setIsUploading(false);
-      return res.url || res; // Trả về URL ảnh/file
+      return res.url; // Trả về URL ảnh/file
     } catch (e) {
       setIsUploading(false);
       alert("Upload thất bại!");
@@ -216,9 +220,9 @@ export default function ItemEditModal({
       };
 
       if (type === "unit") {
-        await courseService.updateUnit(data._id, payload);
+        await courseService.updateUnit(data._id || "", payload);
       } else {
-        await courseService.updateLesson(data._id, payload);
+        await courseService.updateLesson(data._id || "", payload);
       }
       onSave();
       onClose();
@@ -251,7 +255,7 @@ export default function ItemEditModal({
 
           {/* TABS */}
           <div className="flex border-b bg-white px-4">
-            {["INFO", "CONTENT", "REWARD"].map((tab: any) => (
+            {(["INFO", "CONTENT", "REWARD"] as const).map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
@@ -759,9 +763,9 @@ export default function ItemEditModal({
           {/* Body */}
           <div className="flex-1 overflow-y-auto p-6">
             <ExamCreator
-              initialData={examData}
+              initialData={examData as unknown as Parameters<typeof ExamCreator>[0]['initialData']}
               onSave={(data) => {
-                setExamData(data);
+                setExamData(data as unknown as SmartRecord);
                 setShowExamCreator(false);
               }}
             />

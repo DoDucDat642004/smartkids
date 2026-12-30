@@ -1,10 +1,11 @@
+import { type PayloadRecord } from 'src/common/interfaces/authenticated-request.interface';
 import {
   BadRequestException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { HydratedDocument, Model } from 'mongoose';
 import { HandbookItem, Rarity } from './entities/handbook-item.entity';
 import { UserHandbook } from './entities/user-handbook.entity';
 import { User, UserDocument } from 'src/users/entities/user.entity';
@@ -15,14 +16,14 @@ export const MYSTERY_BOX_GOLD_COST = 100;
 export class HandbookService {
   constructor(
     @InjectModel(HandbookItem.name)
-    private handbookItemModel: Model<HandbookItem>,
+    private handbookItemModel: Model<HydratedDocument<HandbookItem>>,
     @InjectModel(UserHandbook.name)
     private userHandbookModel: Model<UserHandbook>,
     @InjectModel(User.name)
     private userModel: Model<UserDocument>,
   ) {}
 
-  async createItem(dto: any) {
+  async createItem(dto: PayloadRecord) {
     return new this.handbookItemModel(dto).save();
   }
 
@@ -70,7 +71,7 @@ export class HandbookService {
       [Rarity.LEGENDARY]: 5,
     };
 
-    const pool: HandbookItem[] = [];
+    const pool: HydratedDocument<HandbookItem>[] = [];
     allItems.forEach((item) => {
       const weight = rarityWeights[item.rarity] || 10;
       for (let i = 0; i < weight; i++) {
@@ -84,7 +85,7 @@ export class HandbookService {
     await this.userHandbookModel.findOneAndUpdate(
       { userId },
       {
-        $addToSet: { items: selectedItem['_id'] },
+        $addToSet: { items: selectedItem._id },
         $setOnInsert: { userId },
       },
       { upsert: true, new: true },

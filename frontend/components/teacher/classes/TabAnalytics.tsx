@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 import { useState } from "react";
 import {
   Clock,
@@ -105,15 +106,13 @@ export default function TabAnalytics() {
     "ALL",
   );
 
-  // 1. Filter
-  let processedData = DATA.filter(
+  const processedData = DATA.filter(
     (s) =>
       (s.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         s.code.toLowerCase().includes(searchTerm.toLowerCase())) &&
       (filterStatus === "ALL" || s.status === filterStatus),
   );
 
-  // 2. Sort
   if (sortConfig) {
     processedData.sort((a, b) => {
       if (a[sortConfig.key] < b[sortConfig.key])
@@ -275,7 +274,7 @@ export default function TabAnalytics() {
             <span className="text-xs font-bold text-slate-500 whitespace-nowrap">
               Lọc theo:
             </span>
-            {["ALL", "EXCELLENT", "WARNING", "CRITICAL"].map((status: any) => (
+            {(["ALL", "EXCELLENT", "WARNING", "CRITICAL"] as const).map((status) => (
               <button
                 key={status}
                 onClick={() => setFilterStatus(status)}

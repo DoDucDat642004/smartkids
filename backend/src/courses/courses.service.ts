@@ -1,3 +1,4 @@
+import { type PayloadRecord } from 'src/common/interfaces/authenticated-request.interface';
 import {
   forwardRef,
   Inject,
@@ -35,8 +36,7 @@ export class CoursesService {
     private handbookService: HandbookService,
   ) {}
 
-  // 1. COURSE CRUD
-  async createCourse(dto: any) {
+  async createCourse(dto: PayloadRecord) {
     return new this.courseModel(dto).save();
   }
 
@@ -57,7 +57,7 @@ export class CoursesService {
       .exec();
   }
 
-  async updateCourse(courseId: string, body: any) {
+  async updateCourse(courseId: string, body: PayloadRecord) {
     return this.courseModel.findByIdAndUpdate(courseId, body, { new: true });
   }
 
@@ -72,7 +72,6 @@ export class CoursesService {
     return this.courseModel.findByIdAndDelete(courseId);
   }
 
-  // 2. UNIT CRUD
   async createUnit(
     courseId: string,
     dto: { title: string; videoUrl?: string },
@@ -84,7 +83,7 @@ export class CoursesService {
     }).save();
   }
 
-  async updateUnit(unitId: string, body: any) {
+  async updateUnit(unitId: string, body: PayloadRecord) {
     return this.unitModel.findByIdAndUpdate(unitId, body, { new: true });
   }
 
@@ -93,8 +92,7 @@ export class CoursesService {
     return this.unitModel.findByIdAndDelete(unitId);
   }
 
-  // 3. LESSON CRUD
-  async createLesson(unitId: string, dto: any) {
+  async createLesson(unitId: string, dto: PayloadRecord) {
     return new this.lessonModel({
       unitId,
       title: dto.title,
@@ -108,13 +106,13 @@ export class CoursesService {
     }).save();
   }
 
-  async updateLessonInfo(lessonId: string, updateData: any) {
+  async updateLessonInfo(lessonId: string, updateData: PayloadRecord) {
     return this.lessonModel.findByIdAndUpdate(lessonId, updateData, {
       new: true,
     });
   }
 
-  async updateLessonContent(lessonId: string, activities: any[]) {
+  async updateLessonContent(lessonId: string, activities: PayloadRecord[]) {
     return this.lessonModel.findByIdAndUpdate(
       lessonId,
       { activities },
@@ -130,7 +128,6 @@ export class CoursesService {
     return this.lessonModel.findById(lessonId).exec();
   }
 
-  // 4. LEARNING LOGIC (HỌC VIÊN)
   async getCourseTree(courseId: string, userId: string) {
     const course = await this.courseModel.findById(courseId).lean().exec();
     if (!course) throw new NotFoundException('Course not found');
@@ -208,13 +205,20 @@ export class CoursesService {
 
     if (lesson.activities && lesson.activities.length > 0) {
       lesson.activities = await Promise.all(
-        lesson.activities.map(async (act: any) => {
+        lesson.activities.map(async (act: Record<string, unknown> & { type?: string; data?: Record<string, unknown> }) => {
           if (act.data && act.data.refId) {
             try {
-              const question: any = await this.practiceQuestionModel
+              const rawQuestion = await this.practiceQuestionModel
                 .findById(act.data.refId)
                 .lean()
                 .exec();
+              const question = rawQuestion as {
+                mediaUrl?: string;
+                content?: string;
+                correctAnswer?: string;
+                options?: string[];
+                pairs?: Array<{ left?: string; right?: string; text?: string; image?: string }>;
+              } | null;
               if (question) {
                 const media = question.mediaUrl || '';
                 const isVideo =
@@ -242,7 +246,7 @@ export class CoursesService {
                         }))
                       : act.data.options,
                     pairs: question.pairs
-                      ? question.pairs.map((p: any) => ({
+                      ? question.pairs.map((p) => ({
                           contentA: p.left,
                           contentB: p.right,
                         }))
@@ -276,18 +280,18 @@ export class CoursesService {
         userId,
         lessonId,
         unitId: lesson.unitId,
-        courseId: unit.courseId, // ✅
+        courseId: unit.courseId,
         isCompleted: true,
       },
       { upsert: true, new: true },
     );
 
     // Tính quà bài học
-    const lessonRewards = (lesson as any)['rewards'] || { gold: 10, xp: 10 };
+    const lessonRewards = lesson.rewards || { gold: 10, xp: 10 };
     await this.giveRewards(userId, lessonRewards);
 
-    let unitEarned: any = null;
-    let courseEarned: any = null;
+    let unitEarned: unknown = null;
+    let courseEarned: unknown = null;
 
     const chainResult = await this.checkAndCompleteUnit(
       userId,
@@ -329,7 +333,7 @@ export class CoursesService {
 
     const unit = await this.unitModel.findById(unitId);
     if (!unit) return null;
-    const rewards = (unit as any)['rewards'] || { gold: 50, xp: 100 };
+    const rewards = unit.rewards || { gold: 50, xp: 100 };
     await this.giveRewards(userId, rewards);
 
     await this.userMilestoneModel.create({
@@ -369,7 +373,7 @@ export class CoursesService {
       userId,
       unitId: { $in: unitIds },
       isCompleted: true,
-    } as any);
+    });
 
 
     if (userCompletedCount < totalLessons) return null;
@@ -377,7 +381,7 @@ export class CoursesService {
     const course = await this.courseModel.findById(courseId);
     if (!course) return null;
 
-    const rewards = (course as any)['rewards'] || { gold: 500, diamond: 5 };
+    const rewards = course.rewards || { gold: 500, diamond: 5 };
 
     await this.giveRewards(userId, rewards);
 
@@ -391,12 +395,9 @@ export class CoursesService {
     return rewards;
   }
 
-  // 4. Hàm trao quà
-  private async giveRewards(userId: string, rewards: any) {
-    // 1. Cộng XP
+  private async giveRewards(userId: string, rewards: { gold?: number; diamond?: number; xp?: number; handbookItems?: unknown[]; items?: unknown[] }) {
     if (rewards.xp) await this.usersService.addXp(userId, rewards.xp);
 
-    // 2. Cộng Vàng/Kim cương
     if (rewards.gold || rewards.diamond) {
       await this.usersService.addCurrency(userId, {
         gold: rewards.gold || 0,
@@ -404,22 +405,20 @@ export class CoursesService {
       });
     }
 
-    let earnedHandbookItems: any[] = [];
-    let earnedInventoryItems: any[] = [];
+    let earnedHandbookItems: unknown[] = [];
+    let earnedInventoryItems: unknown[] = [];
 
-    // 3. Cộng Thẻ bài (Handbook)
     if (rewards.handbookItems && rewards.handbookItems.length > 0) {
       earnedHandbookItems = await this.handbookService.addItemsToUser(
         userId,
-        rewards.handbookItems,
+        rewards.handbookItems.map(String),
       );
     }
 
-    // 4. Cộng Vật phẩm (Inventory)
     if (rewards.items && rewards.items.length > 0) {
       earnedInventoryItems = await this.usersService.addInventoryItems(
         userId,
-        rewards.items,
+        rewards.items.map(String),
       );
     }
 
@@ -430,7 +429,6 @@ export class CoursesService {
     };
   }
 
-  // 3. Xử lý nộp bài
   async submitExamResult(userId: string, lessonId: string, score: number) {
     // A. Lấy thông tin bài học để check điểm chuẩn
     const lesson = await this.lessonModel.findById(lessonId);

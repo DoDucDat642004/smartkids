@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useState } from "react";
 import {
@@ -82,7 +83,7 @@ export default function CompetitionBuilder({
     maxParticipants: 100,
     entryFee: 0,
     rewards: DEFAULT_REWARDS,
-    questions: [{ ...DEFAULT_QUESTION, id: `q_${Date.now()}` }],
+    questions: [{ ...DEFAULT_QUESTION, id: "q_1" }],
     speakingTopic: "",
   });
 
@@ -91,12 +92,12 @@ export default function CompetitionBuilder({
       ...prev,
       questions: [
         ...prev.questions,
-        { ...DEFAULT_QUESTION, id: `q_${Date.now()}` },
+        { ...DEFAULT_QUESTION, id: "q_1" },
       ],
     }));
   };
 
-  const updateQuestion = (qId: string, field: keyof Question, value: any) => {
+  const updateQuestion = (qId: string, field: keyof Question, value: string | number | string[]) => {
     setData((prev) => ({
       ...prev,
       questions: prev.questions.map((q) =>

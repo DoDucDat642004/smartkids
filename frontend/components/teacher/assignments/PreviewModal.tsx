@@ -117,7 +117,7 @@ export default function PreviewModal({
                 <p className="text-xs font-bold text-slate-400 uppercase text-center mb-1">
                   Cột B (Đã xáo trộn)
                 </p>
-                {/* Giả lập đảo lộn thứ tự */}
+
                 {[...(q.pairs || [])].reverse().map((p, i) => (
                   <div
                     key={i}
@@ -138,7 +138,7 @@ export default function PreviewModal({
                   Đọc to đoạn văn sau
                 </p>
                 <p className="text-xl font-medium text-slate-800 leading-relaxed max-w-lg">
-                  "{q.audioText || "..."}"
+                  &quot;{q.audioText || "..."}&quot;
                 </p>
               </div>
 

@@ -1,3 +1,4 @@
+import { type PayloadRecord } from 'src/common/interfaces/authenticated-request.interface';
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
@@ -7,9 +8,9 @@ import { Role, RoleDocument } from './entities/role.entity';
 export class RolesService {
   constructor(@InjectModel(Role.name) private roleModel: Model<RoleDocument>) {}
 
-  async create(dto: any) {
+  async create(dto: PayloadRecord) {
     // Check trùng tên
-    const exist = await this.roleModel.findOne({ name: dto.name });
+    const exist = await this.roleModel.findOne({ name: String(dto.name ?? '') });
     if (exist) throw new BadRequestException('Tên vai trò đã tồn tại');
     return new this.roleModel(dto).save();
   }
@@ -22,7 +23,7 @@ export class RolesService {
     return this.roleModel.findById(id).exec();
   }
 
-  async update(id: string, dto: any) {
+  async update(id: string, dto: PayloadRecord) {
     const role = await this.roleModel.findById(id);
     if (!role) return;
     if (role.isSystem)

@@ -1,3 +1,4 @@
+import { getActorId, type AuthenticatedRequest, type PayloadRecord } from 'src/common/interfaces/authenticated-request.interface';
 import {
   Controller,
   Get,
@@ -22,7 +23,7 @@ export class FinanceController {
   @Post('packages')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN', 'STAFF')
-  createPackage(@Body() body: any) {
+  createPackage(@Body() body: PayloadRecord) {
     return this.financeService.createPackage(body);
   }
 
@@ -34,7 +35,7 @@ export class FinanceController {
   @Put('packages/:id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN', 'STAFF')
-  updatePackage(@Param('id') id: string, @Body() body: any) {
+  updatePackage(@Param('id') id: string, @Body() body: PayloadRecord) {
     return this.financeService.updatePackage(id, body);
   }
 
@@ -47,11 +48,11 @@ export class FinanceController {
 
   @UseGuards(JwtAuthGuard)
   @Post('transactions')
-  createTransaction(@Body() body: any, @Req() req: any) {
-    const userId = String(req.user._id);
+  createTransaction(@Body() body: PayloadRecord, @Req() req: AuthenticatedRequest) {
+    const userId = getActorId(req);
     return this.financeService.createTransaction({
-      packageId: body?.packageId,
-      method: body?.method,
+      packageId: String(body?.packageId ?? ''),
+      method: typeof body?.method === 'string' ? body.method : undefined,
       userId,
     });
   }
@@ -65,10 +66,10 @@ export class FinanceController {
 
   @UseGuards(JwtAuthGuard)
   @Get('transactions')
-  getTransactions(@Req() req: any) {
+  getTransactions(@Req() req: AuthenticatedRequest) {
     const admin = isAdminOrStaff(req?.user);
     return this.financeService.getTransactions(
-      req?.user?._id ? String(req.user._id) : undefined,
+      req?.user?._id ? getActorId(req) : undefined,
       admin,
     );
   }

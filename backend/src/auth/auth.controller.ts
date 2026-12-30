@@ -8,8 +8,9 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import type { Response } from 'express';
+import type { AuthenticatedRequest } from 'src/common/interfaces/authenticated-request.interface';
 import { AuthService } from './auth.service';
-import { AuthGuard } from '@nestjs/passport'; // Import Guard
+import { AuthGuard } from '@nestjs/passport';
 
 @Controller('auth')
 export class AuthController {
@@ -17,13 +18,11 @@ export class AuthController {
 
   @Post('login')
   async login(
-    @Body() loginDto: any,
+    @Body() loginDto: { email: string; password: string },
     @Res({ passthrough: true }) response: Response,
   ) {
-    // 1. Lấy token từ service
     const { accessToken, user } = await this.authService.login(loginDto);
 
-    // 2. Gắn token vào HttpOnly Cookie
     response.cookie('access_token', accessToken, {
       httpOnly: true, // JavaScript không đọc được (Chống XSS)
       secure: false, // Để false nếu chạy localhost (true nếu có https)
@@ -31,7 +30,6 @@ export class AuthController {
       expires: new Date(Date.now() + 1000 * 60 * 60 * 24), // 1 ngày
     });
 
-    // 3. Trả về thông tin user
     return {
       message: 'Success',
       user,
@@ -48,7 +46,7 @@ export class AuthController {
 
   @UseGuards(AuthGuard('jwt'))
   @Get('profile')
-  getProfile(@Req() req) {
+  getProfile(@Req() req: AuthenticatedRequest) {
     return req.user;
   }
 }

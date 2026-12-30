@@ -11,10 +11,8 @@ export default function NavbarPet() {
     if (typeof window === "undefined") return;
     const screenWidth = window.innerWidth;
 
-    // 1. Reset vị trí (Ẩn bên trái màn hình)
     await controls.set({ x: -150, opacity: 1 });
 
-    // 2. Đi bộ thẳng một mạch sang bên phải
     await controls.start({
       x: screenWidth + 150, // Đi lố qua màn hình phải một chút để khuất hẳn
       transition: {
@@ -23,7 +21,6 @@ export default function NavbarPet() {
       },
     });
 
-    // 3. Reset và lặp lại sau 3 giây nghỉ
     await controls.set({ opacity: 0 });
     setTimeout(() => startJourney(), 3000);
   };

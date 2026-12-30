@@ -6,10 +6,10 @@ export type StudyLogDocument = StudyLog & Document;
 @Schema({ timestamps: true })
 export class StudyLog {
   @Prop({ required: true, ref: 'User' })
-  userId: string;
+  userId!: string;
 
   @Prop({ required: true })
-  date: string; // Lưu dạng "YYYY-MM-DD"
+  date!: string; // Lưu dạng "YYYY-MM-DD"
 }
 
 export const StudyLogSchema = SchemaFactory.createForClass(StudyLog);

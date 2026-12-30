@@ -95,25 +95,9 @@ const PARENT_CHATS: Conversation[] = [
   },
 ];
 
-const MOCK_MESSAGES: Message[] = [
-  { id: 1, sender: "OTHER", content: "Chào cô giáo ạ!", time: "09:00" },
-  {
-    id: 2,
-    sender: "ME",
-    content: "Vâng chào anh/chị, mình cần hỗ trợ gì không ạ?",
-    time: "09:05",
-    isRead: true,
-  },
-  {
-    id: 3,
-    sender: "OTHER",
-    content:
-      "Thưa cô, sao hôm nay lớp Live bị mất tiếng ạ? Cháu nhà tôi không nghe thấy gì.",
-    time: "Vừa xong",
-  },
-];
 
 export default function TeacherCommunicationPage() {
+  const [messages] = useState<Message[]>([]);
   const [activeTab, setActiveTab] = useState<ChatType>("PROFESSIONAL");
   const [selectedChatId, setSelectedChatId] = useState<string | null>(null);
   const [chatInput, setChatInput] = useState("");
@@ -268,7 +252,7 @@ export default function TeacherCommunicationPage() {
               </div>
             )}
 
-          {MOCK_MESSAGES.map((msg) => (
+          {messages.map((msg) => (
             <div
               key={msg.id}
               className={`flex ${msg.sender === "ME" ? "justify-end" : "justify-start"}`}

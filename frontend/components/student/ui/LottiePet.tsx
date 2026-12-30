@@ -9,7 +9,7 @@ const DEFAULT_PET_URL =
 interface Props {
   src?: string;
   className?: string;
-  onError?: () => void; // 🔥 Thêm prop này
+  onError?: () => void;
 }
 
 export default function LottiePet({ src, className, onError }: Props) {
@@ -27,7 +27,7 @@ export default function LottiePet({ src, className, onError }: Props) {
         setAnimationData(json);
       } catch (error) {
         console.error("Lỗi tải Pet:", error);
-        if (onError) onError(); // 🔥 Báo lỗi ra ngoài để component cha chuyển sang ảnh tĩnh
+        if (onError) onError();
       }
     };
 

@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 import { useState } from "react";
 import {
   Video,
@@ -9,7 +10,7 @@ import {
   Link as LinkIcon,
 } from "lucide-react";
 
-export default function CreateLessonModal({ isOpen, onClose, onSubmit }: any) {
+export default function CreateLessonModal({ isOpen, onClose, onSubmit }: { isOpen: boolean; onClose: () => void; onSubmit: (lessonData: { title: string; type: 'LIVE' | 'VIDEO' | 'EXAM'; startTime?: string; duration?: string; meetingLink?: string }) => void }) {
   const [formData, setFormData] = useState({
     title: "",
     type: "LIVE" as "LIVE" | "VIDEO" | "EXAM",
@@ -70,10 +71,10 @@ export default function CreateLessonModal({ isOpen, onClose, onSubmit }: any) {
             </label>
             <div className="grid grid-cols-3 gap-2">
               {[
-                { id: "LIVE", icon: Video, label: "Live Class" },
-                { id: "VIDEO", icon: PlayCircle, label: "Video" },
-                { id: "EXAM", icon: CheckSquare, label: "Kiểm tra" },
-              ].map((t: any) => (
+                { id: "LIVE" as const, icon: Video, label: "Live Class" },
+                { id: "VIDEO" as const, icon: PlayCircle, label: "Video" },
+                { id: "EXAM" as const, icon: CheckSquare, label: "Kiểm tra" },
+              ].map((t) => (
                 <button
                   key={t.id}
                   onClick={() => setFormData({ ...formData, type: t.id })}

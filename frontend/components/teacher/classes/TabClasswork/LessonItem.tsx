@@ -103,7 +103,6 @@ export default function LessonItem({
 
   const Icon = config.icon;
 
-  // 1. Xử lý Tài liệu
   const handleAddMaterial = (newMat: Material) => {
     setLocalMaterials([...localMaterials, newMat]);
     setIsUploadModalOpen(false);
@@ -115,7 +114,6 @@ export default function LessonItem({
     }
   };
 
-  // 2. Xử lý Bài học (Vào lớp / Xem lại)
   const handleJoinClass = () => {
     if (lesson.meetingLink) window.open(lesson.meetingLink, "_blank");
     else
@@ -126,7 +124,6 @@ export default function LessonItem({
     if (lesson.recordingUrl) window.open(lesson.recordingUrl, "_blank");
   };
 
-  // 3. Điều hướng
   const goToAttendance = () =>
     router.push(
       `/teacher/classes/${classId}/units/${unitId}/lessons/${lesson.id}/attendance`,

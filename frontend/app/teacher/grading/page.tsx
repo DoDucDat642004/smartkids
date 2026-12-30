@@ -1,4 +1,5 @@
 "use client";
+import { DEFAULT_AVATAR, DEFAULT_DOC_PREVIEW, DEFAULT_THUMBNAIL } from "@/lib/placeholders";
 
 import { useState } from "react";
 import {
@@ -51,7 +52,7 @@ const SUBMISSIONS: Submission[] = [
       type: "ESSAY",
       fileUrl: "writing_task2.pdf",
       text: "Em gửi thầy bài viết về môi trường ạ.",
-      preview: "https://via.placeholder.com/600x800?text=PDF+Preview",
+      preview: DEFAULT_DOC_PREVIEW,
     },
   },
   {
@@ -67,7 +68,7 @@ const SUBMISSIONS: Submission[] = [
       type: "VIDEO",
       fileUrl: "intro.mp4",
       text: "Video giới thiệu bản thân.",
-      preview: "https://via.placeholder.com/600x400?text=Video+Thumbnail",
+      preview: DEFAULT_THUMBNAIL,
     },
   },
   {
@@ -85,7 +86,7 @@ const SUBMISSIONS: Submission[] = [
       type: "ESSAY",
       fileUrl: "reading_test.pdf",
       text: "Reading test submission.",
-      preview: "https://via.placeholder.com/600x800?text=PDF+Preview",
+      preview: DEFAULT_DOC_PREVIEW,
     },
   },
   {
@@ -101,7 +102,7 @@ const SUBMISSIONS: Submission[] = [
       type: "ESSAY",
       fileUrl: "hw_unit3.docx",
       text: "Submitted late due to internet issues.",
-      preview: "https://via.placeholder.com/600x800?text=DOCX+Preview",
+      preview: DEFAULT_DOC_PREVIEW,
     },
   },
 ];
@@ -182,7 +183,7 @@ export default function GradingCenterPage() {
           {["PENDING", "LATE", "GRADED", "ALL"].map((status) => (
             <button
               key={status}
-              onClick={() => setFilterStatus(status as any)}
+              onClick={() => setFilterStatus(status as typeof filterStatus)}
               className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition ${
                 filterStatus === status
                   ? "bg-slate-900 text-white"

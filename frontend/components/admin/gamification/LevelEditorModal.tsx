@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useState, useEffect } from "react";
 import { X, Save, Loader2 } from "lucide-react";
@@ -9,7 +10,7 @@ export default function LevelEditorModal({
   onClose,
   onSuccess,
   initialData,
-}: any) {
+}: { isOpen: boolean; onClose: () => void; onSuccess: () => void | Promise<void>; initialData?: SmartRecord | null }) {
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
     level: 1,
@@ -18,11 +19,12 @@ export default function LevelEditorModal({
   });
 
   useEffect(() => {
+    const frame = requestAnimationFrame(() => {
     if (initialData) {
       setFormData({
-        level: initialData.level,
-        requiredXP: initialData.requiredXP,
-        rewards: initialData.rewards || { gold: 0, diamonds: 0 },
+        level: Number(initialData.level ?? 1),
+        requiredXP: initialData.requiredXP ?? 100,
+        rewards: { gold: initialData.rewards?.gold ?? 0, diamonds: initialData.rewards?.diamonds ?? 0 },
       });
     } else {
       setFormData({
@@ -31,6 +33,8 @@ export default function LevelEditorModal({
         rewards: { gold: 50, diamonds: 0 },
       });
     }
+    });
+    return () => cancelAnimationFrame(frame);
   }, [initialData]);
 
   const handleSubmit = async () => {

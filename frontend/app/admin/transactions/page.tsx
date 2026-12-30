@@ -252,7 +252,7 @@ export default function TransactionsPage() {
             {["ALL", "COMPLETED", "PENDING", "REFUNDED"].map((status) => (
               <button
                 key={status}
-                onClick={() => setFilterStatus(status as any)}
+                onClick={() => setFilterStatus(status as typeof filterStatus)}
                 className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition ${filterStatus === status ? "bg-slate-800 text-white" : "bg-slate-50 text-slate-500 hover:bg-slate-100"}`}
               >
                 {status === "ALL" ? "Tất cả" : status}

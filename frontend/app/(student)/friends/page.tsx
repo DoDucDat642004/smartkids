@@ -1,6 +1,8 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
+import { useEffect, useState, useRef } from "react";
+import { friendService } from "@/services/friend.service";
 
-import { useState, useRef, useEffect } from "react";
 import {
   Loader2,
   Search,
@@ -19,52 +21,10 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
-const MOCK_FRIENDS = [
-  {
-    id: "1",
-    name: "Bé Nana",
-    avatar: "https://i.pravatar.cc/150?img=5",
-    level: 12,
-    status: "online",
-    rank: "Kim Cương",
-  },
-  {
-    id: "2",
-    name: "Siêu Nhân",
-    avatar: "https://i.pravatar.cc/150?img=11",
-    level: 8,
-    status: "offline",
-    rank: "Vàng",
-  },
-  {
-    id: "3",
-    name: "Mèo Kitty",
-    avatar: "🐱",
-    level: 5,
-    status: "online",
-    rank: "Bạc",
-  },
-];
 
-const MOCK_REQUESTS = [
-  {
-    id: "req_1",
-    name: "Khủng Long T-Rex",
-    avatar: "🦖",
-    level: 15,
-    time: new Date().toISOString(),
-  },
-  {
-    id: "req_2",
-    name: "Công Chúa Elsa",
-    avatar: "https://i.pravatar.cc/150?img=9",
-    level: 6,
-    time: new Date().toISOString(),
-  },
-];
 
-const ChatModal = ({ friend, onClose }: any) => {
-  const [messages, setMessages] = useState<any[]>([
+const ChatModal = ({ friend, onClose }: { friend: SmartRecord; onClose: () => void }) => {
+  const [messages, setMessages] = useState<SmartRecord[]>([
     { sender: "friend", text: `Hi! Tớ là ${friend.name}. 👋` },
   ]);
   const [input, setInput] = useState("");
@@ -196,33 +156,37 @@ export default function FriendsPage() {
   const [activeTab, setActiveTab] = useState<"list" | "requests" | "find">(
     "list",
   );
-  const [friends, setFriends] = useState<any[]>(MOCK_FRIENDS);
-  const [requests, setRequests] = useState<any[]>(MOCK_REQUESTS);
+  const [friends, setFriends] = useState<SmartRecord[]>([]);
+  const [requests, setRequests] = useState<SmartRecord[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [searchResults, setSearchResults] = useState<any[]>([]);
+  const [searchResults, setSearchResults] = useState<SmartRecord[]>([]);
   const [loading, setLoading] = useState(false);
-  const [activeChatFriend, setActiveChatFriend] = useState<any>(null);
+  const [activeChatFriend, setActiveChatFriend] = useState<SmartRecord | null>(null);
 
-  const handleSearch = () => {
+  useEffect(() => {
+    Promise.all([
+      friendService.getFriends().catch(() => ({ data: [] })),
+      friendService.getRequests().catch(() => ({ data: [] })),
+    ]).then(([fRes, rRes]) => {
+      const fList = Array.isArray(fRes) ? fRes : (fRes?.data ?? []);
+      const rList = Array.isArray(rRes) ? rRes : (rRes?.data ?? []);
+      setFriends(Array.isArray(fList) ? fList : []);
+      setRequests(Array.isArray(rList) ? rList : []);
+    });
+  }, []);
+
+  const handleSearch = async () => {
     if (!searchTerm.trim()) return;
     setLoading(true);
-    setTimeout(() => {
-      setSearchResults([
-        {
-          _id: "new_1",
-          fullName: "Bạn Mới Tí Hon",
-          avatar: "🐨",
-          stats: { level: 2 },
-        },
-        {
-          _id: "new_2",
-          fullName: "Siêu Nhân Nhện",
-          avatar: "🕷️",
-          stats: { level: 9 },
-        },
-      ]);
+    try {
+      const res = await friendService.searchUser(searchTerm.trim());
+      const items = Array.isArray(res) ? res : (res?.data ?? []);
+      setSearchResults(Array.isArray(items) ? items : []);
+    } catch {
+      setSearchResults([]);
+    } finally {
       setLoading(false);
-    }, 800);
+    }
   };
 
   const handleUnfriend = (id: string) => {
@@ -300,7 +264,7 @@ export default function FriendsPage() {
             ].map((tab) => (
               <button
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id as any)}
+                onClick={() => setActiveTab(tab.id as typeof activeTab)}
                 className={`relative px-5 md:px-7 py-2.5 rounded-xl font-bold text-sm md:text-base transition-all duration-300 flex items-center gap-2 group
                   ${
                     activeTab === tab.id
@@ -357,7 +321,7 @@ export default function FriendsPage() {
                     {/* Avatar */}
                     <div className="relative mb-3">
                       <div className="w-20 h-20 rounded-2xl bg-white p-1 shadow-md rotate-3 group-hover:rotate-0 transition-transform duration-300 border-2 border-white">
-                        {friend.avatar.includes("http") ? (
+                        {(friend.avatar || "").includes("http") ? (
                           <img
                             src={friend.avatar}
                             className="w-full h-full object-cover rounded-xl"
@@ -395,7 +359,7 @@ export default function FriendsPage() {
                         <MessageCircle size={16} /> Nhắn tin
                       </button>
                       <button
-                        onClick={() => handleUnfriend(friend.id)}
+                        onClick={() => handleUnfriend(String(friend.id ?? friend._id ?? ""))}
                         className="w-10 flex items-center justify-center bg-slate-100 text-slate-400 hover:bg-red-50 hover:text-red-500 rounded-xl transition border border-slate-200"
                         title="Hủy kết bạn"
                       >
@@ -434,7 +398,7 @@ export default function FriendsPage() {
                   >
                     <div className="flex items-center gap-4">
                       <div className="w-14 h-14 bg-orange-50 rounded-xl flex items-center justify-center text-3xl border border-orange-100 shadow-sm shrink-0 group-hover:scale-110 transition-transform">
-                        {req.avatar.includes("http") ? (
+                        {(req.avatar || "").includes("http") ? (
                           <img
                             src={req.avatar}
                             className="w-full h-full rounded-xl object-cover"
@@ -454,7 +418,7 @@ export default function FriendsPage() {
                     </div>
                     <div className="flex gap-2">
                       <button
-                        onClick={() => handleAccept(req.id)}
+                        onClick={() => handleAccept(String(req.id ?? req._id ?? ""))}
                         className="w-10 h-10 bg-green-500 text-white rounded-xl flex items-center justify-center shadow-md hover:bg-green-600 transition active:scale-90"
                       >
                         <CheckCircle size={20} strokeWidth={2.5} />

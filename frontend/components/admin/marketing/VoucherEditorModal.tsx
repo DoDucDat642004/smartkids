@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useState } from "react";
 import { X, Percent, DollarSign } from "lucide-react";
@@ -7,15 +8,19 @@ export default function VoucherEditorModal({
   isOpen,
   onClose,
   initialData,
-}: any) {
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  initialData?: SmartRecord | null;
+}) {
   const [formData, setFormData] = useState({
     code: initialData?.code || "",
     type: initialData?.type || "PERCENT",
-    value: initialData?.value || 0,
+    value: Number(initialData?.value ?? 0),
     maxReduce: initialData?.maxReduce || 0,
     quantity: initialData?.total || 100,
-    startDate: initialData?.startDate || "",
-    endDate: initialData?.endDate || "",
+    startDate: initialData?.startDate ? String(initialData.startDate) : "",
+    endDate: initialData?.endDate ? String(initialData.endDate) : "",
     desc: initialData?.desc || "",
   });
 

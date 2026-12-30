@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord, getApiErrorMessage, IconComponent } from "@/types/domain";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -18,6 +19,39 @@ import {
   BookOpen,
   CheckCircle2,
 } from "lucide-react";
+
+interface RoleCardProps {
+  value: string;
+  selectedRole: string;
+  onSelect: (role: string) => void;
+  label: string;
+  icon: IconComponent;
+}
+
+function RoleCard({ value, selectedRole, onSelect, label, icon: Icon }: RoleCardProps) {
+  const isSelected = selectedRole === value;
+  return (
+    <div
+      onClick={() => onSelect(value)}
+      className={`relative cursor-pointer rounded-xl p-3 border-2 flex flex-col items-center gap-2 transition-all ${
+        isSelected
+          ? "border-orange-500 bg-orange-50 text-orange-700 shadow-sm"
+          : "border-slate-100 bg-slate-50 text-slate-500 hover:border-orange-200"
+      }`}
+    >
+      <Icon
+        size={24}
+        className={isSelected ? "text-orange-600" : "text-slate-400"}
+      />
+      <span className="text-xs font-bold uppercase">{label}</span>
+      {isSelected && (
+        <div className="absolute top-1 right-1 text-orange-500">
+          <CheckCircle2 size={14} />
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -50,7 +84,6 @@ export default function RegisterPage() {
     try {
       setLoading(true);
 
-      // 1. Gọi API tạo tài khoản
       // Backend cần xử lý việc tạo user với role tương ứng
       await authService.register({
         fullName: formData.fullname,
@@ -59,7 +92,6 @@ export default function RegisterPage() {
         role: formData.role,
       });
 
-      // 2. Xử lý điều hướng dựa trên Role
       if (formData.role === "TEACHER") {
         // Nếu là Giáo viên -> Chuyển sang trang nộp hồ sơ
         // Truyền email và tên qua URL để trang bên kia tự điền (Auto-fill)
@@ -76,38 +108,14 @@ export default function RegisterPage() {
         alert("Đăng ký thành công! Vui lòng đăng nhập.");
         router.push("/login");
       }
-    } catch (err: any) {
-      setError(err.message || "Đăng ký thất bại. Vui lòng thử lại.");
+    } catch (err: unknown) {
+      setError(getApiErrorMessage(err) || "Đăng ký thất bại. Vui lòng thử lại.");
     } finally {
       setLoading(false);
     }
   };
 
-  // Helper để chọn Role
-  const RoleCard = ({ value, label, icon: Icon }: any) => (
-    <div
-      onClick={() => setFormData({ ...formData, role: value })}
-      className={`relative cursor-pointer rounded-xl p-3 border-2 flex flex-col items-center gap-2 transition-all ${
-        formData.role === value
-          ? "border-orange-500 bg-orange-50 text-orange-700 shadow-sm"
-          : "border-slate-100 bg-slate-50 text-slate-500 hover:border-orange-200"
-      }`}
-    >
-      <Icon
-        size={24}
-        className={
-          formData.role === value ? "text-orange-600" : "text-slate-400"
-        }
-      />
-      <span className="text-xs font-bold uppercase">{label}</span>
 
-      {formData.role === value && (
-        <div className="absolute top-1 right-1 text-orange-500">
-          <CheckCircle2 size={14} />
-        </div>
-      )}
-    </div>
-  );
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-orange-50 via-white to-pink-50 font-sans">
@@ -180,9 +188,9 @@ export default function RegisterPage() {
                 Bạn là ai?
               </label>
               <div className="grid grid-cols-3 gap-3">
-                <RoleCard value="STUDENT" label="Học sinh" icon={Baby} />
-                <RoleCard value="PARENT" label="Phụ huynh" icon={User} />
-                <RoleCard value="TEACHER" label="Giáo viên" icon={BookOpen} />
+                <RoleCard value="STUDENT" selectedRole={formData.role} onSelect={(role) => setFormData({ ...formData, role })} label="Học sinh" icon={Baby} />
+                <RoleCard value="PARENT" selectedRole={formData.role} onSelect={(role) => setFormData({ ...formData, role })} label="Phụ huynh" icon={User} />
+                <RoleCard value="TEACHER" selectedRole={formData.role} onSelect={(role) => setFormData({ ...formData, role })} label="Giáo viên" icon={BookOpen} />
               </div>
 
               {/* Thông báo lưu ý cho Giáo viên */}

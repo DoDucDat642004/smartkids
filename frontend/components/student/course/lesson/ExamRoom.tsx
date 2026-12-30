@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useState, useEffect } from "react";
 import {
@@ -13,14 +14,36 @@ export default function ExamRoom({
   examData,
   onComplete,
 }: {
-  examData: any;
+  examData: SmartRecord;
   onComplete?: (score: number) => void;
 }) {
   // State
   const [answers, setAnswers] = useState<Record<string, number>>({});
-  const [timeLeft, setTimeLeft] = useState(examData.durationMinutes * 60); // Giây
+  const [timeLeft, setTimeLeft] = useState((examData.durationMinutes ?? 15) * 60); // Giây
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [score, setScore] = useState(0);
+
+
+
+  // Handle Nộp bài & Chấm điểm
+  const handleSubmit = () => {
+    let totalScore = 0;
+    const maxScore = (examData.questions || []).reduce(
+      (sum: number, q: SmartRecord) => sum + (q.point || 10),
+      0,
+    );
+
+    (examData.questions || []).forEach((q: SmartRecord) => {
+      if (answers[String(q.id ?? '')] === q.correctAnswer) {
+        totalScore += q.point || 10;
+      }
+    });
+
+    const finalScore = Math.round((totalScore / maxScore) * 100); // Quy ra thang 100
+    setScore(finalScore);
+    setIsSubmitted(true);
+    if (onComplete) onComplete(finalScore);
+  };
 
   // Timer Countdown
   useEffect(() => {
@@ -46,26 +69,6 @@ export default function ExamRoom({
     setAnswers((prev) => ({ ...prev, [questionId]: optionIndex }));
   };
 
-  // Handle Nộp bài & Chấm điểm
-  const handleSubmit = () => {
-    let totalScore = 0;
-    const maxScore = examData.questions.reduce(
-      (sum: number, q: any) => sum + (q.point || 10),
-      0,
-    );
-
-    examData.questions.forEach((q: any) => {
-      if (answers[q.id] === q.correctAnswer) {
-        totalScore += q.point || 10;
-      }
-    });
-
-    const finalScore = Math.round((totalScore / maxScore) * 100); // Quy ra thang 100
-    setScore(finalScore);
-    setIsSubmitted(true);
-    if (onComplete) onComplete(finalScore);
-  };
-
   // Format giây -> MM:SS
   const formatTime = (seconds: number) => {
     const m = Math.floor(seconds / 60);
@@ -83,7 +86,7 @@ export default function ExamRoom({
               {examData.title}
             </h1>
             <p className="text-xs text-slate-500 font-medium">
-              Tổng: {examData.questions.length} câu • {examData.durationMinutes}{" "}
+              Tổng: {(examData.questions || []).length} câu • {examData.durationMinutes}{" "}
               phút
             </p>
           </div>
@@ -106,9 +109,9 @@ export default function ExamRoom({
 
       {/* 2. QUESTION LIST */}
       <div className="space-y-6 mt-4">
-        {examData.questions.map((q: any, idx: number) => {
+        {(examData.questions || []).map((q: SmartRecord, idx: number) => {
           // Logic xác định đúng sai
-          const userAnswer = answers[q.id];
+          const userAnswer = answers[String(q.id ?? '')];
           const isCorrect = q.correctAnswer === userAnswer;
           const hasAnswered = userAnswer !== undefined;
 
@@ -142,7 +145,7 @@ export default function ExamRoom({
 
               {/* Danh sách đáp án */}
               <div className="grid grid-cols-1 gap-3">
-                {q.options.map((opt: string, oIdx: number) => {
+                {(q.options || []).map((opt, oIdx: number) => {
                   const isSelected = userAnswer === oIdx;
                   const isThisCorrect = q.correctAnswer === oIdx; // Đây là đáp án đúng
 
@@ -153,7 +156,6 @@ export default function ExamRoom({
                   if (isSubmitted) {
                     // Chế độ xem kết quả
                     if (isThisCorrect) {
-                      // 1. Luôn Highlight đáp án đúng màu xanh (Kể cả chọn sai hay chưa chọn)
                       optionStyle =
                         "bg-green-100 border-green-600 text-green-800 font-bold shadow-sm";
                       icon = (
@@ -163,7 +165,6 @@ export default function ExamRoom({
                         />
                       );
                     } else if (isSelected) {
-                      // 2. Nếu chọn sai -> Highlight màu đỏ
                       optionStyle =
                         "bg-red-50 border-red-500 text-red-700 font-medium opacity-80";
                       icon = (
@@ -173,7 +174,6 @@ export default function ExamRoom({
                         />
                       );
                     } else {
-                      // 3. Các đáp án khác -> Mờ đi
                       optionStyle =
                         "bg-slate-50 border-slate-100 text-slate-400 opacity-50";
                     }
@@ -189,10 +189,10 @@ export default function ExamRoom({
                     <button
                       key={oIdx}
                       disabled={isSubmitted}
-                      onClick={() => handleSelect(q.id, oIdx)}
+                      onClick={() => handleSelect(String(q.id ?? ''), oIdx)}
                       className={`w-full text-left p-4 rounded-xl border-2 transition-all flex items-center justify-between gap-4 ${optionStyle}`}
                     >
-                      <span className="flex-1">{opt}</span>
+                      <span className="flex-1">{typeof opt === "string" ? opt : opt.text}</span>
                       {icon}
                     </button>
                   );
@@ -207,7 +207,7 @@ export default function ExamRoom({
                     <span className="font-bold block mb-1 text-yellow-700">
                       Giải thích:
                     </span>
-                    Đáp án đúng là <strong>{q.options[q.correctAnswer]}</strong>
+                    Đáp án đúng là <strong>{(() => { const ans = (q.options || [])[Number(q.correctAnswer ?? 0)]; return typeof ans === "string" ? ans : ans?.text; })()}</strong>
                     .{/* Nếu có field explanation thì hiển thị thêm ở đây */}
                   </div>
                 </div>
@@ -227,13 +227,13 @@ export default function ExamRoom({
               </span>
               <span className="text-sm font-bold text-slate-700">
                 Đã làm {Object.keys(answers).length} /{" "}
-                {examData.questions.length} câu
+                {(examData.questions || []).length} câu
               </span>
             </div>
 
             <button
               onClick={() => {
-                if (Object.keys(answers).length < examData.questions.length) {
+                if (Object.keys(answers).length < (examData.questions || []).length) {
                   if (!confirm("Bạn chưa làm hết bài. Vẫn muốn nộp?")) return;
                 } else {
                   if (!confirm("Xác nhận nộp bài?")) return;

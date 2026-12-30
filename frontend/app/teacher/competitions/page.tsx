@@ -219,7 +219,7 @@ export default function CompetitionsPage() {
               {["ALL", "HAPPENING", "UPCOMING", "ENDED"].map((tab) => (
                 <button
                   key={tab}
-                  onClick={() => setActiveTab(tab as any)}
+                  onClick={() => setActiveTab(tab as typeof activeTab)}
                   className={`px-4 py-2 rounded-lg text-xs font-bold transition ${activeTab === tab ? "bg-slate-900 text-white" : "text-slate-500 hover:bg-slate-50"}`}
                 >
                   {tab === "ALL"

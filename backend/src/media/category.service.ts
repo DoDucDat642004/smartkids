@@ -1,3 +1,4 @@
+import { type PayloadRecord } from 'src/common/interfaces/authenticated-request.interface';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
@@ -13,12 +14,10 @@ export class CategoryService {
     private catModel: Model<VideoCategoryDocument>,
   ) {}
 
-  // 1. Tạo chủ đề mới
-  async create(data: any) {
+  async create(data: PayloadRecord) {
     return new this.catModel(data).save();
   }
 
-  // 2. Lấy danh sách (Có thể filter theo type: cartoon/music)
   async findAll(type?: string) {
     let filter: { type?: VideoCategory['type'] } = {};
     if (type && type !== 'ALL') {
@@ -28,12 +27,10 @@ export class CategoryService {
     return this.catModel.find(filter).sort({ createdAt: -1 }).exec();
   }
 
-  // 3. Lấy chi tiết 1 chủ đề (Kèm danh sách Video đầy đủ)
   async findOne(id: string) {
     return this.catModel.findById(id).populate('videos').exec();
   }
 
-  // 4. Thêm Video vào Chủ đề
   async addVideo(categoryId: string, mediaId: string) {
     return this.catModel
       .findByIdAndUpdate(
@@ -44,7 +41,6 @@ export class CategoryService {
       .populate('videos');
   }
 
-  // 5. Xóa Video khỏi Chủ đề
   async removeVideo(categoryId: string, mediaId: string) {
     return this.catModel
       .findByIdAndUpdate(
@@ -55,7 +51,6 @@ export class CategoryService {
       .populate('videos');
   }
 
-  // 6. Xóa chủ đề
   async delete(id: string) {
     return this.catModel.findByIdAndDelete(id);
   }

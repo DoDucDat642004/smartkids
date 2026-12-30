@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import type { Variants } from "framer-motion";
 import Link from "next/link";
@@ -33,9 +34,9 @@ const itemVariants: Variants = {
 };
 
 export default function TeacherCoursesPage() {
-  const [courses, setCourses] = useState<any[]>([]);
+  const [courses, setCourses] = useState<SmartRecord[]>([]);
   const [loading, setLoading] = useState(true);
-  const [editingCourse, setEditingCourse] = useState<any>(null);
+  const [editingCourse, setEditingCourse] = useState<SmartRecord | null>(null);
 
   const fetchCourses = async () => {
     try {
@@ -50,7 +51,7 @@ export default function TeacherCoursesPage() {
   };
 
   useEffect(() => {
-    fetchCourses();
+    void Promise.resolve().then(() => fetchCourses());
   }, []);
 
   const handleCreateCourse = async () => {
@@ -64,7 +65,7 @@ export default function TeacherCoursesPage() {
     }
   };
 
-  const handleEditBtnClick = (e: React.MouseEvent, course: any) => {
+  const handleEditBtnClick = (e: React.MouseEvent, course: SmartRecord) => {
     e.preventDefault();
     setEditingCourse(course);
   };
@@ -80,9 +81,9 @@ export default function TeacherCoursesPage() {
     }
   };
 
-  const getStats = (course: any) => {
+  const getStats = (course: SmartRecord) => {
     const units = course.units || [];
-    const lessonCount = units.reduce((acc: number, unit: any) => {
+    const lessonCount = units.reduce((acc: number, unit: SmartRecord) => {
       return acc + (unit.lessons?.length || 0);
     }, 0);
     return { unitCount: units.length, lessonCount };
@@ -213,7 +214,7 @@ export default function TeacherCoursesPage() {
                         <motion.button
                           whileHover={{ scale: 1.05, rotate: 10 }}
                           whileTap={{ scale: 0.9 }}
-                          onClick={(e) => handleDeleteCourse(e, course._id)}
+                          onClick={(e) => handleDeleteCourse(e, course._id || "")}
                           className="w-10 flex items-center justify-center bg-red-50 text-red-500 rounded-xl border border-red-100 hover:bg-red-100 hover:border-red-200 transition"
                           title="Xóa khóa học"
                         >

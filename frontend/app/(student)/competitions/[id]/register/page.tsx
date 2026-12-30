@@ -59,7 +59,6 @@ export default function CompetitionRegisterPage({
 
   // Xử lý Đăng ký
   const handleRegister = async () => {
-    // 1. Nếu có phí -> Chuyển sang Checkout
     if (COMP_DETAIL.fee > 0) {
       router.push(
         `/checkout?type=COMPETITION&id=${COMP_DETAIL.id}&price=${COMP_DETAIL.fee}`,
@@ -67,9 +66,7 @@ export default function CompetitionRegisterPage({
       return;
     }
 
-    // 2. Nếu miễn phí -> Đăng ký ngay
     setLoading(true);
-    // Giả lập API call
     await new Promise((resolve) => setTimeout(resolve, 1500));
     setLoading(false);
     setIsRegistered(true);

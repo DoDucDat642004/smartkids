@@ -1,14 +1,11 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 import { useState, useRef, useEffect } from "react";
 import { Volume2, CheckCircle2, XCircle } from "lucide-react";
 
-export default function ListeningGame({ data, onFinish }: any) {
+export default function ListeningGame({ data = {}, onFinish }: { data?: SmartRecord; onFinish: (isCorrect: boolean) => void }) {
   const [selected, setSelected] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
-
-  useEffect(() => {
-    playAudio();
-  }, [data]);
 
   const playAudio = () => {
     if (data.audio && audioRef.current) {
@@ -32,15 +29,19 @@ export default function ListeningGame({ data, onFinish }: any) {
     }
   };
 
+  useEffect(() => {
+    playAudio();
+  }, [data]);
+
   const handleSelect = (id: string) => {
     if (selected) return; // Chặn click nhiều lần
     setSelected(id);
 
-    const isCorrect = data.options.find((o: any) => o.id === id)?.isCorrect;
+    const isCorrect = (data.options || []).find((o: SmartRecord) => o.id === id)?.isCorrect;
 
     // Đợi 1.5s để bé nhìn thấy kết quả (màu đỏ/xanh) rồi mới báo xong
     setTimeout(() => {
-      onFinish(isCorrect);
+      onFinish(Boolean(isCorrect));
     }, 1500);
   };
 
@@ -66,7 +67,7 @@ export default function ListeningGame({ data, onFinish }: any) {
 
       {/* OPTIONS */}
       <div className="w-full grid gap-3">
-        {data.options.map((opt: any) => {
+        {(data.options || []).map((opt: SmartRecord) => {
           const isSelected = selected === opt.id;
           const isCorrectAnswer = opt.isCorrect; // Đây là đáp án đúng của hệ thống
 
@@ -94,7 +95,7 @@ export default function ListeningGame({ data, onFinish }: any) {
             <button
               key={opt.id}
               disabled={!!selected}
-              onClick={() => handleSelect(opt.id)}
+              onClick={() => handleSelect(String(opt.id ?? ''))}
               className={`w-full p-4 rounded-xl border-2 font-bold text-lg text-left transition-all flex justify-between items-center ${style}`}
             >
               <span>{opt.text}</span>

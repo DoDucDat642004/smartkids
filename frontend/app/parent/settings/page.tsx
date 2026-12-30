@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord, IconComponent } from "@/types/domain";
 
 import { useState } from "react";
 import {
@@ -356,7 +357,7 @@ export default function ParentSettingsPage() {
   );
 }
 
-function MenuButton({ active, onClick, icon: Icon, label, desc }: any) {
+function MenuButton({ active, onClick, icon: Icon, label, desc }: { active: boolean; onClick: () => void; icon: IconComponent; label: string; desc?: string }) {
   return (
     <button
       onClick={onClick}
@@ -395,7 +396,14 @@ function InputGroup({
   disabled,
   icon: Icon,
   helpText,
-}: any) {
+}: {
+  label: string;
+  value?: string | number;
+  onChange?: (val: string) => void;
+  disabled?: boolean;
+  icon?: IconComponent;
+  helpText?: string;
+}) {
   return (
     <div>
       <label className="block text-xs font-bold text-slate-500 uppercase mb-2 ml-1">
@@ -431,7 +439,7 @@ function InputGroup({
   );
 }
 
-function SwitchItem({ label, desc, checked, onChange }: any) {
+function SwitchItem({ label, desc, checked, onChange }: { label: string; desc?: string; checked: boolean; onChange: () => void }) {
   return (
     <div
       className="flex items-start justify-between group cursor-pointer"
@@ -454,7 +462,7 @@ function SwitchItem({ label, desc, checked, onChange }: any) {
   );
 }
 
-function LanguageOption({ label, active, flag }: any) {
+function LanguageOption({ label, active, flag }: { label: string; active?: boolean; flag: string }) {
   return (
     <button
       className={`flex items-center gap-3 p-3 rounded-xl border transition-all text-left

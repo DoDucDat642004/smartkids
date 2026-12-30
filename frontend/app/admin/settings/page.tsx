@@ -218,7 +218,7 @@ export default function SettingsPage() {
               <div className="bg-yellow-50 p-4 rounded-xl border border-yellow-200 text-sm text-yellow-800 flex gap-2">
                 <AlertTriangle size={20} className="flex-shrink-0" />
                 <p>
-                  <strong>Lưu ý:</strong> Thay đổi "Phiên bản tối thiểu" sẽ bắt
+                  <strong>Lưu ý:</strong> Thay đổi &quot;Phiên bản tối thiểu&quot; sẽ bắt
                   buộc người dùng cập nhật ứng dụng. Nếu họ đang dùng bản thấp
                   hơn, họ sẽ không thể đăng nhập.
                 </p>

@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import type { Variants } from "framer-motion";
 import Link from "next/link";
@@ -92,14 +93,14 @@ const StarRating = ({ score }: { score: number }) => {
 };
 
 export default function PracticePage() {
-  const [stats, setStats] = useState<any>({});
+  const [stats, setStats] = useState<Record<string, number>>({});
   const [userLevel, setUserLevel] = useState(1);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const statsRes: any = await practiceService.getStats();
+        const statsRes = await practiceService.getStats<Record<string, number>>();
         setStats(statsRes || {});
         // Fake level
         setUserLevel(4);

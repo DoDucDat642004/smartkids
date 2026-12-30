@@ -267,7 +267,7 @@ export default function ProgressPage() {
               <select
                 className="bg-transparent outline-none text-indigo-600 cursor-pointer font-bold"
                 value={filterType}
-                onChange={(e) => setFilterType(e.target.value as any)}
+                onChange={(e) => setFilterType(e.target.value as typeof filterType)}
               >
                 <option value="ALL">Tất cả</option>
                 <option value="PAID_LIVE">Lớp học Live</option>
@@ -461,7 +461,7 @@ export default function ProgressPage() {
                       <td className="p-5 max-w-xs">
                         {grade.feedback ? (
                           <p className="text-slate-600 text-xs italic bg-yellow-50 p-2 rounded-lg border border-yellow-100 border-l-4 border-l-yellow-400">
-                            "{grade.feedback}"
+                            &quot;{grade.feedback}&quot;
                           </p>
                         ) : (
                           <span className="text-slate-300 text-xs">

@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useState, useEffect } from "react";
 import { X, Check, Loader2, PackageOpen } from "lucide-react";
@@ -9,11 +10,11 @@ interface Props {
   isOpen: boolean;
   onClose: () => void;
   currentPetId?: string;
-  onEquipSuccess: (newPet: any) => void;
+  onEquipSuccess: (newPet: SmartRecord) => void;
 }
 
 // Component con xử lý logic hiển thị
-const PetDisplay = ({ item }: { item: any }) => {
+const PetDisplay = ({ item }: { item: SmartRecord }) => {
   const [lottieError, setLottieError] = useState(false);
 
   // Nếu có link Lottie và chưa bị lỗi thì hiện Lottie
@@ -48,27 +49,23 @@ export default function InventoryModal({
   currentPetId,
   onEquipSuccess,
 }: Props) {
-  const [items, setItems] = useState<any[]>([]);
+  const [items, setItems] = useState<SmartRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [equippingId, setEquippingId] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (isOpen) fetchInventory();
-  }, [isOpen]);
 
   const fetchInventory = async () => {
     setLoading(true);
     try {
-      const res: any = await userService.getProfile();
+      const res = await userService.getProfile();
 
-      const userData = res.data || res;
+      const userData = res;
 
 
       const inventoryList = userData.inventory || [];
 
       // Lọc item là PET
       const pets = inventoryList.filter(
-        (item: any) => item && item.type === "PET",
+        (item: SmartRecord) => item && item.type === "PET",
       );
 
       setItems(pets);
@@ -79,8 +76,12 @@ export default function InventoryModal({
     }
   };
 
-  const handleEquip = async (item: any) => {
-    if (item._id === currentPetId) return;
+  useEffect(() => {
+    if (isOpen) void Promise.resolve().then(() => fetchInventory());
+  }, [isOpen]);
+
+  const handleEquip = async (item: SmartRecord) => {
+    if (!item._id || item._id === currentPetId) return;
     setEquippingId(item._id);
     try {
       // Gọi API equip
@@ -145,7 +146,7 @@ export default function InventoryModal({
                     )}
 
                     <div className="h-28 w-28 relative">
-                      {/* 🔥 HIỂN THỊ: Ưu tiên LottieUrl, fallback sang Thumbnail */}
+
                       {item.lottieUrl ? (
                         <PetDisplay item={item} />
                       ) : (

@@ -41,7 +41,7 @@ export default function AssignmentEditor({
 
   const [questions, setQuestions] = useState<Question[]>([
     {
-      id: Date.now(),
+      id: 1,
       type: "MULTIPLE_CHOICE",
       text: "",
       points: 1,
@@ -53,10 +53,13 @@ export default function AssignmentEditor({
   ]);
 
   useEffect(() => {
+    const frame = requestAnimationFrame(() => {
     if (initialData) {
       setAssignmentInfo(initialData.info);
       setQuestions(initialData.questions);
     }
+    });
+    return () => cancelAnimationFrame(frame);
   }, [initialData]);
 
   const totalPoints = useMemo(() => {
@@ -111,7 +114,6 @@ export default function AssignmentEditor({
 
     setIsSaving(true);
 
-    // Giả lập API call
     await new Promise((resolve) => setTimeout(resolve, 1000)); // Fake delay
 
     setIsSaving(false);

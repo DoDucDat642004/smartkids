@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord, IconComponent } from "@/types/domain";
 
 import { useState } from "react";
 import {
@@ -47,7 +48,7 @@ export default function AdminSettingsPage() {
     setIsDirty(true);
   };
 
-  const handleChange = (key: string, value: any) => {
+  const handleChange = (key: string, value: string | boolean) => {
     setSettings((prev) => ({ ...prev, [key]: value }));
     setIsDirty(true);
   };
@@ -177,7 +178,7 @@ export default function AdminSettingsPage() {
                 <Zap size={18} fill="currentColor" /> Mẹo Admin
               </div>
               <p className="text-sm opacity-90 leading-relaxed">
-                Bật tính năng "Tự động trả lời" vào cuối tuần để phụ huynh biết
+                Bật tính năng &quot;Tự động trả lời&quot; vào cuối tuần để phụ huynh biết
                 bạn đang nghỉ ngơi nhé!
               </p>
             </div>
@@ -337,7 +338,7 @@ function Switch({
   );
 }
 
-function SwitchItem({ label, desc, checked, onChange }: any) {
+function SwitchItem({ label, desc, checked, onChange }: { label: string; desc?: string; checked: boolean; onChange: () => void }) {
   return (
     <div
       className="flex items-start justify-between group cursor-pointer"
@@ -358,7 +359,7 @@ function SwitchItem({ label, desc, checked, onChange }: any) {
   );
 }
 
-function LanguageOption({ label, flag, active, onClick }: any) {
+function LanguageOption({ label, flag, active, onClick }: { label: string; flag: string; active: boolean; onClick: () => void }) {
   return (
     <button
       onClick={onClick}
@@ -381,7 +382,7 @@ function LanguageOption({ label, flag, active, onClick }: any) {
   );
 }
 
-function ThemeOption({ label, icon: Icon, active, onClick }: any) {
+function ThemeOption({ label, icon: Icon, active, onClick }: { label: string; icon: IconComponent; active: boolean; onClick: () => void }) {
   return (
     <button
       onClick={onClick}

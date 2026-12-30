@@ -1,5 +1,6 @@
 "use client";
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
+import api from "@/utils/api";
 import {
   Search,
   Send,
@@ -82,53 +83,10 @@ const CONTACTS: Contact[] = [
   },
 ];
 
-const MOCK_MESSAGES: Message[] = [
-  {
-    id: "1",
-    senderId: "OTHER",
-    content: "Hello! How are you today? 👋",
-    timestamp: "09:00",
-    type: "TEXT",
-    status: "READ",
-  },
-  {
-    id: "2",
-    senderId: "ME",
-    content:
-      "I'm fine, thank you teacher. And you? \nI just finished my homework! 📝",
-    timestamp: "09:01",
-    type: "TEXT",
-    status: "READ",
-  },
-  {
-    id: "3",
-    senderId: "OTHER",
-    content: "I'm doing great. Did you find the exercise difficult?",
-    timestamp: "09:02",
-    type: "TEXT",
-    status: "READ",
-  },
-  {
-    id: "4",
-    senderId: "ME",
-    content: "A little bit, but I tried my best! 💪",
-    timestamp: "09:05",
-    type: "TEXT",
-    status: "READ",
-  },
-  {
-    id: "5",
-    senderId: "OTHER",
-    content: "Great job on your pronunciation today! Keep it up 🌟",
-    timestamp: "09:15",
-    type: "TEXT",
-    status: "READ",
-  },
-];
 
 export default function MessagesPage() {
   const [selectedContact, setSelectedContact] = useState<Contact | null>(null);
-  const [messages, setMessages] = useState<Message[]>(MOCK_MESSAGES);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
 

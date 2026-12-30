@@ -1,4 +1,6 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
+import { BrowserSpeechWindow, SpeechRecognitionEventLike, SpeechRecognitionErrorEventLike, SpeechRecognitionController } from "@/types/domain";
 
 import { useState, useEffect, useRef } from "react";
 import {
@@ -36,7 +38,7 @@ const similarity = (s1: string, s2: string) => {
 const editDistance = (s1: string, s2: string) => {
   s1 = s1.toLowerCase();
   s2 = s2.toLowerCase();
-  const costs = new Array();
+  const costs = [];
   for (let i = 0; i <= s1.length; i++) {
     let lastValue = i;
     for (let j = 0; j <= s2.length; j++) {
@@ -68,32 +70,12 @@ export default function PronounceGame({ data, onSuccess }: Props) {
   const [audioLevel, setAudioLevel] = useState(0);
 
   const audioRef = useRef<HTMLAudioElement>(null);
-  const recognitionRef = useRef<any>(null);
+  const recognitionRef = useRef<SpeechRecognitionController | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
   const microphoneRef = useRef<MediaStreamAudioSourceNode | null>(null);
   const animationFrameRef = useRef<number | null>(null);
 
-  useEffect(() => {
-    resetGame();
-    return () => {
-      stopListening();
-      stopAudio();
-      stopVisualizer();
-    };
-  }, [data]);
-
-  const resetGame = () => {
-    stopAudio();
-    stopListening();
-    setAttempts(0);
-    setStatus("idle");
-    setTranscript("");
-    setInterimText("");
-    setAccuracy(0);
-    setIsListening(false);
-    setTimeout(() => playSample(), 600);
-  };
 
   const stopAudio = () => {
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
@@ -109,7 +91,7 @@ export default function PronounceGame({ data, onSuccess }: Props) {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       audioContextRef.current = new (
-        window.AudioContext || (window as any).webkitAudioContext
+        window.AudioContext || (window as unknown as BrowserSpeechWindow).webkitAudioContext
       )();
       analyserRef.current = audioContextRef.current.createAnalyser();
       microphoneRef.current =
@@ -160,11 +142,12 @@ export default function PronounceGame({ data, onSuccess }: Props) {
 
     if (
       typeof window !== "undefined" &&
-      (window as any).webkitSpeechRecognition
+      (window as unknown as BrowserSpeechWindow).webkitSpeechRecognition
     ) {
-      const SpeechRecognition = (window as any).webkitSpeechRecognition;
+      const SpeechRecognition = (window as unknown as BrowserSpeechWindow).webkitSpeechRecognition;
       if (recognitionRef.current) recognitionRef.current.stop();
 
+      if (!SpeechRecognition) return;
       const recognition = new SpeechRecognition();
       recognitionRef.current = recognition;
       recognition.lang = getLang(data.word);
@@ -184,7 +167,7 @@ export default function PronounceGame({ data, onSuccess }: Props) {
         // Check final result logic is handled in onresult
       };
 
-      recognition.onerror = (e: any) => {
+      recognition.onerror = (e: SpeechRecognitionErrorEventLike) => {
         console.error("Speech Error:", e);
         setIsListening(false);
         stopVisualizer();
@@ -194,11 +177,11 @@ export default function PronounceGame({ data, onSuccess }: Props) {
         }
       };
 
-      recognition.onresult = (event: any) => {
+      recognition.onresult = (event: SpeechRecognitionEventLike) => {
         let finalTrans = "";
         let interimTrans = "";
 
-        for (let i = event.resultIndex; i < event.results.length; ++i) {
+        for (let i = event.resultIndex ?? 0; i < event.results.length; ++i) {
           if (event.results[i].isFinal) {
             finalTrans += event.results[i][0].transcript;
           } else {
@@ -225,8 +208,8 @@ export default function PronounceGame({ data, onSuccess }: Props) {
     stopVisualizer();
   };
 
+
   const checkPronunciation = (spoken: string) => {
-    // 1. Chuẩn hóa chuỗi (Xóa dấu câu, lowercase)
     const normalize = (str: string) =>
       str
         .toLowerCase()
@@ -237,12 +220,10 @@ export default function PronounceGame({ data, onSuccess }: Props) {
     const target = normalize(data.word);
     const input = normalize(spoken);
 
-    // 2. Tính độ tương đồng
     const matchScore = similarity(target, input);
     const percent = Math.round(matchScore * 100);
     setAccuracy(percent);
 
-    // 3. Logic chấm điểm (Thả lỏng cho trẻ em)
     // Đúng nếu > 60% HOẶC chứa từ khóa chính
     if (matchScore >= 0.6 || input.includes(target)) {
       setStatus("correct");
@@ -273,6 +254,28 @@ export default function PronounceGame({ data, onSuccess }: Props) {
       window.speechSynthesis.speak(utterance);
     }
   };
+
+  const resetGame = () => {
+    stopAudio();
+    stopListening();
+    setAttempts(0);
+    setStatus("idle");
+    setTranscript("");
+    setInterimText("");
+    setAccuracy(0);
+    setIsListening(false);
+    setTimeout(() => playSample(), 600);
+  };
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => resetGame());
+    return () => {
+      cancelAnimationFrame(frame);
+      stopListening();
+      stopAudio();
+      stopVisualizer();
+    };
+  }, [data]);
 
   const getEmbedUrl = (url: string) => {
     if (!url) return "";

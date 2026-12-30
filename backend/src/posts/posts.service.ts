@@ -1,17 +1,22 @@
+import { type PayloadRecord } from 'src/common/interfaces/authenticated-request.interface';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { BlogPost } from './entities/post.entity';
+import { BlogPost, PostCategory } from './entities/post.entity';
 import slugify from 'slugify';
+
+function isPostCategory(value: string): value is PostCategory {
+  return Object.values<string>(PostCategory).includes(value);
+}
 
 @Injectable()
 export class PostsService {
   constructor(@InjectModel(BlogPost.name) private postModel: Model<BlogPost>) {}
 
-  async create(createPostDto: any, userId: string) {
+  async create(createPostDto: PayloadRecord, userId: string) {
 
     const slug =
-      slugify(createPostDto.title, { lower: true, strict: true }) +
+      slugify(String(createPostDto.title ?? ''), { lower: true, strict: true }) +
       '-' +
       Date.now();
 
@@ -26,9 +31,14 @@ export class PostsService {
 
   // Lấy danh sách
   async findAll(category?: string) {
-    const filter = { isPublished: true };
-    if (category && category !== 'ALL') {
-      filter['category'] = category;
+    if (category && category !== 'ALL' && !isPostCategory(category)) {
+      return [];
+    }
+    const filter: { isPublished: boolean; category?: PostCategory } = {
+      isPublished: true,
+    };
+    if (category && category !== 'ALL' && isPostCategory(category)) {
+      filter.category = category;
     }
 
     return this.postModel
@@ -60,13 +70,11 @@ export class PostsService {
       .exec();
   }
 
-  // 2. Cập nhật bài viết
-  async update(id: string, updateData: any) {
+  async update(id: string, updateData: PayloadRecord) {
 
     return this.postModel.findByIdAndUpdate(id, updateData, { new: true });
   }
 
-  // 3. Xóa bài viết
   async remove(id: string) {
     return this.postModel.findByIdAndDelete(id);
   }

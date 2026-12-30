@@ -1,27 +1,14 @@
+import { ApiPayload, SmartRecord } from "@/types/domain";
 import api from "@/utils/api";
 
 export const questionService = {
-  // Lấy danh sách
   getAll: async (params?: {
     type?: string;
     difficulty?: string;
     search?: string;
-  }) => {
-    return api.get("/questions", { params });
-  },
-
-  // Tạo mới
-  create: async (data: any) => {
-    return api.post("/questions", data);
-  },
-
-  // Cập nhật
-  update: async (id: string, data: any) => {
-    return api.put(`/questions/${id}`, data);
-  },
-
-  // Xóa
-  delete: async (id: string) => {
-    return api.delete(`/questions/${id}`);
-  },
+  }) => api.get<SmartRecord[]>("/questions", { params }),
+  create: async (data: ApiPayload) => api.post<SmartRecord>("/questions", data),
+  update: async (id: string, data: ApiPayload) =>
+    api.put<SmartRecord>(`/questions/${id}`, data),
+  delete: async (id: string) => api.delete<SmartRecord>(`/questions/${id}`),
 };

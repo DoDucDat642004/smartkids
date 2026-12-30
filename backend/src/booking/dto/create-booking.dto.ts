@@ -16,10 +16,10 @@ export class CreateBookingDto {
   tutor?: string;
 
   @IsDateString()
-  startTime: string;
+  startTime!: string;
 
   @IsDateString()
-  endTime: string;
+  endTime!: string;
 
   @IsOptional()
   @IsString()
@@ -32,5 +32,5 @@ export class CreateBookingDto {
 
 export class UpdateRecordingDto {
   @IsUrl({ require_tld: false })
-  url: string;
+  url!: string;
 }

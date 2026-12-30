@@ -1,4 +1,6 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
+import { DEFAULT_AVATAR, DEFAULT_DOC_PREVIEW, DEFAULT_THUMBNAIL } from "@/lib/placeholders";
 
 import { useState, useEffect } from "react";
 import {
@@ -23,24 +25,17 @@ const formatDuration = (seconds: number) => {
   return `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
 };
 
-export default function VideoPickerModal({ isOpen, onClose, onSelect }: any) {
+export default function VideoPickerModal({ isOpen, onClose, onSelect }: { isOpen: boolean; onClose: () => void; onSelect: (mediaId: string) => void | Promise<void> }) {
   const [activeTab, setActiveTab] = useState<"LIBRARY" | "NEW">("LIBRARY");
-  const [mediaList, setMediaList] = useState<any[]>([]);
+  const [mediaList, setMediaList] = useState<SmartRecord[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // Load danh sách
-  useEffect(() => {
-    if (isOpen && activeTab === "LIBRARY") {
-      fetchLibrary();
-    }
-  }, [isOpen, activeTab, search]);
-
   const fetchLibrary = async () => {
     setLoading(true);
     try {
-      const res: any = await mediaService.getAll({ type: "VIDEO", search });
+      const res = await mediaService.getAll({ type: "VIDEO", search });
       setMediaList(res);
     } catch (error) {
       console.error(error);
@@ -48,6 +43,12 @@ export default function VideoPickerModal({ isOpen, onClose, onSelect }: any) {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (isOpen && activeTab === "LIBRARY") {
+      void Promise.resolve().then(() => fetchLibrary());
+    }
+  }, [isOpen, activeTab, search]);
 
   const handleDeleteMedia = async (e: React.MouseEvent, id: string) => {
     e.stopPropagation(); // Chặn sự kiện click chọn vào card
@@ -73,7 +74,7 @@ export default function VideoPickerModal({ isOpen, onClose, onSelect }: any) {
     }
   };
 
-  const handleCreateSuccess = (newMedia: any) => {
+  const handleCreateSuccess = (newMedia: SmartRecord) => {
     if (newMedia?._id) {
       onSelect(newMedia._id);
       onClose();
@@ -144,7 +145,7 @@ export default function VideoPickerModal({ isOpen, onClose, onSelect }: any) {
                     {mediaList.map((item) => (
                       <div
                         key={item._id}
-                        onClick={() => setSelectedId(item._id)}
+                        onClick={() => setSelectedId(item._id ?? null)}
                         className={`relative group cursor-pointer rounded-xl overflow-hidden border-2 transition-all bg-white shadow-sm ${selectedId === item._id ? "border-blue-600 ring-2 ring-blue-200" : "border-transparent hover:border-gray-300"}`}
                       >
                         {/* Thumbnail Area */}
@@ -152,7 +153,7 @@ export default function VideoPickerModal({ isOpen, onClose, onSelect }: any) {
                           <img
                             src={
                               item.thumbnail ||
-                              "https://via.placeholder.com/300x200?text=No+Thumb"
+                              DEFAULT_THUMBNAIL
                             }
                             className="w-full h-full object-cover"
                             alt={item.title}
@@ -180,7 +181,7 @@ export default function VideoPickerModal({ isOpen, onClose, onSelect }: any) {
 
                           {/* NÚT XÓA */}
                           <button
-                            onClick={(e) => handleDeleteMedia(e, item._id)}
+                            onClick={(e) => handleDeleteMedia(e, item._id || "")}
                             className="absolute top-1 right-1 p-1.5 bg-white/90 text-red-500 rounded-full shadow-sm opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-50 hover:text-red-600 z-20"
                             title="Xóa khỏi kho"
                           >
@@ -200,7 +201,7 @@ export default function VideoPickerModal({ isOpen, onClose, onSelect }: any) {
                             <p className="text-[10px] text-gray-400 flex items-center gap-1">
                               <Clock size={10} />
                               {/* Dùng hàm format để không bị lỗi hiển thị */}
-                              {formatDuration(item.duration)}
+                              {formatDuration(Number(item.duration ?? 0))}
                             </p>
                             <span className="text-[9px] bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded uppercase font-bold">
                               {item.provider === "YOUTUBE" ? "YT" : "FILE"}
@@ -245,7 +246,7 @@ export default function VideoPickerModal({ isOpen, onClose, onSelect }: any) {
                 <MediaUploadModal
                   isOpen={true}
                   onClose={() => {}}
-                  onSuccess={handleCreateSuccess}
+                  onSuccess={(newMedia) => { if (newMedia) handleCreateSuccess(newMedia); }}
                   isEmbedded={true}
                   initialData={{ type: "VIDEO", provider: "YOUTUBE" }}
                 />

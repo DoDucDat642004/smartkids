@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useState, useEffect } from "react";
 import { X, Save, Loader2, Award } from "lucide-react";
@@ -10,7 +11,7 @@ export default function BadgeEditorModal({
   onClose,
   onSuccess,
   initialData,
-}: any) {
+}: { isOpen: boolean; onClose: () => void; onSuccess: () => void | Promise<void>; initialData?: SmartRecord | null }) {
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
@@ -22,14 +23,15 @@ export default function BadgeEditorModal({
   });
 
   useEffect(() => {
+    const frame = requestAnimationFrame(() => {
     if (initialData) {
       setFormData({
-        name: initialData.name,
+        name: initialData.name || "",
         description: initialData.description || "",
         tier: initialData.tier || "Bronze",
         imageUrl: initialData.imageUrl || "",
-        criteria: initialData.criteria || { type: "TOTAL_XP", value: 100 },
-        rewards: initialData.rewards || { gold: 0, diamond: 0 },
+        criteria: { type: initialData.criteria?.type || "TOTAL_XP", value: initialData.criteria?.value ?? 100 },
+        rewards: { gold: initialData.rewards?.gold ?? 0, diamond: initialData.rewards?.diamond ?? 0 },
       });
     } else {
       // Reset form
@@ -42,6 +44,8 @@ export default function BadgeEditorModal({
         rewards: { gold: 0, diamond: 0 },
       });
     }
+    });
+    return () => cancelAnimationFrame(frame);
   }, [initialData, isOpen]);
 
   const handleSubmit = async () => {

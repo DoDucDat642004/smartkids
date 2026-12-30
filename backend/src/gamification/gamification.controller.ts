@@ -1,3 +1,4 @@
+import { getActorId, type AuthenticatedRequest, type PayloadRecord } from 'src/common/interfaces/authenticated-request.interface';
 import {
   Controller,
   Get,
@@ -21,7 +22,7 @@ export class GamificationController {
   @Post('quests')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN', 'STAFF')
-  createQuest(@Body() body: any) {
+  createQuest(@Body() body: PayloadRecord) {
     return this.gamificationService.createQuest(body);
   }
 
@@ -33,7 +34,7 @@ export class GamificationController {
   @Put('quests/:id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN', 'STAFF')
-  updateQuest(@Param('id') id: string, @Body() body: any) {
+  updateQuest(@Param('id') id: string, @Body() body: PayloadRecord) {
     return this.gamificationService.updateQuest(id, body);
   }
 
@@ -47,7 +48,7 @@ export class GamificationController {
   @Post('levels')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN', 'STAFF')
-  createLevel(@Body() body: any) {
+  createLevel(@Body() body: PayloadRecord) {
     return this.gamificationService.createLevel(body);
   }
 
@@ -59,7 +60,7 @@ export class GamificationController {
   @Put('levels/:id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN', 'STAFF')
-  updateLevel(@Param('id') id: string, @Body() body: any) {
+  updateLevel(@Param('id') id: string, @Body() body: PayloadRecord) {
     return this.gamificationService.updateLevel(id, body);
   }
 
@@ -73,7 +74,7 @@ export class GamificationController {
   @Post('achievements')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN', 'STAFF')
-  createAchievement(@Body() body: any) {
+  createAchievement(@Body() body: PayloadRecord) {
     return this.gamificationService.createAchievement(body);
   }
 
@@ -85,7 +86,7 @@ export class GamificationController {
   @Put('achievements/:id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN', 'STAFF')
-  updateAchievement(@Param('id') id: string, @Body() body: any) {
+  updateAchievement(@Param('id') id: string, @Body() body: PayloadRecord) {
     return this.gamificationService.updateAchievement(id, body);
   }
 
@@ -98,14 +99,14 @@ export class GamificationController {
 
   @UseGuards(JwtAuthGuard)
   @Get('quests/me')
-  getMyQuests(@Req() req: any) {
-    return this.gamificationService.getMyQuests(req.user._id);
+  getMyQuests(@Req() req: AuthenticatedRequest) {
+    return this.gamificationService.getMyQuests(getActorId(req));
   }
 
   @UseGuards(JwtAuthGuard)
   @Post('quests/:id/claim')
-  claimReward(@Param('id') questId: string, @Req() req: any) {
-    return this.gamificationService.claimReward(req.user._id, questId);
+  claimReward(@Param('id') questId: string, @Req() req: AuthenticatedRequest) {
+    return this.gamificationService.claimReward(getActorId(req), questId);
   }
 
   @Post('track-test')

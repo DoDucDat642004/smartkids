@@ -26,38 +26,6 @@ interface ClassAssignment {
   duration?: string; // Thời gian làm bài (nếu có giới hạn)
 }
 
-const MOCK_DATA: ClassAssignment[] = [
-  {
-    id: "A01",
-    title: "Bài tập về nhà: Unit 5 - Vocabulary",
-    description: "Hoàn thành bài trắc nghiệm từ vựng về chủ đề Animals.",
-    deadline: "20:00 Hôm nay",
-    status: "PENDING",
-    duration: "15 phút",
-  },
-  {
-    id: "A02",
-    title: "Speaking Practice: My Holiday",
-    description: "Quay video ngắn 2 phút kể về kỳ nghỉ của em.",
-    deadline: "Hôm qua",
-    status: "LATE",
-  },
-  {
-    id: "A03",
-    title: "Mid-term Test (Kiểm tra giữa kỳ)",
-    deadline: "15/10/2023",
-    status: "GRADED",
-    score: 9.5,
-    maxScore: 10,
-    duration: "45 phút",
-  },
-  {
-    id: "A04",
-    title: "Reading Comprehension: The Little Prince",
-    deadline: "18/10/2023",
-    status: "SUBMITTED", // Đã nộp nhưng chưa chấm
-  },
-];
 
 export default function StudentAssignmentsTab({
   classId,
@@ -66,15 +34,14 @@ export default function StudentAssignmentsTab({
 }) {
   const [activeTab, setActiveTab] = useState<"TODO" | "DONE">("TODO");
   const [searchQuery, setSearchQuery] = useState("");
+  const [assignments] = useState<ClassAssignment[]>([]);
 
   // Filter Logic
-  const filteredList = MOCK_DATA.filter((item) => {
-    // 1. Filter by Tab
+  const filteredList = assignments.filter((item) => {
     const isTodo = item.status === "PENDING" || item.status === "LATE";
     if (activeTab === "TODO" && !isTodo) return false;
     if (activeTab === "DONE" && isTodo) return false;
 
-    // 2. Filter by Search
     if (!item.title.toLowerCase().includes(searchQuery.toLowerCase()))
       return false;
 
@@ -127,7 +94,7 @@ export default function StudentAssignmentsTab({
           >
             Cần làm (
             {
-              MOCK_DATA.filter(
+              assignments.filter(
                 (i) => i.status === "PENDING" || i.status === "LATE",
               ).length
             }
@@ -143,7 +110,7 @@ export default function StudentAssignmentsTab({
           >
             Đã xong (
             {
-              MOCK_DATA.filter(
+              assignments.filter(
                 (i) => i.status === "GRADED" || i.status === "SUBMITTED",
               ).length
             }

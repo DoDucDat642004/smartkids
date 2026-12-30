@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { liveClassService } from "@/services/live-class.service";
 import {
   format,
   addMonths,
@@ -35,47 +36,27 @@ interface ScheduleEvent {
 }
 
 const today = new Date();
-const MOCK_EVENTS: ScheduleEvent[] = [
-  {
-    id: "1",
-    title: "Live: Unit 2 - Grammar",
-    type: "LIVE",
-    date: new Date(today.getFullYear(), today.getMonth(), 5),
-    time: "19:30",
-    duration: "90p",
-  },
-  {
-    id: "2",
-    title: "Hạn nộp bài luận cuối khóa",
-    type: "DEADLINE",
-    date: new Date(today.getFullYear(), today.getMonth(), 10),
-    time: "23:59",
-  },
-  {
-    id: "3",
-    title: "Kiểm tra giữa kỳ",
-    type: "EXAM",
-    date: new Date(today.getFullYear(), today.getMonth(), 15),
-    time: "09:00",
-    duration: "60p",
-  },
-  {
-    id: "4",
-    title: "Live: Luyện phát âm",
-    type: "LIVE",
-    date: new Date(today.getFullYear(), today.getMonth(), 15),
-    time: "20:00",
-    duration: "90p",
-  },
-  {
-    id: "5",
-    title: "Nghỉ lễ",
-    type: "NOTE",
-    date: new Date(today.getFullYear(), today.getMonth(), 20),
-  },
-];
 
 export default function TabSchedule() {
+  const [events, setEvents] = useState<ScheduleEvent[]>([]);
+  useEffect(() => {
+    liveClassService.getAdminCalendar().then((res) => {
+      const list = Array.isArray(res) ? res : (res?.data ?? []);
+      if (Array.isArray(list)) {
+        setEvents(
+          list.map((ev, idx: number) => ({
+            id: String(ev._id ?? ev.id ?? idx),
+            title: String(ev.title ?? "Buổi học"),
+            date: new Date(String(ev.start ?? new Date().toISOString())),
+            startTime: String(ev.startTime ?? "18:00"),
+            endTime: String(ev.endTime ?? "19:30"),
+            type: "LIVE",
+            roomLink: String(ev.meetingLink ?? ""),
+          })) as ScheduleEvent[],
+        );
+      }
+    }).catch(() => setEvents([]));
+  }, []);
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState(new Date());
 
@@ -145,7 +126,7 @@ export default function TabSchedule() {
       <div className="grid grid-cols-7 gap-2">
         {daysInMonth.map((dayItem, idx) => {
           // Lấy sự kiện trong ngày này
-          const dayEvents = MOCK_EVENTS.filter((e) =>
+          const dayEvents = events.filter((e) =>
             isSameDay(e.date, dayItem),
           );
           const isSelected = isSameDay(dayItem, selectedDate);
@@ -228,7 +209,7 @@ export default function TabSchedule() {
     }
   };
 
-  const selectedDayEvents = MOCK_EVENTS.filter((e) =>
+  const selectedDayEvents = events.filter((e) =>
     isSameDay(e.date, selectedDate),
   );
 
@@ -301,7 +282,7 @@ export default function TabSchedule() {
               <Clock size={18} /> Sắp diễn ra
             </h4>
             <div className="space-y-3">
-              {MOCK_EVENTS.filter((e) => e.date > new Date())
+              {events.filter((e) => e.date > new Date())
                 .slice(0, 3)
                 .map((ev) => (
                   <div

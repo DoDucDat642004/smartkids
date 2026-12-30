@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
@@ -18,82 +19,14 @@ import {
   Sparkles,
 } from "lucide-react";
 
-const MOCK_DATA = [
-  // PETS (3D/Realistic Style)
-  {
-    _id: "pet_1",
-    type: "PET",
-    name: "Husky Thông Thái",
-    price: 1500,
-    thumbnail: "https://cdn-icons-png.flaticon.com/512/4392/4392524.png",
-  },
-  {
-    _id: "pet_2",
-    type: "PET",
-    name: "Robot Trợ Lý",
-    price: 2500,
-    thumbnail: "https://cdn-icons-png.flaticon.com/512/4712/4712109.png",
-  },
-  {
-    _id: "pet_3",
-    type: "PET",
-    name: "Rồng Lửa",
-    price: 3000,
-    thumbnail: "https://cdn-icons-png.flaticon.com/512/1998/1998610.png",
-  },
-  {
-    _id: "pet_4",
-    type: "PET",
-    name: "Cú Mèo Tri Thức",
-    price: 1200,
-    thumbnail: "https://cdn-icons-png.flaticon.com/512/3062/3062634.png",
-  },
-
-  // FRAMES (Viền Avatar - CSS Pure)
-  {
-    _id: "frame_1",
-    type: "FRAME",
-    name: "Hào Quang Vàng",
-    price: 500,
-    thumbnail: "👑",
-    style: "border-4 border-yellow-400 shadow-[0_0_20px_rgba(250,204,21,0.8)]",
-  },
-  {
-    _id: "frame_2",
-    type: "FRAME",
-    name: "Công Nghệ Xanh",
-    price: 800,
-    thumbnail: "💠",
-    style:
-      "border-4 border-cyan-400 shadow-[0_0_15px_rgba(34,211,238,0.8)] bg-cyan-400/10",
-  },
-  {
-    _id: "frame_3",
-    type: "FRAME",
-    name: "Vành Đai Lửa",
-    price: 1000,
-    thumbnail: "🔥",
-    style:
-      "border-[5px] border-red-500 border-double shadow-[0_0_15px_rgba(239,68,68,0.6)]",
-  },
-  {
-    _id: "frame_4",
-    type: "FRAME",
-    name: "Tinh Tú Galaxy",
-    price: 1200,
-    thumbnail: "✨",
-    style:
-      "border-4 border-indigo-500 border-dashed shadow-[0_0_15px_rgba(99,102,241,0.6)]",
-  },
-];
 
 export default function ShopPage() {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"PET" | "FRAME">("PET");
 
   // State Data
-  const [shopItems, setShopItems] = useState<any[]>([]);
-  const [userData, setUserData] = useState<any>({
+  const [shopItems, setShopItems] = useState<SmartRecord[]>([]);
+  const [userData, setUserData] = useState<SmartRecord>({
     gold: 0,
     avatar:
       "https://api.dicebear.com/7.x/micah/svg?seed=Felix&backgroundColor=b6e3f4",
@@ -111,7 +44,7 @@ export default function ShopPage() {
 
       if (userRes.status === "fulfilled") setUserData(userRes.value);
 
-      let finalItems: any[] = [];
+      let finalItems: SmartRecord[] = [];
       if (
         apiItemsRes.status === "fulfilled" &&
         Array.isArray(apiItemsRes.value)
@@ -119,35 +52,21 @@ export default function ShopPage() {
         finalItems = apiItemsRes.value;
       }
 
-      const hasPet = finalItems.some((i) => i.type === "PET");
-      const hasFrame = finalItems.some((i) => i.type === "FRAME");
-
-      if (!hasPet)
-        finalItems = [
-          ...finalItems,
-          ...MOCK_DATA.filter((i) => i.type === "PET"),
-        ];
-      if (!hasFrame)
-        finalItems = [
-          ...finalItems,
-          ...MOCK_DATA.filter((i) => i.type === "FRAME"),
-        ];
-
       setShopItems(finalItems);
     } catch (error) {
       console.error("Shop error:", error);
-      setShopItems(MOCK_DATA);
+      setShopItems([]);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchData();
+    void Promise.resolve().then(() => fetchData());
   }, []);
 
-  const handleBuy = async (item: any) => {
-    if (userData.gold < item.price) {
+  const handleBuy = async (item: SmartRecord) => {
+    if ((userData.gold ?? 0) < (item.price ?? 0)) {
       alert("Số dư không đủ. Hãy hoàn thành thêm bài học nhé!");
       return;
     }
@@ -155,14 +74,14 @@ export default function ShopPage() {
     if (!confirm(`Xác nhận mua "${item.name}"?`)) return;
 
     const previousState = { ...userData };
-    setUserData((prev: any) => ({
+    setUserData((prev: SmartRecord) => ({
       ...prev,
-      gold: prev.gold - item.price,
-      inventory: [...prev.inventory, item._id],
+      gold: (prev.gold ?? 0) - (item.price ?? 0),
+      inventory: [...(prev.inventory || []), { _id: item._id }],
     }));
 
     try {
-      if (!item._id.startsWith("pet_") && !item._id.startsWith("frame_")) {
+      if (item._id && !item._id.startsWith("pet_") && !item._id.startsWith("frame_")) {
         await shopService.buyItem(item._id);
       }
     } catch (err) {
@@ -171,19 +90,19 @@ export default function ShopPage() {
     }
   };
 
-  const handleEquip = async (item: any) => {
-    const slot = item.type.toLowerCase();
+  const handleEquip = async (item: SmartRecord) => {
+    const slot = (item.type || "").toLowerCase();
     const isEquipping = getEquippedId(slot) !== item._id;
 
     const previousState = { ...userData };
 
-    setUserData((prev: any) => ({
+    setUserData((prev: SmartRecord) => ({
       ...prev,
       equipped: { ...prev.equipped, [slot]: isEquipping ? item._id : null },
     }));
 
     try {
-      if (!item._id.startsWith("pet_") && !item._id.startsWith("frame_")) {
+      if (item._id && !item._id.startsWith("pet_") && !item._id.startsWith("frame_")) {
         await shopService.equipItem(item._id);
       }
     } catch (err) {
@@ -193,12 +112,13 @@ export default function ShopPage() {
 
   const getEquippedId = (type: string) => {
     const item = userData.equipped?.[type.toLowerCase()];
-    return typeof item === "object" && item !== null ? item._id : item;
+    return item ?? null;
   };
 
-  const checkOwned = (id: string) => userData?.inventory?.includes(id);
-  const checkEquipped = (id: string, type: string) =>
-    getEquippedId(type) === id;
+  const checkOwned = (id?: string) => Boolean(id && userData?.inventory?.some((inv) => (typeof inv === "string" ? inv : inv._id) === id));
+  const checkEquipped = (id?: string, type?: string) =>
+    Boolean(id && type) &&
+    getEquippedId(type || "") === id;
 
   if (loading)
     return (
@@ -263,7 +183,7 @@ export default function ShopPage() {
                     const equippedFrameId = getEquippedId("FRAME");
                     const frameItem =
                       shopItems.find((i) => i._id === equippedFrameId) ||
-                      MOCK_DATA.find((i) => i._id === equippedFrameId);
+                      shopItems.find((i) => i._id === equippedFrameId);
 
                     return (
                       <div
@@ -286,7 +206,7 @@ export default function ShopPage() {
                     const equippedPetId = getEquippedId("PET");
                     const petItem =
                       shopItems.find((i) => i._id === equippedPetId) ||
-                      MOCK_DATA.find((i) => i._id === equippedPetId);
+                      shopItems.find((i) => i._id === equippedPetId);
 
                     if (!petItem) return null;
 
@@ -328,7 +248,7 @@ export default function ShopPage() {
                         shopItems.find(
                           (i) => i._id === getEquippedId("FRAME"),
                         ) ||
-                        MOCK_DATA.find((i) => i._id === getEquippedId("FRAME"))
+                        shopItems.find((i) => i._id === getEquippedId("FRAME"))
                       )?.name || "Mặc định"}
                     </span>
                   </div>
@@ -338,7 +258,7 @@ export default function ShopPage() {
                     <span className="font-bold text-blue-600">
                       {(
                         shopItems.find((i) => i._id === getEquippedId("PET")) ||
-                        MOCK_DATA.find((i) => i._id === getEquippedId("PET"))
+                        shopItems.find((i) => i._id === getEquippedId("PET"))
                       )?.name || "Chưa có"}
                     </span>
                   </div>
@@ -357,7 +277,7 @@ export default function ShopPage() {
               ].map((tab) => (
                 <button
                   key={tab.id}
-                  onClick={() => setActiveTab(tab.id as any)}
+                  onClick={() => setActiveTab(tab.id as typeof activeTab)}
                   className={`flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold transition-all ${
                     activeTab === tab.id
                       ? "bg-blue-600 text-white shadow-md"
@@ -375,7 +295,7 @@ export default function ShopPage() {
                 {filteredItems.map((item) => {
                   const isOwned = checkOwned(item._id);
                   const isEquipped = checkEquipped(item._id, item.type);
-                  const canBuy = userData.gold >= item.price;
+                  const canBuy = (userData.gold ?? 0) >= (item.price ?? 0);
 
                   return (
                     <motion.div
@@ -420,7 +340,7 @@ export default function ShopPage() {
                         {!isOwned && (
                           <div className="flex items-center justify-center gap-1 text-yellow-600 font-bold text-sm bg-yellow-50 px-2 py-0.5 rounded-md w-fit mx-auto">
                             <Coins size={12} className="fill-yellow-500" />{" "}
-                            {item.price.toLocaleString()}
+                            {(item.price ?? 0).toLocaleString()}
                           </div>
                         )}
                       </div>

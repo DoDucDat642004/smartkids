@@ -1,3 +1,9 @@
+import { CreateBookingDto } from '../booking/dto/create-booking.dto';
+import {
+  getActorId,
+  type AuthenticatedRequest,
+  type PayloadRecord,
+} from 'src/common/interfaces/authenticated-request.interface';
 import {
   Controller,
   Get,
@@ -23,11 +29,15 @@ export class LiveController {
 
   @UseGuards(JwtAuthGuard)
   @Get('join/:bookingId')
-  async joinClass(@Request() req, @Param('bookingId') bookingId: string) {
+  async joinClass(
+    @Request() req: AuthenticatedRequest,
+    @Param('bookingId') bookingId: string,
+  ) {
     const user = req.user;
-
-    const userIdStr = user._id.toString();
-
+    const userIdStr = getActorId(req);
+    if (!user || !userIdStr) {
+      throw new UnauthorizedException('Chưa xác thực người dùng');
+    }
 
     const booking = await this.bookingService.findById(bookingId);
     if (!booking) throw new UnauthorizedException('Lớp học không tồn tại');
@@ -42,8 +52,11 @@ export class LiveController {
         if (roleData && roleData.name?.toUpperCase() === 'ADMIN') {
           isAdmin = true;
         }
-      } catch (e) {
-        console.error('Lỗi check role:', e.message);
+      } catch (e: unknown) {
+        console.error(
+          'Lỗi check role:',
+          e instanceof Error ? e.message : String(e),
+        );
       }
     }
 
@@ -51,11 +64,10 @@ export class LiveController {
       throw new UnauthorizedException('Bạn không có quyền tham gia.');
     }
 
-    // Gọi service, truyền ID dạng string vào
     return this.liveService.createRoomToken(
       {
         _id: userIdStr,
-        name: user.fullName || user.email,
+        name: user.fullName || user.email || 'Student',
       },
       bookingId,
     );
@@ -63,8 +75,11 @@ export class LiveController {
 
   @UseGuards(JwtAuthGuard)
   @Post('book')
-  async bookSession(@Request() req, @Body() body: any) {
-    const userIdStr = req.user._id.toString();
-    return this.bookingService.create(userIdStr, body);
+  async bookSession(
+    @Request() req: AuthenticatedRequest,
+    @Body() body: Partial<CreateBookingDto> & PayloadRecord,
+  ) {
+    const userIdStr = getActorId(req);
+    return this.bookingService.create(userIdStr, body as CreateBookingDto);
   }
 }

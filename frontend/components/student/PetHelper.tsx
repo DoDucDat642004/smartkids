@@ -17,10 +17,8 @@ export default function PetHelper({ status }: Props) {
   // Xử lý hiệu ứng khi status thay đổi
   useEffect(() => {
     if (lottieRef.current) {
-      // 1. Reset để chạy từ đầu
       lottieRef.current.goToAndPlay(0);
 
-      // 2. Điều chỉnh tốc độ
       // - WRONG: Chạy chậm (0.5) tạo cảm giác ủ rũ
       // - CORRECT/IDLE: Chạy bình thường (1)
       lottieRef.current.setSpeed(status === "WRONG" ? 0.5 : 1);

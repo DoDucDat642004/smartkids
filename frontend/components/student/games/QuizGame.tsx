@@ -1,8 +1,9 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 import { useState } from "react";
 import { Volume2 } from "lucide-react";
 
-export default function QuizGame({ data, onFinish }: any) {
+export default function QuizGame({ data = {}, onFinish }: { data?: SmartRecord; onFinish: (isCorrect: boolean) => void }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [isChecked, setIsChecked] = useState(false);
 
@@ -45,7 +46,7 @@ export default function QuizGame({ data, onFinish }: any) {
       </div>
 
       <div className="grid gap-3">
-        {data.options.map((opt: any) => {
+        {(data.options || []).map((opt: SmartRecord) => {
           const isSelected = selectedId === opt.id;
           let style = "bg-white border-slate-200 hover:bg-slate-50";
 
@@ -62,7 +63,7 @@ export default function QuizGame({ data, onFinish }: any) {
           return (
             <button
               key={opt.id}
-              onClick={() => handleSelect(opt.id, opt.isCorrect)}
+              onClick={() => handleSelect(String(opt.id ?? ''), Boolean(opt.isCorrect))}
               className={`w-full p-4 rounded-2xl border-2 font-bold text-lg text-left transition-all ${style}`}
             >
               {opt.text}

@@ -1,42 +1,35 @@
+import { ApiPayload, SmartRecord } from "@/types/domain";
 import api from "@/utils/api";
 
-interface CategorySummary {
+export interface CategorySummary {
   _id: string;
   title: string;
   type?: string;
+  level?: string | number;
   thumbnail?: string;
   description?: string;
+  videos?: SmartRecord[];
 }
 
 export const entertainmentService = {
-
-  // 1. Lấy danh sách chủ đề
   getCategories: async (type?: string) => {
-    return api.get<CategorySummary[], CategorySummary[]>("/categories", { params: { type } });
+    return api.get<CategorySummary[], CategorySummary[]>("/categories", {
+      params: { type },
+    });
   },
-
-  // 2. Tạo chủ đề mới
-  createCategory: async (data: any) => {
-    return api.post("/categories", data);
+  createCategory: async (data: ApiPayload) => {
+    return api.post<CategorySummary>("/categories", data);
   },
-
-  // 3. Lấy chi tiết chủ đề (bao gồm list videos bên trong)
   getCategoryDetail: async (id: string) => {
-    return api.get(`/categories/${id}`);
+    return api.get<CategorySummary>(`/categories/${id}`);
   },
-
-  // 4. Xóa chủ đề
   deleteCategory: async (id: string) => {
-    return api.delete(`/categories/${id}`);
+    return api.delete<SmartRecord>(`/categories/${id}`);
   },
-
-  // 5. Thêm video vào chủ đề
   addVideoToCategory: async (categoryId: string, mediaId: string) => {
-    return api.post(`/categories/${categoryId}/videos`, { mediaId });
+    return api.post<CategorySummary>(`/categories/${categoryId}/videos`, { mediaId });
   },
-
-  // 6. Gỡ video khỏi chủ đề
   removeVideoFromCategory: async (categoryId: string, mediaId: string) => {
-    return api.delete(`/categories/${categoryId}/videos/${mediaId}`);
+    return api.delete<CategorySummary>(`/categories/${categoryId}/videos/${mediaId}`);
   },
 };

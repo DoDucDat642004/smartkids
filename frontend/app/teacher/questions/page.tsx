@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useState, useEffect } from "react";
 import {
@@ -21,10 +22,10 @@ import { questionService } from "@/services/question.service";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function ActivityBankPage() {
-  const [questions, setQuestions] = useState<any[]>([]);
+  const [questions, setQuestions] = useState<SmartRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingQuestion, setEditingQuestion] = useState<any>(null);
+  const [editingQuestion, setEditingQuestion] = useState<SmartRecord | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterType, setFilterType] = useState("ALL");
 
@@ -34,7 +35,7 @@ export default function ActivityBankPage() {
   const fetchQuestions = async () => {
     try {
       setLoading(true);
-      const data: any = await questionService.getAll();
+      const data = await questionService.getAll();
       setQuestions(data);
     } catch (error) {
       console.error("Failed to fetch questions:", error);
@@ -44,7 +45,7 @@ export default function ActivityBankPage() {
   };
 
   useEffect(() => {
-    fetchQuestions();
+    void Promise.resolve().then(() => fetchQuestions());
   }, []);
 
   const handleCreate = () => {
@@ -52,7 +53,7 @@ export default function ActivityBankPage() {
     setIsModalOpen(true);
   };
 
-  const handleEdit = (q: any) => {
+  const handleEdit = (q: SmartRecord) => {
     setEditingQuestion(q);
     setIsModalOpen(true);
   };
@@ -69,7 +70,7 @@ export default function ActivityBankPage() {
   };
 
   const filteredQuestions = questions.filter((q) => {
-    const matchSearch = q.content
+    const matchSearch = (q.content || '')
       .toLowerCase()
       .includes(searchTerm.toLowerCase());
     const matchType = filterType === "ALL" || q.type === filterType;
@@ -94,7 +95,7 @@ export default function ActivityBankPage() {
   };
 
   const getTypeLabel = (type: string) => {
-    const labels: any = {
+    const labels: Record<string, string> = {
       VOCAB: "Từ vựng",
       MULTIPLE_CHOICE: "Trắc nghiệm",
       FILL_IN_BLANK: "Điền từ",
@@ -222,14 +223,14 @@ export default function ActivityBankPage() {
                       <div className="flex justify-between items-start mb-4">
                         <div className="flex items-center gap-3">
                           <div className="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center border border-slate-100 shadow-sm">
-                            {getIcon(q.type)}
+                            {getIcon(q.type || "")}
                           </div>
                           <div>
                             <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-0.5">
-                              {getTypeLabel(q.type)}
+                              {getTypeLabel(q.type || "")}
                             </span>
                             <span
-                              className={`text-[10px] px-2 py-0.5 rounded border font-bold ${getDifficultyStyle(q.difficulty)}`}
+                              className={`text-[10px] px-2 py-0.5 rounded border font-bold ${getDifficultyStyle(q.difficulty || "")}`}
                             >
                               {q.difficulty}
                             </span>
@@ -244,7 +245,7 @@ export default function ActivityBankPage() {
                             <Edit size={16} />
                           </button>
                           <button
-                            onClick={() => handleDelete(q._id)}
+                            onClick={() => handleDelete(q._id || "")}
                             className="p-2 hover:bg-red-50 text-slate-400 hover:text-red-600 rounded-lg transition"
                           >
                             <Trash2 size={16} />
@@ -257,7 +258,7 @@ export default function ActivityBankPage() {
                       </h3>
 
                       <div className="mt-auto flex flex-wrap gap-1.5 pt-4 border-t border-slate-50">
-                        {q.tags?.length > 0 ? (
+                        {(q.tags?.length ?? 0) > 0 && q.tags ? (
                           q.tags.map((tag: string) => (
                             <span
                               key={tag}
@@ -303,10 +304,10 @@ export default function ActivityBankPage() {
                           <td className="p-4 pl-6 align-top">
                             <div className="flex flex-col gap-1.5">
                               <span className="flex items-center gap-2 font-bold text-slate-700">
-                                {getIcon(q.type)} {getTypeLabel(q.type)}
+                                {getIcon(q.type || "")} {getTypeLabel(q.type || "")}
                               </span>
                               <span
-                                className={`text-[10px] px-2 py-0.5 rounded border font-bold w-fit ${getDifficultyStyle(q.difficulty)}`}
+                                className={`text-[10px] px-2 py-0.5 rounded border font-bold w-fit ${getDifficultyStyle(q.difficulty || "")}`}
                               >
                                 {q.difficulty}
                               </span>
@@ -338,7 +339,7 @@ export default function ActivityBankPage() {
                                 <Edit size={16} />
                               </button>
                               <button
-                                onClick={() => handleDelete(q._id)}
+                                onClick={() => handleDelete(q._id || "")}
                                 className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
                               >
                                 <Trash2 size={16} />

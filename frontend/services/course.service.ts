@@ -1,150 +1,140 @@
+import { ApiPayload, SmartRecord, SmartStats, SmartTheme, UploadResult } from "@/types/domain";
 import api from "@/utils/api";
 
-interface LessonSummary {
+export interface LessonSummary {
   _id: string;
+  id?: string;
   title: string;
+  type?: string;
+  description?: string;
   order?: number;
   status?: string;
+  isCompleted?: boolean;
+  isLocked?: boolean;
   videoUrl?: string;
+  thumbnail?: string;
 }
 
-interface CourseUnit {
+export interface CourseUnit {
   _id: string;
+  id?: string;
   title: string;
+  description?: string;
   order?: number;
   backgroundImage?: string;
+  thumbnail?: string;
+  videoUrl?: string;
   lessons?: LessonSummary[];
 }
 
-interface CourseSummary {
+export interface CourseSummary {
   _id: string;
+  id?: string;
   title: string;
   description?: string;
   thumbnail?: string;
   category?: string;
-  grade?: string;
+  level?: string | number;
+  grade?: string | number;
+  price?: number;
+  isPublished?: boolean;
   totalLessons?: number;
+  completedLessons?: number;
+  progress?: number;
+  stats?: SmartStats;
+  theme?: SmartTheme;
+  rewards?: SmartRecord;
+  giftItems?: string[];
   units?: CourseUnit[];
 }
 
-interface LessonDetail extends LessonSummary {
-  backgroundImage?: string;
-  activities?: { type: string; content?: string; data?: Record<string, unknown>; config?: Record<string, unknown> }[];
+export interface LessonActivityItem {
+  _id?: string;
+  id?: string | number;
+  name?: string;
+  title?: string;
+  type: string;
+  content?: string;
+  data?: SmartRecord;
+  config?: SmartRecord;
 }
 
+export interface LessonDetail extends LessonSummary {
+  backgroundImage?: string;
+  liveConfig?: SmartRecord;
+  examConfig?: SmartRecord;
+  rewards?: SmartRecord;
+  giftItems?: string[];
+  materials?: string[];
+  activities?: LessonActivityItem[];
+}
 
 export const courseService = {
-  // 1. QUẢN LÝ COURSE
-
-  // Lấy danh sách tất cả khóa học.
   getAllCourses: async () => {
     return api.get<CourseSummary[], CourseSummary[]>("/courses");
   },
-
-  // Tạo một khóa học mới.
   createCourse: async (title: string) => {
-    return api.post("/courses", { title });
+    return api.post<CourseSummary>("/courses", { title });
   },
-
-  // Cập nhật thông tin chung của khóa học (Tên, Ảnh bìa, Mô tả...).
-  updateCourse: async (id: string, data: any) => {
-    return api.patch(`/courses/${id}`, data);
+  updateCourse: async (id: string, data: ApiPayload) => {
+    return api.patch<CourseSummary>(`/courses/${id}`, data);
   },
-
-  // Xóa hoàn toàn một khóa học (Kèm theo các Unit và Lesson con).
   deleteCourse: async (id: string) => {
-    return api.delete(`/courses/${id}`);
+    return api.delete<SmartRecord>(`/courses/${id}`);
   },
-
-  // Lấy cấu trúc cây thư mục của khóa học: Course -> Units -> Lessons.
   getTree: async (id: string) => {
     return api.get<CourseSummary, CourseSummary>(`/courses/${id}/tree`);
   },
-
-  // 2. QUẢN LÝ UNIT (Chương học)
-
-  // Thêm một chương mới vào khóa học.
   addUnit: async (
     courseId: string,
     data: { title: string; videoUrl?: string },
   ) => {
-    return api.post(`/courses/${courseId}/units`, data);
+    return api.post<CourseUnit>(`/courses/${courseId}/units`, data);
   },
-
-  // Cập nhật thông tin Unit (Tên, Video giới thiệu).
-  updateUnit: async (unitId: string, data: any) => {
-    return api.patch(`/courses/units/${unitId}`, data);
+  updateUnit: async (unitId: string, data: ApiPayload) => {
+    return api.patch<CourseUnit>(`/courses/units/${unitId}`, data);
   },
-
-  // Cập nhật Video.
   updateUnitVideo: async (unitId: string, videoUrl: string) => {
-    return api.patch(`/courses/units/${unitId}`, { videoUrl });
+    return api.patch<CourseUnit>(`/courses/units/${unitId}`, { videoUrl });
   },
-
-  // Xóa một chương học.
   deleteUnit: async (unitId: string) => {
-    return api.delete(`/courses/units/${unitId}`);
+    return api.delete<SmartRecord>(`/courses/units/${unitId}`);
   },
-
-  // 3. QUẢN LÝ LESSON (Bài học chi tiết)
-
-  // Thêm bài học mới vào một chương.
   addLesson: async (
     unitId: string,
     data: { title: string; videoUrl?: string },
   ) => {
-    return api.post(`/courses/units/${unitId}/lessons`, data);
+    return api.post<LessonDetail>(`/courses/units/${unitId}/lessons`, data);
   },
-
-  // Cập nhật thông tin cơ bản của bài học (Tiêu đề, Video).
-  updateLesson: async (lessonId: string, data: any) => {
-    return api.patch(`/courses/lessons/${lessonId}`, data);
+  updateLesson: async (lessonId: string, data: ApiPayload) => {
+    return api.patch<LessonDetail>(`/courses/lessons/${lessonId}`, data);
   },
-
-  // Cập nhật riêng Video bài giảng.
   updateLessonVideo: async (lessonId: string, videoUrl: string) => {
-    return api.patch(`/courses/lessons/${lessonId}`, { videoUrl });
+    return api.patch<LessonDetail>(`/courses/lessons/${lessonId}`, { videoUrl });
   },
-
-  // Lấy chi tiết nội dung bài học.
   getLesson: async (lessonId: string) => {
     return api.get<LessonDetail, LessonDetail>(`/courses/lessons/${lessonId}`);
   },
-
-  // Cập nhật nội dung Lesson
-  updateLessonContent: async (lessonId: string, activities: any[]) => {
-    return api.put(`/courses/lessons/${lessonId}/content`, { activities });
+  updateLessonContent: async (lessonId: string, activities: LessonActivityItem[]) => {
+    return api.put<LessonDetail>(`/courses/lessons/${lessonId}/content`, { activities });
   },
-
-  // Đánh dấu hoàn thành bài học (Dành cho Học viên).
-
   completeLesson: async (lessonId: string) => {
-    return api.post(`/courses/lessons/${lessonId}/complete`);
+    return api.post<SmartRecord>(`/courses/lessons/${lessonId}/complete`);
   },
-
-  // Xóa một bài học.
   deleteLesson: async (lessonId: string) => {
-    return api.delete(`/courses/lessons/${lessonId}`);
+    return api.delete<SmartRecord>(`/courses/lessons/${lessonId}`);
   },
-
-  // 4. TIỆN ÍCH KHÁC (Files, Sync)
-
-  // Upload file (Ảnh/Video/Tài liệu) lên Server.
-  // Sử dụng FormData để gửi file dạng multipart/form-data.
-  uploadFile: async (file: File) => {
+  uploadFile: async (file: File): Promise<UploadResult> => {
     const formData = new FormData();
     formData.append("file", file);
-
-    const res: any = await api.post(
+    const res = await api.post<UploadResult | string>(
       "http://localhost:4000/files/upload",
       formData,
       {
         headers: { "Content-Type": "multipart/form-data" },
       },
     );
-
-    return res.data ? res.data : res;
+    return typeof res === "string" ? { url: res } : res;
   },
-
-  syncContent: (id: string) => api.put(`/classes/${id}/sync`),
+  syncContent: (id: string) => api.put<SmartRecord>(`/classes/${id}/sync`),
 };

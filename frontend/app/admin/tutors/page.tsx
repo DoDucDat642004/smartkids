@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useState, useEffect } from "react";
 import {
@@ -17,7 +18,7 @@ import {
 import { liveService } from "@/services/live.service";
 
 export default function TutorManager() {
-  const [tutors, setTutors] = useState<any[]>([]);
+  const [tutors, setTutors] = useState<SmartRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -36,14 +37,10 @@ export default function TutorManager() {
     avatar: "",
   });
 
-  useEffect(() => {
-    fetchTutors();
-  }, []);
-
   const fetchTutors = async () => {
     setLoading(true);
     try {
-      const res: any = await liveService.getTutors();
+      const res = await liveService.getTutors();
       const data = Array.isArray(res) ? res : res?.data || [];
       setTutors(data);
     } catch (error) {
@@ -53,6 +50,10 @@ export default function TutorManager() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    void Promise.resolve().then(() => fetchTutors());
+  }, []);
 
   const handleOpenCreate = () => {
     setIsEditing(false);
@@ -66,9 +67,9 @@ export default function TutorManager() {
     setIsModalOpen(true);
   };
 
-  const handleOpenEdit = (tutor: any) => {
+  const handleOpenEdit = (tutor: SmartRecord) => {
     setIsEditing(true);
-    setCurrentId(tutor._id);
+    setCurrentId(tutor._id ?? null);
     setFormData({
       fullName: tutor.fullName || "",
       email: tutor.email || "",
@@ -118,8 +119,8 @@ export default function TutorManager() {
   // Filter Logic
   const filteredTutors = tutors.filter(
     (t) =>
-      t.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      t.email.toLowerCase().includes(searchTerm.toLowerCase()),
+      (t.fullName || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (t.email || '').toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
   return (
@@ -212,7 +213,7 @@ export default function TutorManager() {
                             {t.fullName}
                           </div>
                           <div className="text-xs text-slate-400 font-mono">
-                            ID: {t._id.slice(-6).toUpperCase()}
+                            ID: {(t._id || '').slice(-6).toUpperCase()}
                           </div>
                         </div>
                       </div>
@@ -246,7 +247,7 @@ export default function TutorManager() {
                           <Pencil size={18} />
                         </button>
                         <button
-                          onClick={() => handleDelete(t._id)}
+                          onClick={() => handleDelete(t._id || "")}
                           className="p-2 text-slate-500 hover:text-red-600 hover:bg-red-100 rounded-lg transition"
                           title="Xóa tài khoản"
                         >

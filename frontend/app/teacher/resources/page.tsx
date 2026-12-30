@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useState, useEffect } from "react";
 import {
@@ -29,10 +30,10 @@ type MediaType = "ALL" | "IMAGE" | "VIDEO" | "AUDIO" | "DOCUMENT";
 export default function MediaLibraryPage() {
   const [activeTab, setActiveTab] = useState<MediaType>("ALL");
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [mediaList, setMediaList] = useState<any[]>([]);
+  const [mediaList, setMediaList] = useState<SmartRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
-  const [editingItem, setEditingItem] = useState<any>(null);
+  const [editingItem, setEditingItem] = useState<SmartRecord | null>(null);
   const [viewMode, setViewMode] = useState<"GRID" | "LIST">("GRID");
 
   const handleOpenCreate = () => {
@@ -40,7 +41,7 @@ export default function MediaLibraryPage() {
     setIsModalOpen(true);
   };
 
-  const handleOpenEdit = (item: any) => {
+  const handleOpenEdit = (item: SmartRecord) => {
     setEditingItem(item);
     setIsModalOpen(true);
   };
@@ -48,7 +49,7 @@ export default function MediaLibraryPage() {
   const fetchMedia = async () => {
     try {
       setLoading(true);
-      const data: any = await mediaService.getAll({
+      const data = await mediaService.getAll({
         type: activeTab === "ALL" ? undefined : activeTab,
         search: searchTerm,
       });
@@ -79,7 +80,6 @@ export default function MediaLibraryPage() {
   const getFileIcon = (type: string, ext?: string) => {
     const extension = ext?.toLowerCase() || "";
 
-    // 1. Media Types
     if (type === "VIDEO")
       return {
         icon: <Video size={32} />,
@@ -99,7 +99,6 @@ export default function MediaLibraryPage() {
         bg: "bg-blue-50",
       };
 
-    // 2. Document Types (Dựa vào đuôi file)
     if (["pdf"].includes(extension))
       return {
         icon: <FileText size={32} />,
@@ -241,7 +240,7 @@ export default function MediaLibraryPage() {
             <AnimatePresence>
               {mediaList.map((item, index) => {
                 const fileExt = item.url?.split(".").pop(); // Lấy đuôi file từ URL
-                const { icon, color, bg } = getFileIcon(item.type, fileExt);
+                const { icon, color, bg } = getFileIcon(item.type || "", fileExt || "");
 
                 return (
                   <motion.div
@@ -319,7 +318,7 @@ export default function MediaLibraryPage() {
                               {fileExt || "FILE"}
                             </span>
                             <span className="text-[10px] text-slate-400">
-                              {(item.size / 1024 / 1024).toFixed(2)} MB
+                              {(Number(item.size ?? 0) / 1024 / 1024).toFixed(2)} MB
                             </span>
                           </div>
                         </div>
@@ -357,7 +356,7 @@ export default function MediaLibraryPage() {
                             <Edit size={16} />
                           </button>
                           <button
-                            onClick={() => handleDelete(item._id)}
+                            onClick={() => handleDelete(item._id || "")}
                             className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
                             title="Xóa"
                           >

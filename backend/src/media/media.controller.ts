@@ -1,3 +1,4 @@
+import { type QueryParams, type PayloadRecord } from 'src/common/interfaces/authenticated-request.interface';
 import {
   Controller,
   Get,
@@ -21,19 +22,19 @@ export class MediaController {
   @Post()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN', 'STAFF')
-  create(@Body() createMediaDto: any) {
+  create(@Body() createMediaDto: PayloadRecord) {
     return this.mediaService.create(createMediaDto);
   }
 
   @Get()
-  findAll(@Query() query: any) {
+  findAll(@Query() query: QueryParams) {
     return this.mediaService.findAll(query);
   }
 
   @Put(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN', 'STAFF')
-  update(@Param('id') id: string, @Body() body: any) {
+  update(@Param('id') id: string, @Body() body: PayloadRecord) {
     return this.mediaService.update(id, body);
   }
 

@@ -15,7 +15,6 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 
-// Giả lập hook Auth
 const useMockAuth = () => {
   // Thay đổi thành true/false để test giao diện
   const [user] = useState<{ name: string; email: string } | null>(
@@ -44,6 +43,7 @@ export default function BecomeTeacherPage() {
 
   // Tự động điền nếu đã đăng nhập
   useEffect(() => {
+    const frame = requestAnimationFrame(() => {
     if (user) {
       setFormData((prev) => ({
         ...prev,
@@ -51,6 +51,8 @@ export default function BecomeTeacherPage() {
         email: user.email,
       }));
     }
+    });
+    return () => cancelAnimationFrame(frame);
   }, [user]);
 
   const handleNext = () => setStep((prev) => prev + 1);

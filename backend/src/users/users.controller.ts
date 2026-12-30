@@ -1,3 +1,4 @@
+import { getActorId, type AuthenticatedRequest, type QueryParams, type PayloadRecord } from 'src/common/interfaces/authenticated-request.interface';
 import {
   Controller,
   Get,
@@ -26,7 +27,7 @@ export class UsersController {
   @Get()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN', 'STAFF')
-  findAll(@Query() query: any) {
+  findAll(@Query() query: QueryParams) {
     return this.usersService.findAll(query);
   }
 
@@ -38,8 +39,8 @@ export class UsersController {
   }
 
   @Post('equip')
-  async equipItem(@Req() req: any, @Body('itemId') itemId: string) {
-    return this.usersService.equipItem(req.user._id, itemId);
+  async equipItem(@Req() req: AuthenticatedRequest, @Body('itemId') itemId: string) {
+    return this.usersService.equipItem(getActorId(req), itemId);
   }
 
   @Patch(':id/status')
@@ -72,7 +73,7 @@ export class UsersController {
   @Roles('ADMIN', 'STAFF')
   @AuditLog({ action: 'CREATE', module: 'USER' })
   createTutor(@Body() createUserDto: CreateUserDto) {
-    return this.usersService.createTutor(createUserDto);
+    return this.usersService.createTutor({ ...createUserDto });
   }
 
   @Get('staffs')
@@ -86,7 +87,7 @@ export class UsersController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN')
   @AuditLog({ action: 'CREATE', module: 'USER' })
-  createStaff(@Body() body: any) {
+  createStaff(@Body() body: PayloadRecord) {
     return this.usersService.createStaff(body);
   }
 
@@ -107,13 +108,13 @@ export class UsersController {
   }
 
   @Get('profile')
-  getProfile(@Req() req: any) {
-    return this.usersService.getProfile(req.user._id);
+  getProfile(@Req() req: AuthenticatedRequest) {
+    return this.usersService.getProfile(getActorId(req));
   }
 
   @Get('friends/top')
-  getTopFriends(@Req() req: any) {
-    return this.usersService.getTopFriends(req.user._id);
+  getTopFriends(@Req() req: AuthenticatedRequest) {
+    return this.usersService.getTopFriends(getActorId(req));
   }
 
   @Get('leaderboard')

@@ -227,7 +227,7 @@ export default function TeacherSidebar({
               className={`overflow-hidden transition-all duration-300 ${isCollapsed ? "w-0 opacity-0 hidden" : "w-auto opacity-100"}`}
             >
               <p className="text-[10px] text-slate-400 italic leading-relaxed line-clamp-2">
-                "Người thầy cầm tay, mở ra khối óc..."
+                &quot;Người thầy cầm tay, mở ra khối óc...&quot;
               </p>
             </div>
           </div>

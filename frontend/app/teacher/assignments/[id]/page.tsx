@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -6,13 +7,11 @@ import { Loader2, AlertCircle, ArrowLeft } from "lucide-react";
 import AssignmentEditor from "@/components/teacher/assignments/AssignmentEditor";
 import { Question } from "@/components/teacher/assignments/types";
 
-// Giả lập độ trễ mạng (Network Latency)
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const getAssignmentById = async (id: string) => {
   await delay(1000); // Giả vờ đợi 1 giây
 
-  // Giả lập: Nếu ID = "error" thì trả về null để test case lỗi
   if (id === "error") return null;
 
   // Dữ liệu mẫu trả về (Khớp với interface AssignmentEditorProps)
@@ -62,7 +61,7 @@ export default function EditAssignmentPage({
   params: { id: string };
 }) {
   const router = useRouter();
-  const [data, setData] = useState<any>(null);
+  const [data, setData] = useState<NonNullable<Awaited<ReturnType<typeof getAssignmentById>>> | undefined>(undefined);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -120,7 +119,7 @@ export default function EditAssignmentPage({
   return (
     <AssignmentEditor
       mode="edit"
-      initialData={data} // Truyền dữ liệu cũ vào để Editor hiển thị
+      initialData={data ?? undefined} // Truyền dữ liệu cũ vào để Editor hiển thị
     />
   );
 }

@@ -1,4 +1,6 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
+import { DEFAULT_AVATAR, DEFAULT_DOC_PREVIEW, DEFAULT_THUMBNAIL } from "@/lib/placeholders";
 
 import { useState, useEffect } from "react";
 import {
@@ -18,19 +20,19 @@ import { shopService } from "@/services/shop.service";
 
 export default function ShopManagerPage() {
   const [activeTab, setActiveTab] = useState("ALL");
-  const [items, setItems] = useState<any[]>([]);
+  const [items, setItems] = useState<SmartRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingItem, setEditingItem] = useState<any>(null);
+  const [editingItem, setEditingItem] = useState<SmartRecord | null>(null);
 
   // Load Data
   const fetchItems = async () => {
     setLoading(true);
     try {
-      const data: any = await shopService.getItems(activeTab);
+      const data = await shopService.getItems(activeTab);
       // Lọc client-side để đảm bảo chỉ hiện PET và FRAME (phòng API trả về loại cũ)
-      const filteredData = data.filter((item: any) =>
-        ["PET", "FRAME"].includes(item.type),
+      const filteredData = data.filter((item: SmartRecord) =>
+        ["PET", "FRAME"].includes(item.type || ""),
       );
       setItems(filteredData);
     } catch (error) {
@@ -41,7 +43,7 @@ export default function ShopManagerPage() {
   };
 
   useEffect(() => {
-    fetchItems();
+    void Promise.resolve().then(() => fetchItems());
   }, [activeTab]);
 
   // Xử lý Xóa
@@ -57,7 +59,7 @@ export default function ShopManagerPage() {
     setIsModalOpen(true);
   };
 
-  const handleEdit = (item: any) => {
+  const handleEdit = (item: SmartRecord) => {
     setEditingItem(item);
     setIsModalOpen(true);
   };
@@ -152,7 +154,7 @@ export default function ShopManagerPage() {
 
                   {/* Ảnh chính */}
                   <img
-                    src={item.thumbnail || "https://via.placeholder.com/100"}
+                    src={item.thumbnail || DEFAULT_AVATAR}
                     alt={item.name}
                     className={`object-contain drop-shadow-md transition-transform duration-500 group-hover:scale-110 z-10 ${
                       item.type === "FRAME"
@@ -204,7 +206,7 @@ export default function ShopManagerPage() {
                           : "text-blue-600"
                       }
                     >
-                      {item.price.toLocaleString()}
+                      {(item.price ?? 0).toLocaleString()}
                     </span>
                   </div>
 
@@ -217,7 +219,7 @@ export default function ShopManagerPage() {
                       <Edit size={16} />
                     </button>
                     <button
-                      onClick={() => handleDelete(item._id)}
+                      onClick={() => handleDelete(item._id || "")}
                       className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
                       title="Xóa"
                     >

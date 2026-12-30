@@ -73,7 +73,6 @@ const STUDENTS: StudentGrade[] = [
 export default function TabGrades() {
   const [searchTerm, setSearchTerm] = useState("");
 
-  // 1. Tính điểm trung bình của 1 học sinh (Quy đổi về thang 10)
   const calculateStudentAvg = (scores: Record<string, number | null>) => {
     let total = 0;
     let count = 0;
@@ -89,7 +88,6 @@ export default function TabGrades() {
     return count === 0 ? 0 : total / count;
   };
 
-  // 2. Thống kê tổng quan
   const classAvg =
     STUDENTS.reduce((acc, st) => acc + calculateStudentAvg(st.scores), 0) /
     STUDENTS.length;

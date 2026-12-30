@@ -1,3 +1,4 @@
+import { type QueryParams } from 'src/common/interfaces/authenticated-request.interface';
 import { Controller, Get, Query, UseGuards } from '@nestjs/common';
 import { AuditService } from './audit.service';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
@@ -11,7 +12,7 @@ export class AuditController {
   constructor(private readonly auditService: AuditService) {}
 
   @Get()
-  findAll(@Query() query: any) {
+  findAll(@Query() query: QueryParams) {
     return this.auditService.findAll(query);
   }
 }

@@ -1,3 +1,4 @@
+import { getActorId, type AuthenticatedRequest, type PayloadRecord } from 'src/common/interfaces/authenticated-request.interface';
 import {
   Controller,
   Get,
@@ -39,8 +40,8 @@ export class LiveClassController {
 
   @UseGuards(JwtAuthGuard)
   @Get('my-enrollments')
-  async getMyClasses(@Request() req: any) {
-    return this.liveClassService.getMyClasses(req.user.userId || req.user._id);
+  async getMyClasses(@Request() req: AuthenticatedRequest) {
+    return this.liveClassService.getMyClasses(getActorId(req));
   }
 
   @Get('admin/calendar')
@@ -59,7 +60,7 @@ export class LiveClassController {
   @Put(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN', 'STAFF')
-  async updateClass(@Param('id') id: string, @Body() body: any) {
+  async updateClass(@Param('id') id: string, @Body() body: PayloadRecord) {
     return this.liveClassService.update(id, body);
   }
 
@@ -79,25 +80,26 @@ export class LiveClassController {
 
   @UseGuards(JwtAuthGuard)
   @Post(':id/enroll')
-  async enrollClass(@Request() req: any, @Param('id') classId: string) {
+  async enrollClass(@Request() req: AuthenticatedRequest, @Param('id') classId: string) {
     return this.liveClassService.addStudent(
       classId,
-      req.user.userId || req.user._id,
+      getActorId(req),
     );
   }
 
   @UseGuards(JwtAuthGuard)
   @Get(':id/join')
-  async joinClassRoom(@Request() req: any, @Param('id') classId: string) {
-    const userId = req.user._id.toString();
+  async joinClassRoom(@Request() req: AuthenticatedRequest, @Param('id') classId: string) {
+    const userId = getActorId(req);
 
     const liveClass = await this.liveClassService.findOne(classId);
     if (!liveClass) throw new NotFoundException('Lớp không tồn tại');
 
     const isStudent = liveClass.students.some(
-      (s: any) => s.toString() === userId,
+      (s) => String(typeof s === 'object' && s !== null && '_id' in s ? (s as { _id: unknown })._id : s) === userId,
     );
-    const tutorId = liveClass.tutorId as any;
+    const tutorObj = liveClass.tutorId;
+    const tutorId = typeof tutorObj === 'object' && tutorObj !== null && '_id' in tutorObj ? (tutorObj as { _id: { toString(): string } }) : { _id: { toString: () => String(tutorObj) }, toString: () => String(tutorObj) };
     const isTutor =
       tutorId?._id?.toString() === userId || tutorId?.toString() === userId;
 
@@ -106,7 +108,7 @@ export class LiveClassController {
     }
 
     return this.liveService.createRoomToken(
-      { _id: userId, name: req.user.fullName },
+      { _id: userId, name: req.user?.fullName || '' },
       classId,
     );
   }
@@ -117,7 +119,7 @@ export class LiveClassController {
   async updateSchedule(
     @Param('id') classId: string,
     @Param('lessonId') lessonId: string,
-    @Body() body: any,
+    @Body() body: PayloadRecord,
   ) {
     return this.liveClassService.updateSession(classId, lessonId, body);
   }
@@ -135,7 +137,7 @@ export class LiveClassController {
   @Post()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN', 'STAFF')
-  async createClass(@Body() dto: any) {
+  async createClass(@Body() dto: PayloadRecord) {
     return this.liveClassService.create(dto);
   }
 }

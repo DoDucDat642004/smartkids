@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useState, useEffect } from "react";
 import {
@@ -21,7 +22,7 @@ import ExampleList from "@/components/teacher/handbook/ExampleList";
 import CardItem from "@/components/student/handbook/CardItem";
 
 export default function HandbookManager() {
-  const [items, setItems] = useState<any[]>([]);
+  const [items, setItems] = useState<SmartRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -43,13 +44,12 @@ export default function HandbookManager() {
     examples: [],
     videoUrl: "",
   };
-  const [form, setForm] = useState<any>(initialForm);
+  const [form, setForm] = useState<SmartRecord>(initialForm);
 
-  // 1. Fetch dữ liệu
   const fetchItems = async () => {
     setLoading(true);
     try {
-      const res: any = await api.get("/handbook/items");
+      const res = await api.get<SmartRecord[]>("/handbook/items");
       setItems(res || []);
     } catch (e) {
       console.error(e);
@@ -59,7 +59,7 @@ export default function HandbookManager() {
   };
 
   useEffect(() => {
-    fetchItems();
+    void Promise.resolve().then(() => fetchItems());
   }, []);
 
   // Filter Logic
@@ -80,8 +80,8 @@ export default function HandbookManager() {
     setShowModal(true);
   };
 
-  const handleEdit = (item: any) => {
-    setEditingId(item._id);
+  const handleEdit = (item: SmartRecord) => {
+    setEditingId(item._id ?? null);
     setForm({ ...initialForm, ...item });
     setShowModal(true);
   };
@@ -105,7 +105,7 @@ export default function HandbookManager() {
     }
   };
 
-  const handleDelete = async (id: string, e: any) => {
+  const handleDelete = async (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
     if (confirm("Bạn có chắc muốn xóa thẻ bài này không?")) {
       await api.delete(`/handbook/items/${id}`);
@@ -222,9 +222,7 @@ export default function HandbookManager() {
                 >
                   {/* Card Header (Rarity & Type) */}
                   <div
-                    className={`h-24 bg-gradient-to-br flex justify-center items-center relative ${getRarityGradient(
-                      item.rarity,
-                    )}`}
+                    className={`h-24 bg-gradient-to-br flex justify-center items-center relative ${getRarityGradient(item.rarity || "COMMON")}`}
                   >
                     <div className="absolute top-3 left-3 bg-white/50 backdrop-blur-sm p-1.5 rounded-full">
                       {item.type === "GRAMMAR" ? (
@@ -265,7 +263,7 @@ export default function HandbookManager() {
                   {/* Hover Actions */}
                   <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity z-20">
                     <button
-                      onClick={(e) => handleDelete(item._id, e)}
+                      onClick={(e) => handleDelete(item._id || "", e)}
                       className="p-2 bg-white text-red-500 rounded-full shadow-md hover:bg-red-50"
                     >
                       <Trash2 size={16} />
@@ -385,7 +383,7 @@ export default function HandbookManager() {
                         </label>
                         <MediaUploader
                           type="image"
-                          value={form.imageUrl}
+                          value={form.imageUrl || ""}
                           onChange={(url) =>
                             setForm({ ...form, imageUrl: url })
                           }
@@ -397,7 +395,7 @@ export default function HandbookManager() {
                         </label>
                         <MediaUploader
                           type="audio"
-                          value={form.audioUrl}
+                          value={form.audioUrl || ""}
                           onChange={(url) =>
                             setForm({ ...form, audioUrl: url })
                           }
@@ -444,7 +442,7 @@ export default function HandbookManager() {
                     </div>
                     <MediaUploader
                       type="video"
-                      value={form.videoUrl}
+                      value={form.videoUrl || ""}
                       onChange={(url) => setForm({ ...form, videoUrl: url })}
                     />
                   </div>

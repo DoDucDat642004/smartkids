@@ -110,12 +110,10 @@ export default function TeacherAnalyticsPage() {
   const [filterStatus, setFilterStatus] = useState<string>("ALL");
   const [searchTerm, setSearchTerm] = useState("");
 
-  // 1. Lọc học sinh theo Lớp đang chọn
   const classStudents = useMemo(() => {
     return STUDENTS_DATA.filter((s) => s.classId === selectedClassId);
   }, [selectedClassId]);
 
-  // 2. Tính toán chỉ số tổng quan & Biểu đồ
   const analyticsData = useMemo(() => {
     const total = classStudents.length;
     if (total === 0)
@@ -166,7 +164,6 @@ export default function TeacherAnalyticsPage() {
     };
   }, [classStudents]);
 
-  // 3. Lọc danh sách hiển thị (Search + Filter Status)
   const displayedStudents = classStudents.filter((s) => {
     const matchStatus = filterStatus === "ALL" || s.status === filterStatus;
     const matchSearch = s.name.toLowerCase().includes(searchTerm.toLowerCase());

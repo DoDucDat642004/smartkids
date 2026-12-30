@@ -1,6 +1,8 @@
 "use client";
+import { SmartRecord, IconComponent } from "@/types/domain";
+import { useEffect, useState } from "react";
+import api from "@/utils/api";
 
-import { useState } from "react";
 import {
   User,
   FileText,
@@ -22,6 +24,7 @@ import {
 } from "lucide-react";
 
 interface TeacherProfile {
+  title?: string;
   id: string;
   fullName: string;
   email: string;
@@ -46,33 +49,20 @@ interface TeacherProfile {
   };
 }
 
-const MOCK_PROFILE: TeacherProfile = {
-  id: "T001",
-  fullName: "Cô Minh Anh",
-  email: "minhanh@smartteach.com",
-  phone: "0912.345.678",
-  avatar: "https://i.pravatar.cc/150?img=9",
-  bio: "Thạc sĩ Ngôn ngữ Anh với 5 năm kinh nghiệm luyện thi IELTS. Phương pháp dạy: Student-centered, tập trung vào tư duy phản biện.",
-  address: "Quận 1, TP. Hồ Chí Minh",
-  joinDate: "15/01/2023",
-  certificates: [
-    { name: "IELTS 8.5 Certificate", url: "#", status: "VERIFIED" },
-    { name: "TESOL Certification", url: "#", status: "VERIFIED" },
-    { name: "Bằng Thạc sĩ (Đang chờ duyệt)", url: "#", status: "PENDING" },
-  ],
-  contract: {
-    code: "HD-2023-001",
-    type: "FULL_TIME",
-    startDate: "01/01/2023",
-    endDate: "01/01/2025",
-    baseRate: 15000000,
-    status: "ACTIVE",
-  },
-  banking: {
-    bankName: "Techcombank",
-    accountNumber: "190333444555",
-    accountName: "NGUYEN THI MINH ANH",
-  },
+
+const EMPTY_TEACHER_PROFILE: TeacherProfile = {
+  id: "",
+  fullName: "",
+  title: "",
+  email: "",
+  phone: "",
+  address: "",
+  joinDate: "",
+  avatar: "",
+  bio: "",
+  certificates: [],
+  contract: { code: "", type: "FULL_TIME", startDate: "", endDate: "", status: "ACTIVE", baseRate: 0 },
+  banking: { bankName: "", accountNumber: "", accountName: "" },
 };
 
 export default function TeacherProfilePage() {
@@ -80,7 +70,22 @@ export default function TeacherProfilePage() {
     "GENERAL" | "CONTRACT" | "SECURITY"
   >("GENERAL");
   const [isEditing, setIsEditing] = useState(false);
-  const [profile] = useState(MOCK_PROFILE);
+  const [profile, setProfile] = useState<TeacherProfile>(EMPTY_TEACHER_PROFILE);
+  useEffect(() => {
+    api.get("/auth/profile").then((res) => {
+      const u = res;
+      if (u && typeof u === "object") {
+        setProfile((prev) => ({
+          ...prev,
+          id: String(u._id ?? u.id ?? ""),
+          fullName: String(u.fullName ?? ""),
+          email: String(u.email ?? ""),
+          phone: String(u.phone ?? ""),
+          avatar: String(u.avatar ?? ""),
+        }));
+      }
+    }).catch(() => undefined);
+  }, []);
   const [isSaving, setIsSaving] = useState(false);
 
   const handleSave = () => {
@@ -471,7 +476,7 @@ export default function TeacherProfilePage() {
   );
 }
 
-function MenuButton({ active, onClick, icon: Icon, label }: any) {
+function MenuButton({ active, onClick, icon: Icon, label }: { active: boolean; onClick: () => void; icon: IconComponent; label: string }) {
   return (
     <button
       onClick={onClick}
@@ -507,7 +512,16 @@ function InputGroup({
   helpText,
   icon: Icon,
   className,
-}: any) {
+}: {
+  label: string;
+  value?: string | number;
+  disabled?: boolean;
+  type?: string;
+  placeholder?: string;
+  helpText?: string;
+  icon?: IconComponent;
+  className?: string;
+}) {
   return (
     <div className={className}>
       <label className="block text-xs font-bold text-slate-500 uppercase mb-2 ml-1">

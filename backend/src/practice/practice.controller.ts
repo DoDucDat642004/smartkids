@@ -1,3 +1,4 @@
+import { getActorId, type AuthenticatedRequest, type QueryParams, type PayloadRecord } from 'src/common/interfaces/authenticated-request.interface';
 import {
   Controller,
   Get,
@@ -22,21 +23,21 @@ export class PracticeController {
   @Post('questions')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN', 'STAFF')
-  create(@Body() body: any) {
+  create(@Body() body: PayloadRecord) {
     return this.practiceService.create(body);
   }
 
   @Get('questions')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN', 'STAFF')
-  findAll(@Query() query: any) {
+  findAll(@Query() query: QueryParams) {
     return this.practiceService.findAll(query);
   }
 
   @Put('questions/:id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN', 'STAFF')
-  update(@Param('id') id: string, @Body() body: any) {
+  update(@Param('id') id: string, @Body() body: PayloadRecord) {
     return this.practiceService.update(id, body);
   }
 
@@ -61,14 +62,20 @@ export class PracticeController {
 
   @Get('stats')
   @UseGuards(JwtAuthGuard)
-  getUserStats(@Req() req: any) {
-    return this.practiceService.getUserStats(req.user._id);
+  getUserStats(@Req() req: AuthenticatedRequest) {
+    return this.practiceService.getUserStats(getActorId(req));
   }
 
   @Post('complete')
   @UseGuards(JwtAuthGuard)
-  async completeGame(@Req() req: any, @Body() body: any) {
-    return this.practiceService.completePractice(req.user._id, body);
+  async completeGame(@Req() req: AuthenticatedRequest, @Body() body: PayloadRecord) {
+    return this.practiceService.completePractice(getActorId(req), {
+      gameType: String(body.gameType ?? ''),
+      topic: String(body.topic ?? ''),
+      score: Number(body.score ?? 0),
+      earnedGold: Number(body.earnedGold ?? 0),
+      earnedXP: Number(body.earnedXP ?? 0),
+    });
   }
 
   @UseGuards(JwtAuthGuard)

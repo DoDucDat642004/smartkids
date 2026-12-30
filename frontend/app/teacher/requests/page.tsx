@@ -119,7 +119,7 @@ export default function TeacherRequestsPage() {
           {["ALL", "PENDING", "APPROVED", "REJECTED"].map((s) => (
             <button
               key={s}
-              onClick={() => setFilter(s as any)}
+              onClick={() => setFilter(s as typeof filter)}
               className={`px-4 py-2 rounded-lg text-xs font-bold transition ${filter === s ? "bg-slate-900 text-white" : "bg-slate-50 text-slate-500 hover:bg-slate-100"}`}
             >
               {s === "ALL" ? "Tất cả" : s}

@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 import { useState, useRef } from "react";
 import {
   Lock,
@@ -10,7 +11,7 @@ import {
 } from "lucide-react";
 
 interface CardItemProps {
-  item: any;
+  item: SmartRecord;
   isOwned: boolean;
 }
 
@@ -18,7 +19,7 @@ export default function CardItem({ item, isOwned }: CardItemProps) {
   const [showDetail, setShowDetail] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  const handlePlayAudio = (e: any) => {
+  const handlePlayAudio = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
     if (audioRef.current) {
       audioRef.current.currentTime = 0;
@@ -26,7 +27,6 @@ export default function CardItem({ item, isOwned }: CardItemProps) {
     }
   };
 
-  // 1. Cấu hình giao diện KHI CHƯA SỞ HỮU
   const getLockedConfig = () => {
     switch (item.rarity) {
       case "COMMON":
@@ -67,7 +67,6 @@ export default function CardItem({ item, isOwned }: CardItemProps) {
     }
   };
 
-  // 2. Cấu hình giao diện KHI ĐÃ SỞ HỮU (Owned State)
   const getOwnedStyle = () => {
     switch (item.rarity) {
       case "COMMON":
@@ -162,7 +161,7 @@ export default function CardItem({ item, isOwned }: CardItemProps) {
                 {/* Ẩn text ngữ pháp khi chưa sở hữu để tránh rối mắt */}
                 {isOwned && (
                   <p className="text-[10px] text-gray-500 line-clamp-3 italic px-1 bg-white/50 rounded">
-                    "{item.explanation}"
+                    &quot;{item.explanation}&quot;
                   </p>
                 )}
               </div>
@@ -303,7 +302,7 @@ export default function CardItem({ item, isOwned }: CardItemProps) {
                           <span className="font-bold text-blue-500">
                             {i + 1}.
                           </span>
-                          <span className="italic">"{ex}"</span>
+                          <span className="italic">&quot;{ex}&quot;</span>
                         </li>
                       ))}
                     </ul>

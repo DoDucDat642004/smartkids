@@ -109,7 +109,7 @@ export default function TeacherClassPage({
           ].map((tab) => (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => setActiveTab(tab.id as typeof activeTab)}
               className={`py-4 text-sm font-bold flex items-center gap-2 border-b-4 transition-all whitespace-nowrap ${
                 activeTab === tab.id
                   ? "border-blue-500 text-white"
@@ -127,7 +127,7 @@ export default function TeacherClassPage({
         {activeTab === "STREAM" && <TabStream />}
 
         {activeTab === "CLASSWORK" && (
-          <TabClasswork units={CLASS_DATA.units} classId={id} />
+          <TabClasswork units={CLASS_DATA.units as unknown as import("@/components/teacher/classes/TabClasswork/ts/types").Unit[]} classId={id} />
         )}
 
         {activeTab === "HOMEWORK" && <TabHomework />}

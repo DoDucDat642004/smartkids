@@ -235,7 +235,7 @@ export default function ParentActivityLogPage() {
             <select
               className="appearance-none w-full pl-10 pr-8 py-3 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 cursor-pointer shadow-sm transition-all"
               value={filterType}
-              onChange={(e) => setFilterType(e.target.value as any)}
+              onChange={(e) => setFilterType(e.target.value as typeof filterType)}
             >
               <option value="ALL">Tất cả hoạt động</option>
               <option value="LEARNING">📚 Học tập</option>

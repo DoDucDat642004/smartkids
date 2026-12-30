@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord, getApiErrorMessage } from "@/types/domain";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -29,7 +30,6 @@ export default function LoginPage() {
     e.preventDefault();
     setError("");
 
-    // 1. Validate cơ bản client-side
     if (!email || !password) {
       setError("Vui lòng nhập đầy đủ Email và Mật khẩu.");
       return;
@@ -38,10 +38,8 @@ export default function LoginPage() {
     try {
       setLoading(true);
 
-      // 2. Gọi API Login
-      const res: any = await authService.login({ email, password });
+      const res = await authService.login({ email, password });
 
-      // 3. Lưu Token & User Info
       if (res.access_token) {
         localStorage.setItem("access_token", res.access_token);
       }
@@ -49,7 +47,6 @@ export default function LoginPage() {
       if (res.user) {
         localStorage.setItem("currentUser", JSON.stringify(res.user));
 
-        // 4. Phân luồng điều hướng dựa trên Role
         // Đảm bảo mỗi đối tượng vào đúng không gian làm việc của mình
         switch (res.user.role) {
           case "ADMIN":
@@ -72,12 +69,12 @@ export default function LoginPage() {
       } else {
         router.push("/home");
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Login Error:", err);
       // Hiển thị thông báo lỗi thân thiện
       setError(
-        err.response?.data?.message ||
-          err.message ||
+        getApiErrorMessage(err) ||
+          getApiErrorMessage(err) ||
           "Tên đăng nhập hoặc mật khẩu không đúng.",
       );
     } finally {

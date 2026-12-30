@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -9,7 +10,18 @@ import { BookOpen, Users, ArrowRight, Sparkles } from "lucide-react";
 
 export default function CoursesPage() {
   const [activeTab, setActiveTab] = useState("all");
-  const [courses, setCourses] = useState<any[]>([]);
+  interface CourseCardView {
+  id: string;
+  title: string;
+  description: string;
+  thumbnail?: string;
+  grade: string | number;
+  lessons: number;
+  students: number;
+  icon: string;
+  theme: { bg: string; color: string; shadow: string };
+}
+  const [courses, setCourses] = useState<CourseCardView[]>([]);
   const [loading, setLoading] = useState(true);
 
   // Bộ màu sắc Card (Pastel)
@@ -29,18 +41,18 @@ export default function CoursesPage() {
 
         // Lọc khóa học: Bỏ các khóa có chữ "Live" hoặc danh mục LIVE
         const gameOnly = data.filter(
-          (c: any) =>
-            c.title.toLowerCase().includes("lớp") &&
-            !c.title.toLowerCase().includes("live") &&
+          (c) =>
+            (c.title || '').toLowerCase().includes("lớp") &&
+            !(c.title || '').toLowerCase().includes("live") &&
             c.category !== "LIVE", // Cần thêm field category
         );
 
         // Map dữ liệu sang format UI
-        const mappedData = gameOnly.map((c: any, idx: number) => {
+        const mappedData = gameOnly.map((c: SmartRecord, idx: number) => {
           const theme = CARD_THEMES[idx % CARD_THEMES.length];
           return {
-            id: c._id,
-            title: c.title,
+            id: c._id || "",
+            title: c.title || "",
             description:
               c.description || "Khám phá thế giới tiếng Anh đầy màu sắc!",
             thumbnail: c.thumbnail,

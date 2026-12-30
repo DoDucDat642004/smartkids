@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import api from "@/utils/api";
 import {
   Bell,
   Check,
@@ -23,58 +24,9 @@ interface Notification {
   link?: string; // Link điều hướng (đến bài tập, thanh toán)
 }
 
-const MOCK_NOTIFICATIONS: Notification[] = [
-  {
-    id: "N1",
-    type: "WARNING",
-    title: "Sắp hết hạn gói học",
-    message:
-      "Gói Premium của bé Nguyễn Văn An sẽ hết hạn trong 3 ngày tới. Vui lòng gia hạn để không gián đoạn việc học.",
-    time: "2 giờ trước",
-    isRead: false,
-    link: "/parent/subscription",
-  },
-  {
-    id: "N2",
-    type: "SUCCESS",
-    title: "Bé Ngọc hoàn thành xuất sắc bài tập",
-    message:
-      "Chúc mừng! Bé Trần Bảo Ngọc vừa đạt điểm 10/10 bài kiểm tra Unit 3: Animals.",
-    time: "5 giờ trước",
-    isRead: false,
-    link: "/parent/reports",
-  },
-  {
-    id: "N3",
-    type: "INFO",
-    title: "Bài tập về nhà mới",
-    message: "Cô Lan Anh đã giao bài tập mới cho lớp 3A. Hạn nộp: 20/11/2023.",
-    time: "1 ngày trước",
-    isRead: true,
-    link: "/parent/dashboard", // Giả định link
-  },
-  {
-    id: "N4",
-    type: "ANNOUNCEMENT",
-    title: "Bảo trì hệ thống",
-    message:
-      "Hệ thống sẽ bảo trì nâng cấp từ 00:00 đến 02:00 ngày mai. Xin lỗi vì sự bất tiện này.",
-    time: "2 ngày trước",
-    isRead: true,
-  },
-  {
-    id: "N5",
-    type: "SUCCESS",
-    title: "Thanh toán thành công",
-    message: "Đã nhận được thanh toán 199.000đ cho gói Basic (Bé Ngọc).",
-    time: "3 ngày trước",
-    isRead: true,
-    link: "/parent/subscription",
-  },
-];
 
 export default function NotificationsPage() {
-  const [notifications, setNotifications] = useState(MOCK_NOTIFICATIONS);
+  const [notifications, setNotifications] = useState<Notification[]>([]);
   const [filter, setFilter] = useState<"ALL" | "UNREAD">("ALL");
 
   // Filter Logic

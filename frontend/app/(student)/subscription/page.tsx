@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 
 import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
@@ -78,7 +79,6 @@ export default function SubscriptionPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Giả lập loading để tạo hiệu ứng mượt mà
     const timer = setTimeout(() => setLoading(false), 600);
     return () => clearTimeout(timer);
   }, []);
@@ -101,7 +101,7 @@ export default function SubscriptionPage() {
     });
   }, [billingCycle]);
 
-  const handleSubscribe = (pkg: any) => {
+  const handleSubscribe = (pkg: { id: string; name: string; price: number }) => {
     if (pkg.price === 0) return; // Gói Free không cần thanh toán
 
     const params = new URLSearchParams({

@@ -11,13 +11,13 @@ export enum FriendStatus {
 @Schema({ timestamps: true })
 export class Friendship {
   @Prop({ required: true, ref: 'User' })
-  requester: string; // Người gửi lời mời
+  requester!: string; // Người gửi lời mời
 
   @Prop({ required: true, ref: 'User' })
-  recipient: string; // Người nhận
+  recipient!: string; // Người nhận
 
   @Prop({ type: String, enum: FriendStatus, default: FriendStatus.PENDING })
-  status: FriendStatus;
+  status!: FriendStatus;
 }
 
 export const FriendshipSchema = SchemaFactory.createForClass(Friendship);

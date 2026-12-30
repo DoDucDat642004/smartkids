@@ -1,3 +1,4 @@
+import { type AuthenticatedRequest, type QueryParams } from 'src/common/interfaces/authenticated-request.interface';
 import {
   Controller,
   Get,
@@ -28,7 +29,7 @@ export class BookingController {
   }
 
   @Get('list')
-  findAll(@Query() query: any, @Req() req: any) {
+  findAll(@Query() query: QueryParams, @Req() req: AuthenticatedRequest) {
     const admin = isAdminOrStaff(req?.user);
     return this.bookingService.findAll(query, admin);
   }
@@ -46,7 +47,7 @@ export class BookingController {
   updateRecording(
     @Param('id') id: string,
     @Body() dto: UpdateRecordingDto,
-    @Req() req: any,
+    @Req() req: AuthenticatedRequest,
   ) {
     return this.bookingService.updateRecording(id, dto.url, req?.user);
   }

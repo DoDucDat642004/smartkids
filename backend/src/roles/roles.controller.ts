@@ -1,3 +1,4 @@
+import { type PayloadRecord } from 'src/common/interfaces/authenticated-request.interface';
 import {
   Controller,
   Get,
@@ -20,7 +21,7 @@ export class RolesController {
   constructor(private readonly rolesService: RolesService) {}
 
   @Post()
-  create(@Body() body: any) {
+  create(@Body() body: PayloadRecord) {
     return this.rolesService.create(body);
   }
 
@@ -30,7 +31,7 @@ export class RolesController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() body: any) {
+  update(@Param('id') id: string, @Body() body: PayloadRecord) {
     return this.rolesService.update(id, body);
   }
 

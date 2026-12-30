@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 import { useState } from "react";
 import {
   Users,
@@ -41,49 +42,9 @@ interface StudyGroup {
   isLeader: boolean; // Cờ xác định user hiện tại có phải trưởng nhóm ko
 }
 
-const MOCK_GROUPS: StudyGroup[] = [
-  {
-    id: "g1",
-    name: "Team Cày Speaking 🗣️",
-    topic: "Speaking",
-    membersCount: 3,
-    isLive: true,
-    description: "Nhóm dành cho các bạn muốn luyện phản xạ, call mỗi tối 8h.",
-    isLeader: true, // User là trưởng nhóm này
-    members: [
-      {
-        id: 1,
-        name: "Minh (Leader)",
-        avatar: "https://i.pravatar.cc/150?img=3",
-        isOnline: true,
-      },
-      {
-        id: 2,
-        name: "An Nguyen",
-        avatar: "https://i.pravatar.cc/150?img=5",
-        isOnline: true,
-      },
-      {
-        id: 3,
-        name: "Bao Tran",
-        avatar: "https://i.pravatar.cc/150?img=8",
-        isOnline: false,
-      },
-    ],
-    posts: [
-      {
-        id: 1,
-        user: "Minh",
-        avatar: "https://i.pravatar.cc/150?img=3",
-        content: "Tối nay chủ đề Environment nhé mọi người!",
-        time: "10p trước",
-      },
-    ],
-  },
-];
 
 export default function TabGroups() {
-  const [groups, setGroups] = useState<StudyGroup[]>(MOCK_GROUPS);
+  const [groups, setGroups] = useState<StudyGroup[]>([]);
   const [activeGroup, setActiveGroup] = useState<StudyGroup | null>(null);
   const [isCreating, setIsCreating] = useState(false);
 
@@ -415,7 +376,7 @@ function GroupDetail({
   );
 }
 
-function CreateGroupModal({ onClose, onSubmit }: any) {
+function CreateGroupModal({ onClose, onSubmit }: { onClose: () => void; onSubmit: (name: string, topic: string) => void }) {
   const [name, setName] = useState("");
   return (
     <div className="fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-4 backdrop-blur-sm animate-in fade-in">

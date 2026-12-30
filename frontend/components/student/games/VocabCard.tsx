@@ -1,8 +1,9 @@
 "use client";
+import { SmartRecord } from "@/types/domain";
 import { Volume2 } from "lucide-react";
 import { useEffect } from "react";
 
-export default function VocabCard({ data, onFinish }: any) {
+export default function VocabCard({ data = {}, onFinish }: { data?: SmartRecord; onFinish: (isCorrect: boolean) => void }) {
   // Vocab vào là coi như xong luôn để hiện nút Tiếp tục
   useEffect(() => {
     onFinish(true);

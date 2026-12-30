@@ -76,21 +76,18 @@ export default function TabRepository() {
   >([]);
   const [searchTerm, setSearchTerm] = useState("");
 
-  // 1. Lọc item theo thư mục hiện tại
   const currentItems = items.filter(
     (item) =>
       item.parentId === currentFolderId &&
       item.name.toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
-  // 2. Điều hướng vào folder
   const handleEnterFolder = (folder: RepoItem) => {
     if (folder.type !== "FOLDER") return;
     setCurrentFolderId(folder.id);
     setFolderStack([...folderStack, { id: folder.id, name: folder.name }]);
   };
 
-  // 3. Điều hướng quay lại (Breadcrumb)
   const handleNavigate = (index: number) => {
     if (index === -1) {
       setCurrentFolderId(null);
@@ -102,7 +99,6 @@ export default function TabRepository() {
     }
   };
 
-  // 4. Tạo folder mới
   const handleCreateFolder = () => {
     const name = prompt("Nhập tên thư mục mới:");
     if (name) {
@@ -117,7 +113,6 @@ export default function TabRepository() {
     }
   };
 
-  // 5. Upload File (Giả lập)
   const handleUpload = () => {
     // Thực tế sẽ mở file picker
     const fakeFile: RepoItem = {
@@ -131,7 +126,6 @@ export default function TabRepository() {
     setItems([...items, fakeFile]);
   };
 
-  // 6. Xóa item
   const handleDelete = (id: string) => {
     if (confirm("Bạn chắc chắn muốn xóa mục này?")) {
       setItems(items.filter((i) => i.id !== id && i.parentId !== id));

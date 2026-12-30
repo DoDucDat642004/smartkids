@@ -1,48 +1,66 @@
-import axios from "axios";
-const api = axios.create({
-  baseURL: "http://localhost:4000", // Địa chỉ Backend
+import axios, { AxiosInstance, AxiosRequestConfig } from "axios";
+import { SmartRecord } from "@/types/domain";
+
+export interface UnwrappedApiClient
+  extends Omit<AxiosInstance, "get" | "post" | "put" | "patch" | "delete"> {
+  get<T = SmartRecord, R = T>(
+    url: string,
+    config?: AxiosRequestConfig,
+  ): Promise<R>;
+  post<T = SmartRecord, R = T>(
+    url: string,
+    data?: unknown,
+    config?: AxiosRequestConfig,
+  ): Promise<R>;
+  put<T = SmartRecord, R = T>(
+    url: string,
+    data?: unknown,
+    config?: AxiosRequestConfig,
+  ): Promise<R>;
+  patch<T = SmartRecord, R = T>(
+    url: string,
+    data?: unknown,
+    config?: AxiosRequestConfig,
+  ): Promise<R>;
+  delete<T = SmartRecord, R = T>(
+    url: string,
+    config?: AxiosRequestConfig,
+  ): Promise<R>;
+}
+
+const rawApi = axios.create({
+  baseURL: "http://localhost:4000",
   headers: {
     "Content-Type": "application/json",
   },
-  // Cho phép gửi/nhận cookie từ Backend
   withCredentials: true,
 });
 
-// Tự động gắn Token vào mọi request
-api.interceptors.request.use(
+rawApi.interceptors.request.use(
   (config) => {
-    // Lấy token từ LocalStorage (nơi bạn lưu khi login thành công)
     const token =
       typeof window !== "undefined"
         ? localStorage.getItem("access_token")
         : null;
-
     if (token) {
       config.headers["Authorization"] = `Bearer ${token}`;
     }
-
     return config;
   },
-  (error) => {
-    return Promise.reject(error);
-  }
+  (error) => Promise.reject(error),
 );
 
-// Xử lý lỗi 401 (Hết hạn token hoặc chưa login)
-api.interceptors.response.use(
-  // Services with typed bodies use axios method generics <Body, Body>.
+rawApi.interceptors.response.use(
   (response) => response.data,
   (error) => {
     if (error.response && error.response.status === 401) {
-      // Token hết hạn hoặc không hợp lệ -> Đá về trang login
       if (typeof window !== "undefined") {
-        // localStorage.removeItem('access_token'); // Xóa token cũ
-        // window.location.href = '/login'; // Redirect
         console.error("Lỗi 401: Bạn chưa đăng nhập hoặc Token hết hạn");
       }
     }
     return Promise.reject(error);
-  }
+  },
 );
 
+const api = rawApi as unknown as UnwrappedApiClient;
 export default api;

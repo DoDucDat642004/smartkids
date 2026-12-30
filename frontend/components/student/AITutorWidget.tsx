@@ -1,4 +1,5 @@
 "use client";
+import { SmartRecord, BrowserSpeechWindow, SpeechRecognitionController, SpeechRecognitionEventLike } from "@/types/domain";
 
 import { useState, useRef, useEffect } from "react";
 import {
@@ -45,7 +46,7 @@ export default function AITutorWidget() {
   const [isExpanded, setIsExpanded] = useState(false);
   const [mode, setMode] = useState<"VOICE" | "TEXT">("VOICE");
 
-  const [messages, setMessages] = useState<any[]>([
+  const [messages, setMessages] = useState<SmartRecord[]>([
     {
       role: "ai",
       text: "Chào em! Thầy là AI Tutor. Hôm nay chúng ta sẽ ôn tập phần nào?",
@@ -56,25 +57,25 @@ export default function AITutorWidget() {
   const [isLoading, setIsLoading] = useState(false);
   const [textInput, setTextInput] = useState("");
 
-  const recognitionRef = useRef<any>(null);
+  const recognitionRef = useRef<SpeechRecognitionController | null>(null);
   const synthesisRef = useRef<SpeechSynthesis | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const handleSendRef = useRef<(msg: string) => void>(() => {});
 
-  // 1. Setup Speech API
   useEffect(() => {
     if (typeof window !== "undefined") {
       const SpeechRecognition =
-        (window as any).SpeechRecognition ||
-        (window as any).webkitSpeechRecognition;
+        (window as unknown as BrowserSpeechWindow).SpeechRecognition ||
+        (window as unknown as BrowserSpeechWindow).webkitSpeechRecognition;
       if (SpeechRecognition) {
         recognitionRef.current = new SpeechRecognition();
         recognitionRef.current.lang = "vi-VN";
         recognitionRef.current.continuous = false;
         recognitionRef.current.interimResults = false;
-        recognitionRef.current.onresult = (event: any) => {
+        recognitionRef.current.onresult = (event: SpeechRecognitionEventLike) => {
           const transcript = event.results[0][0].transcript;
           setIsListening(false);
-          handleSend(transcript);
+          handleSendRef.current(transcript);
         };
         recognitionRef.current.onend = () => setIsListening(false);
       }
@@ -82,12 +83,21 @@ export default function AITutorWidget() {
     }
   }, []);
 
-  // 2. Auto Scroll
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isLoading, isExpanded, mode]);
 
-  // 3. Handle Send
+  const speak = (text: string) => {
+    if (!synthesisRef.current) return;
+    synthesisRef.current.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "vi-VN";
+    utterance.rate = 1.0;
+    utterance.onstart = () => setIsSpeaking(true);
+    utterance.onend = () => setIsSpeaking(false);
+    synthesisRef.current.speak(utterance);
+  };
+
   const handleSend = async (msg: string) => {
     if (!msg.trim()) return;
     const userMsg = { role: "user", text: msg };
@@ -96,7 +106,7 @@ export default function AITutorWidget() {
     setIsLoading(true);
 
     try {
-      const res: any = await chatService.chat(msg, messages);
+      const res = await chatService.chat(msg, messages);
       const aiReply =
         res.reply || "Thầy chưa nghe rõ câu hỏi, em vui lòng nhắc lại nhé.";
       setMessages((prev) => [...prev, { role: "ai", text: aiReply }]);
@@ -115,16 +125,13 @@ export default function AITutorWidget() {
     }
   };
 
-  const speak = (text: string) => {
-    if (!synthesisRef.current) return;
-    synthesisRef.current.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = "vi-VN";
-    utterance.rate = 1.0;
-    utterance.onstart = () => setIsSpeaking(true);
-    utterance.onend = () => setIsSpeaking(false);
-    synthesisRef.current.speak(utterance);
-  };
+  useEffect(() => {
+    handleSendRef.current = (m: string) => {
+      void handleSend(m);
+    };
+  });
+
+
 
   const toggleListening = () => {
     if (isListening) {
@@ -252,7 +259,7 @@ export default function AITutorWidget() {
                         i === messages.length - 1 &&
                         !isSpeaking && (
                           <button
-                            onClick={() => speak(m.text)}
+                            onClick={() => speak(m.text || "")}
                             className="absolute -bottom-6 left-0 text-slate-400 hover:text-indigo-600 p-1"
                           >
                             <Volume2 size={14} />

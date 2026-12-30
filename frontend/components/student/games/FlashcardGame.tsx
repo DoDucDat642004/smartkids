@@ -32,10 +32,6 @@ export default function FlashcardGame({ data, onFinish }: Props) {
   const [isProcessing, setIsProcessing] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
 
-  useEffect(() => {
-    initGame();
-  }, [data]);
-
   const initGame = () => {
     if (!data || !data.pairs || data.pairs.length === 0) return;
 
@@ -68,6 +64,11 @@ export default function FlashcardGame({ data, onFinish }: Props) {
     setFlippedCards([]);
     setIsProcessing(false);
   };
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => initGame());
+    return () => cancelAnimationFrame(frame);
+  }, [data]);
 
   const handleCardClick = (clickedCard: CardItem) => {
     if (isProcessing || clickedCard.isFlipped || clickedCard.isMatched) return;
@@ -160,7 +161,7 @@ export default function FlashcardGame({ data, onFinish }: Props) {
                   }
                 `}
               >
-                {/* 🔥 LUÔN HIỂN THỊ NỘI DUNG (DÙ ĐÚNG HAY SAI) */}
+
                 <span
                   className={`font-bold text-sm sm:text-lg select-none break-words px-1
                     ${card.isMatched ? "text-green-700" : "text-slate-700"}

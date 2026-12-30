@@ -1,3 +1,4 @@
+import { type QueryParams } from 'src/common/interfaces/authenticated-request.interface';
 import { escapeRegex } from 'src/common/utils/regex.util';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
@@ -10,7 +11,6 @@ export class AuditService {
     @InjectModel(AuditLog.name) private auditModel: Model<AuditLogDocument>,
   ) {}
 
-  // 1. Hàm ghi log (Gọi từ các Service khác)
   async log(data: {
     actorId: string;
     actorName: string;
@@ -19,16 +19,15 @@ export class AuditService {
     target: string;
     description?: string;
     ip?: string;
-    detail?: any;
+    detail?: Record<string, unknown>;
   }) {
     const newLog = new this.auditModel(data);
     newLog.save().catch((err) => console.error('Audit Error:', err));
   }
 
-  // 2. Hàm lấy log cho trang Admin
-  async findAll(query: any) {
+  async findAll(query: QueryParams) {
     const { page = 1, limit = 20, module, search } = query;
-    const filter: any = {};
+    const filter: Record<string, unknown> = {};
 
     if (module && module !== 'ALL') filter.module = module;
     if (search) {
@@ -38,7 +37,7 @@ export class AuditService {
       ];
     }
 
-    const skip = (page - 1) * limit;
+    const skip = (Number(page) - 1) * Number(limit);
     const [data, total] = await Promise.all([
       this.auditModel
         .find(filter)

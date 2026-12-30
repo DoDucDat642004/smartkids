@@ -1,3 +1,4 @@
+import { SmartRecord } from "@/types/domain";
 import { useEffect, useState } from "react";
 import { X, Upload, Link as LinkIcon, Loader2, Save } from "lucide-react";
 import { mediaService } from "@/services/media.service";
@@ -7,7 +8,12 @@ export default function VideoConfigModal({
   onClose,
   onSave,
   initialUrl,
-}: any) {
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  onSave: (url: string) => void;
+  initialUrl?: string;
+}) {
   const [activeTab, setActiveTab] = useState<"LINK" | "UPLOAD">("LINK");
   const [url, setUrl] = useState(initialUrl || "");
   const [file, setFile] = useState<File | null>(null);
@@ -15,7 +21,10 @@ export default function VideoConfigModal({
 
   // Reset state khi mở modal
   useEffect(() => {
+    const frame = requestAnimationFrame(() => {
     if (isOpen) setUrl(initialUrl || "");
+    });
+    return () => cancelAnimationFrame(frame);
   }, [isOpen, initialUrl]);
 
   const handleSave = async () => {
@@ -23,9 +32,9 @@ export default function VideoConfigModal({
       try {
         setUploading(true);
         // Gọi API upload file
-        const res: any = await mediaService.uploadFile(file);
+        const res = await mediaService.uploadFile(file);
 
-        const finalUrl = res.url || res;
+        const finalUrl = res.url;
 
         onSave(finalUrl); // Chỉ gửi chuỗi string URL đi
       } catch (e) {

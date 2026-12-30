@@ -1,3 +1,4 @@
+import { SmartRecord } from "@/types/domain";
 import { useState } from "react";
 import {
   RefreshCw,
@@ -32,7 +33,7 @@ interface ConfigViewProps {
   aiModels: AIModel[];
   selectedFeatureId: string;
   setSelectedFeatureId: (id: string) => void;
-  handleUpdateConfig: (key: string, value: any) => void;
+  handleUpdateConfig: (key: string, value: string | number) => void;
 }
 
 export default function ConfigView({
