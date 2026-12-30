@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import MobileSidebar from "@/components/MobileSidebar";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -31,10 +32,9 @@ import {
 
 interface SidebarProps {
   isCollapsed: boolean;
-  toggleSidebar: () => void;
 }
 
-function Sidebar({ isCollapsed, toggleSidebar }: SidebarProps) {
+function Sidebar({ isCollapsed }: SidebarProps) {
   const pathname = usePathname();
 
   const menuGroups = [
@@ -231,22 +231,24 @@ export default function TeacherLayout({
   return (
     <div className="min-h-screen bg-slate-50 font-sans text-slate-800 selection:bg-blue-100">
       {/* Sidebar Component */}
-      <Sidebar
-        isCollapsed={isCollapsed}
-        toggleSidebar={() => setIsCollapsed(!isCollapsed)}
-      />
+      <div className="hidden lg:block">
+        <Sidebar isCollapsed={isCollapsed} />
+      </div>
 
       {/* Main Content Wrapper */}
       <div
-        className={`transition-all duration-300 ease-in-out min-h-screen flex flex-col ${isCollapsed ? "ml-20" : "ml-72"}`}
+        className={`transition-all duration-300 ease-in-out min-h-screen flex flex-col ${isCollapsed ? "lg:ml-20" : "lg:ml-72"}`}
       >
         {/* Header */}
         <header className="h-16 sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-slate-200 px-4 md:px-8 flex items-center justify-between transition-all duration-300 shadow-sm">
           {/* Left: Toggle Button & Breadcrumbs */}
           <div className="flex items-center gap-4">
+            <MobileSidebar>
+              <Sidebar isCollapsed={false} />
+            </MobileSidebar>
             <button
               onClick={() => setIsCollapsed(!isCollapsed)}
-              className="p-2 -ml-2 hover:bg-slate-100 text-slate-500 rounded-lg transition-colors active:scale-95 border border-transparent hover:border-slate-200"
+              className="hidden lg:block p-2 -ml-2 hover:bg-slate-100 text-slate-500 rounded-lg transition-colors active:scale-95 border border-transparent hover:border-slate-200"
               title={isCollapsed ? "Mở rộng menu" : "Thu gọn menu"}
             >
               <Menu size={20} />
@@ -307,7 +309,7 @@ export default function TeacherLayout({
         </header>
 
         {/* Content Body */}
-        <main className="flex-1 p-6 md:p-8 relative overflow-hidden bg-[#F8FAFC]">
+        <main className="flex-1 p-4 md:p-8 relative overflow-hidden bg-[#F8FAFC]">
           <div className="relative z-10 mx-auto w-full animate-in fade-in duration-500 slide-in-from-bottom-2">
             {children}
           </div>

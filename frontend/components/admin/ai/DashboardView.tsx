@@ -129,7 +129,7 @@ export default function DashboardView({ stats }: DashboardViewProps) {
                     boxShadow: "0 4px 20px rgba(0,0,0,0.1)",
                   }}
                   itemStyle={{ color: "#1e293b", fontWeight: "bold" }}
-                  formatter={(value: number | undefined) => [value === undefined ? "—" : `${value}`, "Chi phí"]}
+                  formatter={(value) => [typeof value === "number" ? String(value) : "—", "Chi phí"]}
                 />
                 <Area
                   type="monotone"

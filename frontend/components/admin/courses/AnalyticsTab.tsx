@@ -169,7 +169,7 @@ export default function AnalyticsTab() {
                   tickFormatter={(value) => `${value / 1000000}M`}
                 />
                 <Tooltip
-                  formatter={(value: number | undefined) => value === undefined ? "—" : formatCurrency(value)}
+                  formatter={(value) => typeof value === "number" ? formatCurrency(value) : "—"}
                   contentStyle={{
                     borderRadius: "12px",
                     border: "none",

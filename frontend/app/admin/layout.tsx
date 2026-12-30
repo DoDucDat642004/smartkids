@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import MobileSidebar from "@/components/MobileSidebar";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bell, Search, Menu, GraduationCap, MessageSquare } from "lucide-react";
@@ -113,19 +114,24 @@ export default function AdminLayout({
   return (
     <div className="min-h-screen bg-gray-50 font-sans text-gray-800">
       {/* Sidebar */}
-      <AdminSidebar collapsed={collapsed} />
+      <div className="hidden lg:block">
+        <AdminSidebar collapsed={collapsed} />
+      </div>
 
       {/* Main Wrapper */}
       <div
         className={`min-h-screen transition-all duration-300 flex flex-col
-        ${collapsed ? "ml-20" : "ml-72"}`}
+        ${collapsed ? "lg:ml-20" : "lg:ml-72"}`}
       >
         {/* Header */}
         <header className="h-16 sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-gray-200 px-6 flex items-center justify-between transition-all">
           <div className="flex items-center gap-4">
+            <MobileSidebar>
+              <AdminSidebar collapsed={false} />
+            </MobileSidebar>
             <button
               onClick={() => setCollapsed(!collapsed)}
-              className="p-2 -ml-2 hover:bg-gray-100 rounded-lg text-gray-500 transition active:scale-95"
+              className="hidden lg:block p-2 -ml-2 hover:bg-gray-100 rounded-lg text-gray-500 transition active:scale-95"
               title={collapsed ? "Mở rộng menu" : "Thu gọn menu"}
             >
               <Menu size={20} />
@@ -175,7 +181,7 @@ export default function AdminLayout({
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 p-8 relative overflow-hidden">
+        <main className="flex-1 p-4 md:p-8 relative overflow-hidden">
           {/* Background Pattern */}
           <div
             className="absolute inset-0 pointer-events-none z-0 opacity-40"
